@@ -107,13 +107,18 @@ class OrderWorkflowTest extends TestCase
         }
     }
 
-    public function test_preorder_product_skips_stock_check(): void
+    public function test_preorder_takes_only_stock_on_hand_and_cancel_returns_exactly_that(): void
     {
-        $v = $this->variant(0);
+        $v = $this->variant(1);
         $v->product->update(['allow_preorder' => true]);
-        $o = $this->order($v);
+        $o = $this->order($v, 3);
         $this->wf->confirm($o, $this->user);
         $this->assertSame('processing', $o->fresh()->status);
+        $this->assertSame(0, $v->fresh()->stock);
+        $this->assertSame(-1, InventoryMovement::where('order_id', $o->id)->where('reason', 'order_confirmed')->value('change'));
+        $this->wf->cancel($o->fresh(), $this->user);
+        $this->assertSame(1, $v->fresh()->stock);
+        $this->assertSame(1, InventoryMovement::where('order_id', $o->id)->where('reason', 'order_cancelled')->value('change'));
     }
 
     public function test_deleted_variant_line_fails_naming_snapshot(): void

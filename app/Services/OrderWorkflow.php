@@ -25,20 +25,27 @@ class OrderWorkflow
             if ($o->status !== 'pending_payment' || $o->confirmed_at) {
                 throw new InvalidTransitionException($o->status, 'processing');
             }
-            foreach ($o->items()->get() as $item) {
+            // Fixed variant order avoids lock-order deadlocks between concurrent confirms.
+            foreach ($o->items()->orderBy('variant_id')->orderBy('id')->get() as $item) {
                 $variant = $item->variant_id ? ProductVariant::find($item->variant_id) : null;
                 if (! $variant) {
                     throw new InsufficientStockException($item->product_name);
                 }
-                $preorder = Product::whereKey($variant->product_id)->value('allow_preorder');
-                // Single conditional UPDATE: atomic in MySQL, so two confirms cannot both take the last unit.
-                $taken = ProductVariant::whereKey($variant->id)
-                    ->when(! $preorder, fn ($q) => $q->where('stock', '>=', $item->qty))
-                    ->update(['stock' => DB::raw('GREATEST(CAST(stock AS SIGNED) - '.(int) $item->qty.', 0)')]); // shortcut: preorder clamps at 0, movement still logs full qty; refine if preorder stock accounting matters
-                if ($taken === 0 && ! $preorder) { // MySQL reports 0 changed rows when a preorder clamps 0 to 0
-                    throw new InsufficientStockException($item->product_name);
+                if (Product::whereKey($variant->product_id)->value('allow_preorder')) {
+                    // Pre-order: take only what is on hand so stock stays >= 0 and the ledger matches the real change.
+                    $take = min($item->qty, (int) ProductVariant::whereKey($variant->id)->lockForUpdate()->value('stock'));
+                    $taken = $take === 0 ? 0 : ProductVariant::whereKey($variant->id)->update(['stock' => DB::raw('stock - '.$take)]);
+                } else {
+                    $take = $item->qty;
+                    // Single conditional UPDATE: atomic in MySQL, so two confirms cannot both take the last unit.
+                    $taken = ProductVariant::whereKey($variant->id)->where('stock', '>=', $take)->update(['stock' => DB::raw('stock - '.$take)]);
+                    if ($taken === 0) {
+                        throw new InsufficientStockException($item->product_name);
+                    }
                 }
-                InventoryMovement::create(['variant_id' => $variant->id, 'change' => -$item->qty, 'reason' => 'order_confirmed', 'order_id' => $o->id, 'user_id' => $by->id]);
+                if ($taken) {
+                    InventoryMovement::create(['variant_id' => $variant->id, 'change' => -$take, 'reason' => 'order_confirmed', 'order_id' => $o->id, 'user_id' => $by->id]);
+                }
             }
             $this->move($o, 'processing', ['confirmed_at' => now()], 'order.confirmed');
         });
@@ -81,9 +88,12 @@ class OrderWorkflow
                 throw new InvalidTransitionException($o->status, 'cancelled');
             }
             if ($o->confirmed_at) {
-                foreach ($o->items()->whereNotNull('variant_id')->get() as $item) {
-                    if (ProductVariant::whereKey($item->variant_id)->update(['stock' => DB::raw('stock + '.(int) $item->qty)])) {
-                        InventoryMovement::create(['variant_id' => $item->variant_id, 'change' => $item->qty, 'reason' => 'order_cancelled', 'order_id' => $o->id, 'user_id' => $by->id]);
+                // Return what this order actually took, not the line qty.
+                $took = InventoryMovement::where('order_id', $o->id)->where('reason', 'order_confirmed')
+                    ->selectRaw('variant_id, -SUM(`change`) as qty')->groupBy('variant_id')->orderBy('variant_id')->pluck('qty', 'variant_id');
+                foreach ($took as $variantId => $qty) {
+                    if ($qty > 0 && ProductVariant::whereKey($variantId)->update(['stock' => DB::raw('stock + '.(int) $qty)])) {
+                        InventoryMovement::create(['variant_id' => $variantId, 'change' => (int) $qty, 'reason' => 'order_cancelled', 'order_id' => $o->id, 'user_id' => $by->id]);
                     }
                 }
             }
