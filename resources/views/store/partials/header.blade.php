@@ -1,10 +1,11 @@
-<header class="border-b border-neutral-200 bg-white">
-    <div class="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3">
-        <a href="{{ route('store.home') }}" class="text-lg font-bold text-brand">@if ($settings->logo_path)<img src="{{ Storage::disk('public')->url($settings->logo_path) }}" alt="{{ $store->name }}" class="h-10 w-auto max-w-40 object-contain">@else{{ $store->name }}@endif</a>
-        <form action="{{ route('store.search') }}" method="get" class="flex min-w-0 flex-1 gap-2" role="search">
-            <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('store.search_placeholder') }}" aria-label="{{ __('store.search') }}" class="min-w-0 flex-1 rounded border border-neutral-300 px-3 py-2">
-            <button class="rounded bg-brand px-4 py-2 font-medium text-on-brand">{{ __('store.search') }}</button>
+@php $nameParts = preg_split('/\s+/', trim($store->name), 2); @endphp
+<header>
+    <div class="wrap site-head__row">
+        <a href="{{ route('store.home') }}" class="site-head__mark" aria-label="{{ $store->name }}">@if ($settings->logo_path)<img src="{{ Storage::disk('public')->url($settings->logo_path) }}" alt="{{ $store->name }}">@else<span class="wordmark">@foreach ($nameParts as $part)<span>{{ $part }}</span>@endforeach</span>@endif</a>
+        <form action="{{ route('store.search') }}" method="get" class="site-head__search" role="search">
+            <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('store.search_placeholder') }}" aria-label="{{ __('store.search') }}" class="input">
+            <button class="link">{{ __('store.search') }}</button>
         </form>
-        <a href="{{ route('store.cart') }}" class="rounded border border-neutral-300 px-3 py-2 font-medium">{{ __('cart.link') }} <span data-island="cart-badge"></span></a>
+        <a href="{{ route('store.cart') }}" class="site-head__cart link">{{ __('cart.link') }} <span data-island="cart-badge"></span></a>
     </div>
 </header>
