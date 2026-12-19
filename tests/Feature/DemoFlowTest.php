@@ -132,6 +132,17 @@ class DemoFlowTest extends TestCase
         $this->actingAs($platform)->get("/s/{$a->ref_code}/admin")->assertForbidden();
     }
 
+    public function test_every_admin_route_requires_store_membership(): void
+    {
+        $this->inDemoStore();
+        $admin = collect(app('router')->getRoutes()->getRoutes())->filter(fn ($r) => str_starts_with((string) $r->getName(), 'admin.'));
+        $this->assertNotEmpty($admin);
+        foreach ($admin as $route) {
+            $this->assertContains('store.member', $route->gatherMiddleware(), $route->getName());
+            $this->assertContains('auth', $route->gatherMiddleware(), $route->getName());
+        }
+    }
+
     public function test_og_image_exists(): void
     {
         $this->assertFileExists(public_path('og-demo.png'));
