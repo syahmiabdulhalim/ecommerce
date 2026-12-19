@@ -31,6 +31,7 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 - Secondary: `.link`, text with a 1px underline that thickens in the mark colour on hover, 44px hit target.
 - Inputs: `.input`, square, no box, a 1px `--color-muted` line beneath, 52px, focus ring 2px `--color-focus`.
 - Surfaces: no borders round boxes; a well is `--color-paper-2`; hairlines only between rows (`.rows`, `.sum`).
+- Admin exception (owner's request, 2026-12-19): the sidebar, every table, row list, tab bar and the order receipt sit on `--color-surface` (white) with `--shadow-surface`, one rule in `app.css`; never a sheet inside a sheet. The storefront keeps Grid's no-shadow rule.
 
 ## Type
 - Heads: Radio Canada Big 700, sentence case, tracking -0.035em; prices in the display face (`.price`), poster size on the product page.
