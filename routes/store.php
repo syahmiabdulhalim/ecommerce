@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Store\{CartController, CategoryController, CheckoutController, HomeController, ProductController, SearchController, SitemapController};
+use App\Http\Controllers\Store\{CartController, CategoryController, CheckoutController, HomeController, PageController, ProductController, SearchController, SitemapController, TrackOrderController};
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('store.home');
@@ -16,6 +16,10 @@ Route::get('orders/{number}', [CheckoutController::class, 'placed'])->middleware
 if (config('store.mode') === 'demo') {
     Route::post('orders/{number}/whatsapp', [CheckoutController::class, 'demoWhatsapp'])->middleware(['signed', 'throttle:10,1'])->name('store.demo.whatsapp');
 }
+Route::get('track', [TrackOrderController::class, 'show'])->name('store.track');
+Route::post('track', [TrackOrderController::class, 'check'])->middleware('throttle:10,1')->name('store.track.check');
+Route::get('page/{key}', [PageController::class, 'show'])->whereIn('key', ['about', 'faq', 'shipping', 'returns', 'payment_safety', 'terms', 'privacy'])->name('store.page');
+Route::get('contact', [PageController::class, 'contact'])->name('store.contact');
 Route::get('sitemap.xml', [SitemapController::class, 'sitemap'])->name('store.sitemap');
 
 // Every admin route goes inside this group: it enforces login and that the user belongs to the resolved store.
