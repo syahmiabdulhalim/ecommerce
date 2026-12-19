@@ -16,6 +16,19 @@ class Category extends Model
 
     protected $guarded = [];
 
+    protected static function booted(): void
+    {
+        // Registered after the trait's creating hook, so store_id is already final here.
+        $check = function (self $c) {
+            if ($c->parent_id !== null && $c->isDirty('parent_id')
+                && self::withoutGlobalScopes()->whereKey($c->parent_id)->value('store_id') !== $c->store_id) {
+                throw new \LogicException('Parent category must belong to the same store.');
+            }
+        };
+        static::creating($check);
+        static::updating($check);
+    }
+
     protected function casts(): array
     {
         return ['is_active' => 'boolean'];

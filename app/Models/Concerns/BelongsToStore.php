@@ -19,10 +19,17 @@ trait BelongsToStore
             }
         });
 
+        // A preset store_id is trusted only when no current store is set (seeders/cloner).
         static::creating(function ($model) {
             $current = app(CurrentStore::class);
-            if ($model->store_id === null && $current->has()) {
+            if ($current->has()) {
                 $model->store_id = $current->id();
+            }
+        });
+
+        static::updating(function ($model) {
+            if (app(CurrentStore::class)->has() && $model->isDirty('store_id')) {
+                throw new \LogicException('store_id cannot be changed.');
             }
         });
     }
