@@ -17,10 +17,6 @@ return Application::configure(basePath: dirname(__DIR__))
         // The store must resolve (410 when expired) before auth can redirect guests; guests go to the store login page.
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\ResolveStore::class);
         $middleware->alias(['store.member' => \App\Http\Middleware\EnsureUserBelongsToStore::class, 'admin.readonly' => \App\Http\Middleware\EnforceViewerReadOnly::class]);
-        // Behind a reverse proxy, trust it so $request->ip() (rate limit) is the real client. Comma list or '*'.
-        if ($proxies = env('TRUSTED_PROXIES')) {
-            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
-        }
         $middleware->redirectGuestsTo(fn () => route('store.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {

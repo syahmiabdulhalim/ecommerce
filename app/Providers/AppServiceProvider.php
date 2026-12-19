@@ -21,6 +21,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($p = config('store.trusted_proxies')) {
+            \Illuminate\Http\Middleware\TrustProxies::at($p === '*' ? '*' : array_map('trim', explode(',', $p)));
+        }
+
         // Roles: owner > staff > viewer; platform users have no admin access to any store.
         $roles = fn (string ...$r) => fn (User $u) => in_array($u->role, $r, true);
         Gate::define('view-admin', $roles('owner', 'staff', 'viewer'));
