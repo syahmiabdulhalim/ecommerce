@@ -7,9 +7,12 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\Format;
 use Intervention\Image\ImageManager;
+use RuntimeException;
+use Throwable;
 
 class ImageStore
 {
@@ -20,18 +23,34 @@ class ImageStore
     {
         // mimetypes sniffs file content, not the client extension.
         Validator::make(['image' => $file], [
-            'image' => ['required', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120'],
+            'image' => ['required', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
         ], ['image.*' => __('images.invalid')])->validate();
 
-        $manager = ImageManager::usingDriver(Driver::class);
+        try {
+            // Decode once; downscale progressively (lg -> md -> sm). Nothing is written until all encodes succeed.
+            $image = ImageManager::usingDriver(Driver::class)->decodePath($file->getRealPath());
+            $encoded = [];
+            foreach (array_reverse(self::WIDTHS, true) as $key => $width) {
+                $encoded[$key] = (string) $image->scaleDown(width: $width)->encodeUsingFormat(Format::WEBP, quality: 80);
+            }
+        } catch (Throwable) {
+            throw ValidationException::withMessages(['image' => __('images.invalid')]);
+        }
+
         $base = Str::uuid()->toString();
+        $disk = Storage::disk('public');
         $paths = [];
 
-        foreach (self::WIDTHS as $key => $width) {
-            // scaleDown never enlarges small images.
-            $webp = $manager->decodePath($file->getRealPath())->scaleDown(width: $width)->encodeUsingFormat(Format::WEBP, quality: 80);
-            $paths[$key] = "stores/{$store->id}/products/{$base}_{$key}.webp";
-            Storage::disk('public')->put($paths[$key], (string) $webp);
+        try {
+            foreach (['sm', 'md', 'lg'] as $key) {
+                $paths[$key] = "stores/{$store->id}/products/{$base}_{$key}.webp";
+                if (! $disk->put($paths[$key], $encoded[$key])) {
+                    throw new RuntimeException("Could not write {$paths[$key]}");
+                }
+            }
+        } catch (Throwable $e) {
+            $disk->delete(array_values($paths));
+            throw $e;
         }
 
         return $paths;

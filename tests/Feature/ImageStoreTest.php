@@ -65,4 +65,23 @@ class ImageStoreTest extends TestCase
         Storage::disk('public')->assertMissing($paths['md']);
         $this->assertFalse(Storage::disk('public')->exists("stores/{$store->id}"));
     }
+
+    public function test_rejects_corrupt_image_and_oversize_dimensions(): void
+    {
+        Storage::fake('public');
+        $store = Store::factory()->create();
+        $path = tempnam(sys_get_temp_dir(), 'img');
+        file_put_contents($path, "\xFF\xD8\xFF\xE0".random_bytes(300));
+        $corrupt = new UploadedFile($path, 'c.jpg', 'image/jpeg', null, true);
+
+        foreach ([$corrupt, UploadedFile::fake()->image('wide.png', 8001, 10)] as $f) {
+            try {
+                app(ImageStore::class)->storeProductImage($f, $store);
+                $this->fail('Expected ValidationException');
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey('image', $e->errors());
+            }
+        }
+        $this->assertSame([], Storage::disk('public')->allFiles());
+    }
 }
