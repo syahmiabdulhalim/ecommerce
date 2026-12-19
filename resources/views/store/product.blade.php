@@ -45,8 +45,8 @@
         <div class="space-y-3">
             <h1 class="text-2xl font-bold">{{ $product->name }}</h1>
             <p class="text-xl font-semibold text-brand">
-                {{ $price }}
-                @if ($onSale)<s class="text-base font-normal text-neutral-500">{{ Money::format(Pricing::regularPrice($variant), $settings) }}</s> <span class="rounded bg-accent px-2 py-0.5 text-xs text-white">{{ __('store.sale') }} -{{ Pricing::discountPercent($variant) }}%</span>@endif
+                <span data-price>{{ $price }}</span>
+                <s data-regular class="empty:hidden text-base font-normal text-neutral-500">{{ $onSale ? Money::format(Pricing::regularPrice($variant), $settings) : '' }}</s> <span data-badge class="rounded bg-accent px-2 py-0.5 text-xs text-white empty:hidden">{{ $onSale ? __('store.sale').' -'.Pricing::discountPercent($variant).'%' : '' }}</span>
             </p>
             @if ($t = Pricing::unitPriceText($variant, $settings))<p class="text-sm text-neutral-600">{{ $t }}</p>@endif
 
@@ -54,9 +54,13 @@
                 <fieldset>
                     <legend class="font-medium">{{ __('store.variant') }}</legend>
                     @foreach ($product->variants as $v)
-                        @php $v->setRelation('product', $product); @endphp
+                        @php
+                            $v->setRelation('product', $product);
+                            $vPrice = Money::format(Pricing::unitPrice($v), $settings);
+                            $vAsk = __('store.ask_text', ['name' => $product->name, 'variant' => $v->name, 'price' => $vPrice, 'url' => $url]);
+                        @endphp
                         <label class="mt-1 flex items-center gap-2">
-                            <input type="radio" name="variant" value="{{ $v->id }}" data-variant-id="{{ $v->id }}" @checked($v->id === $variant->id) @disabled(! $v->isAvailable())>
+                            <input type="radio" name="variant" value="{{ $v->id }}" data-variant-id="{{ $v->id }}" data-price-minor="{{ Pricing::unitPrice($v) }}" data-price="{{ $vPrice }}" data-regular="{{ Pricing::isOnSale($v) ? Money::format(Pricing::regularPrice($v), $settings) : '' }}" data-badge="{{ Pricing::isOnSale($v) ? __('store.sale').' -'.Pricing::discountPercent($v).'%' : '' }}" data-ask-href="{{ $settings->whatsapp_number ? WhatsApp::link($settings->whatsapp_number, $vAsk) : '' }}" data-label="{{ $v->stock > 0 ? __('store.quick_add') : __('store.preorder') }}" @checked($v->id === $variant->id) @disabled(! $v->isAvailable())>
                             {{ $v->name }} - {{ Money::format(Pricing::unitPrice($v), $settings) }}
                             @unless ($v->isAvailable())<span class="text-sm text-neutral-500">({{ __('store.out_of_stock') }})</span>@endunless
                         </label>
@@ -64,7 +68,8 @@
                 </fieldset>
             @endif
 
-            <button type="button" data-variant-id="{{ $variant->id }}" @disabled(! $available) class="w-full rounded bg-brand px-4 py-3 text-lg font-medium text-white disabled:bg-neutral-300">
+            <span data-island="variant-picker" hidden></span>
+            <button type="button" data-add data-variant-id="{{ $variant->id }}" data-price-minor="{{ Pricing::unitPrice($variant) }}" @disabled(! $available) class="w-full rounded bg-brand px-4 py-3 text-lg font-medium text-white disabled:bg-neutral-300">
                 {{ $available ? ($variant->stock > 0 ? __('store.quick_add') : __('store.preorder')) : __('store.out_of_stock') }}
             </button>
             @if ($available && $variant->stock <= 0 && $product->preorder_note)<p class="text-sm">{{ $product->preorder_note }}</p>@endif

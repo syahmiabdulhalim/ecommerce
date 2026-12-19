@@ -5,5 +5,6 @@
             <input type="search" name="q" value="{{ request('q') }}" placeholder="{{ __('store.search_placeholder') }}" aria-label="{{ __('store.search') }}" class="min-w-0 flex-1 rounded border border-neutral-300 px-3 py-2">
             <button class="rounded bg-brand px-4 py-2 font-medium text-white">{{ __('store.search') }}</button>
         </form>
+        <a href="{{ route('store.cart') }}" class="rounded border border-neutral-300 px-3 py-2 font-medium">{{ __('cart.link') }} <span data-island="cart-badge"></span></a>
     </div>
 </header>

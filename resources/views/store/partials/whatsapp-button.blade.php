@@ -1,7 +1,7 @@
 {{-- Needs $text and $label; optional $class. Without a shop number: demo shows an inline panel, client mode hides it. --}}
 @php $class = $class ?? 'rounded border border-green-700 px-3 py-2 text-green-800'; @endphp
 @if ($settings->whatsapp_number)
-    <a href="{{ \App\Services\WhatsApp::link($settings->whatsapp_number, $text) }}" class="inline-block text-center {{ $class }}" rel="noopener">{{ $label }}</a>
+    <a data-ask href="{{ \App\Services\WhatsApp::link($settings->whatsapp_number, $text) }}" class="inline-block text-center {{ $class }}" rel="noopener">{{ $label }}</a>
 @elseif ($store->is_demo)
     <details class="inline-block">
         <summary class="cursor-pointer text-center {{ $class }}">{{ $label }}</summary>
