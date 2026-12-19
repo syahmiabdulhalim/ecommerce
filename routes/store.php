@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\{AuthController, DashboardController};
 use App\Http\Controllers\Store\{CartController, CategoryController, CheckoutController, HomeController, PageController, ProductController, SearchController, SitemapController, TrackOrderController};
 use Illuminate\Support\Facades\Route;
 
@@ -22,8 +23,14 @@ Route::get('page/{key}', [PageController::class, 'show'])->whereIn('key', ['abou
 Route::get('contact', [PageController::class, 'contact'])->name('store.contact');
 Route::get('sitemap.xml', [SitemapController::class, 'sitemap'])->name('store.sitemap');
 
-// Every admin route goes inside this group: it enforces login and that the user belongs to the resolved store.
-Route::middleware(['auth', 'store.member'])->prefix('admin')->name('admin.')->group(function () {
-    // Placeholder until the Inertia admin (Task 13).
-    Route::get('/', fn () => view('store.admin-home'))->name('home');
+// Login lives outside the admin group (guests must reach it) but still resolves the store; users only match their own store.
+Route::middleware(\App\Http\Middleware\HandleInertiaRequests::class)->group(function () {
+    Route::get('admin/login', [AuthController::class, 'show'])->name('store.login');
+    Route::post('admin/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+});
+Route::post('admin/logout', [AuthController::class, 'logout'])->name('store.logout');
+
+// Every admin route goes inside this group: it enforces login, store membership and viewer read-only.
+Route::middleware(['auth', 'store.member', 'admin.readonly', \App\Http\Middleware\HandleInertiaRequests::class])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', DashboardController::class)->name('home');
 });

@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Roles: owner > staff > viewer; platform users have no admin access to any store.
+        $roles = fn (string ...$r) => fn (User $u) => in_array($u->role, $r, true);
+        Gate::define('view-admin', $roles('owner', 'staff', 'viewer'));
+        Gate::define('manage-catalog', $roles('owner', 'staff'));
+        Gate::define('manage-orders', $roles('owner', 'staff'));
+        foreach (['manage-settings', 'export', 'view-finance'] as $ability) {
+            Gate::define($ability, $roles('owner'));
+        }
     }
 }

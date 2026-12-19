@@ -1,0 +1,37 @@
+<?php
+
+return [
+    'title' => ':store — Admin',
+    'login_title' => 'Admin login',
+    'email' => 'Email',
+    'password' => 'Password',
+    'login' => 'Log in',
+    'logout' => 'Log out',
+    'login_failed' => 'The email or password is incorrect.',
+    'toggle_menu' => 'Menu',
+    'nav' => [
+        'dashboard' => 'Dashboard',
+        'products' => 'Products',
+        'categories' => 'Categories',
+        'orders' => 'Orders',
+        'customers' => 'Customers',
+        'settings' => 'Settings',
+        'shipping' => 'Shipping',
+        'pages' => 'Pages',
+        'checklist' => 'Checklist',
+    ],
+    'dashboard' => [
+        'title' => 'Dashboard',
+        'sales_today' => 'Sales today',
+        'sales_month' => 'Sales this month',
+        'sales_empty' => 'No confirmed sales yet.',
+        'pending' => 'Orders awaiting action',
+        'pending_empty' => 'Nothing is waiting for you.',
+        'low_stock' => 'Low stock',
+        'low_stock_empty' => 'All products are well stocked.',
+        'best_sellers' => 'Best sellers',
+        'best_sellers_empty' => 'Best sellers appear after your first confirmed order.',
+        'units' => ':count sold',
+        'left' => ':count left',
+    ],
+];
