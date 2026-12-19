@@ -8,10 +8,14 @@ defineProps({ sales: Object, pending: Object, lowStock: Array, bestSellers: Arra
     <h1 class="mb-4 text-xl font-semibold">{{ t('dashboard.title') }}</h1>
     <div class="grid gap-4 md:grid-cols-2">
         <section v-if="sales" class="rounded bg-white p-4 shadow">
-            <h2 class="mb-2 font-medium">{{ t('dashboard.sales_today') }}</h2>
-            <p class="text-2xl">{{ sales.today }}</p>
-            <h2 class="mb-2 mt-4 font-medium">{{ t('dashboard.sales_month') }}</h2>
-            <p class="text-2xl">{{ sales.month }}</p>
+            <h2 v-if="!sales.has_sales" class="mb-2 font-medium">{{ t('dashboard.sales_today') }}</h2>
+            <p v-if="!sales.has_sales" class="text-neutral-500">{{ t('dashboard.sales_empty') }}</p>
+            <template v-else>
+                <h2 class="mb-2 font-medium">{{ t('dashboard.sales_today') }}</h2>
+                <p class="text-2xl">{{ sales.today }}</p>
+                <h2 class="mb-2 mt-4 font-medium">{{ t('dashboard.sales_month') }}</h2>
+                <p class="text-2xl">{{ sales.month }}</p>
+            </template>
         </section>
 
         <section class="rounded bg-white p-4 shadow">

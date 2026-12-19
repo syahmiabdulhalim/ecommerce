@@ -25,8 +25,10 @@ class DashboardTest extends AdminTestCase
 
     public function test_dashboard_figures(): void
     {
+        $this->travelTo(now()->setDay(15)->setTime(12, 0));
         $this->order(['status' => 'paid', 'total_minor' => 125000, 'confirmed_at' => now()], 3, 'Rice');
-        $this->order(['status' => 'paid', 'total_minor' => 50000, 'confirmed_at' => now()->startOfMonth()->subSecond()->addSecond()->startOfMonth()], 2, 'Oil');
+        $this->order(['status' => 'paid', 'total_minor' => 50000, 'confirmed_at' => now()->startOfMonth()], 2, 'Oil');
+        $this->order(['status' => 'paid', 'total_minor' => 700000, 'confirmed_at' => now()->startOfMonth()->subSecond()], 1, 'Old');
         $this->order(['status' => 'cancelled', 'total_minor' => 99900, 'confirmed_at' => now(), 'cancelled_at' => now()], 9, 'Ghost');
         $this->order([], 1, 'Pending');
 
@@ -35,9 +37,21 @@ class DashboardTest extends AdminTestCase
             ->where('sales.today', fn ($v) => str_contains($v, '1,250'))
             ->where('sales.month', fn ($v) => str_contains($v, '1,750'))
             ->where('pending.count', 1)
-            ->has('bestSellers', 2)
+            ->where('sales.has_sales', true)
+            ->has('bestSellers', 3)
             ->where('bestSellers.0.name', 'Rice')->where('bestSellers.0.qty', 3)
             ->where('bestSellers.1.name', 'Oil'));
+    }
+
+    public function test_today_follows_store_timezone(): void
+    {
+        $this->travelTo(now()->setDay(15)->setTime(0, 30)); // 00:30 UTC = 08:30 in Kuala Lumpur
+        $this->store->settings->update(['timezone' => 'Asia/Kuala_Lumpur']);
+        // 23:00 UTC yesterday = 07:00 today in Kuala Lumpur.
+        $this->order(['status' => 'paid', 'total_minor' => 125000, 'confirmed_at' => now()->subMinutes(90)]);
+
+        $this->actingAs($this->userWithRole('owner'))->get($this->url())->assertInertia(fn (Assert $p) => $p
+            ->where('sales.today', fn ($v) => str_contains($v, '1,250')));
     }
 
     public function test_low_stock_variants(): void
@@ -61,7 +75,7 @@ class DashboardTest extends AdminTestCase
     public function test_empty_dashboard_and_shared_props(): void
     {
         $this->actingAs($this->userWithRole('owner'))->get($this->url())->assertOk()->assertInertia(fn (Assert $p) => $p
-            ->where('pending.count', 0)->where('bestSellers', [])
+            ->where('pending.count', 0)->where('bestSellers', [])->where('sales.has_sales', false)
             ->where('store.is_demo', true)->where('store.ref_code', $this->store->ref_code)
             ->where('auth.user.role', 'owner')->has('t.dashboard')->has('can')->has('nav'));
     }

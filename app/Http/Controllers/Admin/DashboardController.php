@@ -17,12 +17,16 @@ class DashboardController extends Controller
     {
         abort_unless(Gate::allows('view-admin'), 403);
         $settings = app(CurrentStore::class)->get()->settings;
+        // Timestamps are stored in UTC; "today" and "this month" follow the store's own clock.
+        $dayStart = now($settings->timezone)->startOfDay()->utc();
+        $monthStart = now($settings->timezone)->startOfMonth()->utc();
         $sold = fn () => Order::whereNotNull('confirmed_at')->whereNull('cancelled_at');
 
         return Inertia::render('Dashboard', [
             'sales' => Gate::allows('view-finance') ? [
-                'today' => Money::format((int) $sold()->where('confirmed_at', '>=', now()->startOfDay())->sum('total_minor'), $settings),
-                'month' => Money::format((int) $sold()->where('confirmed_at', '>=', now()->startOfMonth())->sum('total_minor'), $settings),
+                'today' => Money::format((int) $sold()->where('confirmed_at', '>=', $dayStart)->sum('total_minor'), $settings),
+                'month' => Money::format((int) $sold()->where('confirmed_at', '>=', $monthStart)->sum('total_minor'), $settings),
+                'has_sales' => $sold()->where('confirmed_at', '>=', $monthStart)->exists(),
             ] : null,
             'pending' => [
                 'count' => Order::where('status', 'pending_payment')->count(),
