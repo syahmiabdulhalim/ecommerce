@@ -18,7 +18,8 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
   --color-mark: var(--accent, oklch(57% 0.215 29));  --color-mark-ink: var(--on-brand, oklch(97.5% 0.005 90));
   --color-focus: oklch(19% 0.022 266);
   --font-display: "Radio Canada Big", ui-sans-serif, system-ui, sans-serif;  --font-body: "Radio Canada", ui-sans-serif, system-ui, sans-serif;
-  --radius-card: 0;  --radius-pill: 0;
+  --color-line: color-mix(in oklab, var(--color-ink) 22%, transparent);  --color-line-strong: color-mix(in oklab, var(--color-ink) 45%, transparent);
+  --radius-control: 10px;  --radius-card: 14px;  --radius-pill: 999px;
 }
 ```
 - **Field** is the shop owner's brand colour (`--brand`, set per shop in `store/layouts/app.blade.php`), **mark** the owner's accent. Off a shop (demo landing, platform) they fall back to Grid's ultramarine and red. Never a literal colour past the token block.
@@ -27,11 +28,13 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 - The spacing scale, type scale (`--text-price` for GMD prices), easings and durations live in `tokens.css`.
 
 ## Controls
-- Primary: `.btn`, a square block of the field colour with field-ink text, 52px, radius 0. On pages with no shop (`.btn-ink`): ink with paper text. One filled primary style a page.
-- Secondary: `.link`, text with a 1px underline that thickens in the mark colour on hover, 44px hit target.
-- Inputs: `.input`, square, no box, a 1px `--color-muted` line beneath, 52px, focus ring 2px `--color-focus`.
-- Surfaces: no borders round boxes; a well is `--color-paper-2`; hairlines only between rows (`.rows`, `.sum`).
-- Admin exception (owner's request, 2026-12-19): the sidebar, every table, row list, tab bar and the order receipt sit on `--color-surface` (white) with `--shadow-surface`, one rule in `app.css`; never a sheet inside a sheet. The storefront keeps Grid's no-shadow rule.
+Owner's decision, 2026-12-19: everything is rounded, forms are boxed and surfaces are white sheets with one soft shadow, on the storefront and the admin alike. This replaces Grid's radius-0, underline-only inputs and no-shadow rules; faces, colours, the field/mark mapping, one primary style and sentence case stand.
+- Radii: `--radius-control` 10px (buttons, inputs, selects, pager and tab items, chips), `--radius-card` 14px (cards, tables, row lists, receipt, panels, the hero and sales fields), `--radius-pill` (badges, counts, the floating WhatsApp ask). Nested radius = outer less the padding, never below 4. Full-bleed bands (footer, how-to-order band, demo banner) and the admin sidebar stay square.
+- Primary: `.btn`, the field colour with field-ink text, 48px, radius 10. On pages with no shop (`.btn-ink`): ink with paper text. One filled primary style a page.
+- Secondary: `.btn btn-2`, a white control with a `--color-line` border (search beside its input, update status). Quiet: `.link`, text with a 1px underline that thickens in the mark colour on hover, 44px hit target. Destructive actions are `.link text-error` and always ask `confirm()` first.
+- Inputs: `.input`, a white box, 1px `--color-line` border, radius 10, 48px; label above (`.field-label`/`.adm-field`, 500, a step smaller, ink-2), `.hint` below in muted, `.error` below in the error colour with an error border. Focus: border in the field colour plus a 3px ring of it at 25% (`--ring`), at once. Selects draw their chevron in `--color-muted` with gradients; checkboxes and radios take `accent-color` = field; textareas resize vertically. Fields sit 20px apart.
+- Surfaces: one sheet: `--color-surface`, radius 14, `--shadow-surface` (product cards, cart lines, checkout summary and other `.well`s, admin sidebar, tables, row lists, tab bar, receipt, `.sheet`). Never a sheet inside a sheet; inner lists lose their background and shadow. `.notice` stays a paper-2 panel, rounded.
+- Tables: header row on paper-2 with muted 500 labels, rows about 50px, hover on paper, numbers right-aligned and tabular. On phones each row becomes its own rounded white card.
 
 ## Type
 - Heads: Radio Canada Big 700, sentence case, tracking -0.035em; prices in the display face (`.price`), poster size on the product page.

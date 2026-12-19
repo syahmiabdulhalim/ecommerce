@@ -8,7 +8,7 @@
 <body class="site">
 <main id="main" class="wrap page grid gap-8">
     <h1>{{ __('platform.login_title') }}</h1>
-    <form method="POST" action="{{ route('platform.login') }}" class="grid max-w-md gap-6">
+    <form method="POST" action="{{ route('platform.login') }}" class="grid max-w-md gap-5">
         @csrf
         <p>
             <label class="field-label">{{ __('platform.email') }} <input class="input" type="email" name="email" value="{{ old('email') }}" maxlength="255" required></label>

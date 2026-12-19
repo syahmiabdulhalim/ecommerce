@@ -25,7 +25,7 @@ const destroy = (z) => confirm(t('common.confirm_delete')) && router.delete(z.de
             <span class="flex gap-6"><button class="link" @click="edit(z)">{{ t('shipping.edit') }}</button><button class="link text-error" @click="destroy(z)">{{ t('common.delete') }}</button></span>
         </li>
     </ul>
-    <form class="grid max-w-xl gap-6" @submit.prevent="submit">
+    <form class="grid max-w-xl gap-5" @submit.prevent="submit">
         <h2>{{ editing ? t('shipping.edit') : t('shipping.add') }}</h2>
         <Field :label="t('common.name')" :error="form.errors.name"><input v-model="form.name" class="input" /></Field>
         <Field :label="t('shipping.type')" :error="form.errors.type">

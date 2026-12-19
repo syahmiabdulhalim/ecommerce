@@ -11,7 +11,7 @@ const submit = () => form.post(props.saveUrl, { preserveScroll: true });
 
 <template>
     <SettingsTabs :tabs="tabs" :current="section" />
-    <form class="grid max-w-xl gap-6" @submit.prevent="submit">
+    <form class="grid max-w-xl gap-5" @submit.prevent="submit">
         <Field v-for="k in ['min_order', 'free_delivery_threshold', 'tax_rate']" :key="k" :label="t('settings.' + k)" :error="form.errors[k]">
             <input v-model="form[k]" inputmode="decimal" class="input" />
         </Field>

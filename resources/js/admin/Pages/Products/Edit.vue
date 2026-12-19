@@ -26,7 +26,7 @@ const canEdit = page.props.can['manage-catalog'];
 
 <template>
     <h1 class="mb-8">{{ p ? t('products.edit') : t('products.new') }}</h1>
-    <form class="grid max-w-3xl gap-6" @submit.prevent="submit">
+    <form class="grid max-w-3xl gap-5" @submit.prevent="submit">
         <label class="adm-field">{{ t('common.name') }}
             <input v-model="form.name" required class="input" />
             <span v-if="err('name')" class="error">{{ err('name') }}</span>
@@ -98,7 +98,7 @@ const canEdit = page.props.can['manage-catalog'];
         <fieldset class="mt-4 grid gap-2">
             <legend class="mb-2 font-display text-lg font-bold">{{ t('products.variants') }}</legend>
             <span v-if="err('variants')" class="error">{{ err('variants') }}</span>
-            <div v-for="(v, n) in form.variants" :key="v.id ?? 'new' + n" class="grid gap-4 bg-paper-2 p-4 md:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+            <div v-for="(v, n) in form.variants" :key="v.id ?? 'new' + n" class="grid gap-4 rounded-card bg-paper-2 p-4 md:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
                 <label class="adm-field">{{ t('products.variant_name') }}<input v-model="v.name" required class="input" /><span v-if="err(`variants.${n}.name`)" class="error">{{ err(`variants.${n}.name`) }}</span></label>
                 <label class="adm-field">{{ t('products.variant_price') }}<input v-model="v.price" inputmode="decimal" class="input" /><span v-if="err(`variants.${n}.price`)" class="error">{{ err(`variants.${n}.price`) }}</span></label>
                 <label class="adm-field">{{ t('common.stock') }}<input v-model="v.stock" type="number" min="0" required class="input" /><span v-if="err(`variants.${n}.stock`)" class="error">{{ err(`variants.${n}.stock`) }}</span></label>
@@ -112,9 +112,9 @@ const canEdit = page.props.can['manage-catalog'];
             <legend class="mb-2 font-display text-lg font-bold">{{ t('products.images') }}</legend>
             <div v-if="p?.images?.length" class="flex flex-wrap gap-4">
                 <figure v-for="i in p.images" :key="i.id" class="grid w-28 content-start gap-1 text-sm">
-                    <img :src="i.url" alt="" class="h-28 w-28 bg-paper-2 object-cover" />
+                    <img :src="i.url" alt="" class="h-28 w-28 rounded-control bg-paper-2 object-cover" />
                     <figcaption v-if="i.is_primary" class="text-muted">{{ t('products.primary') }}</figcaption>
-                    <button type="button" class="link min-h-0 justify-self-start" @click="removeImage(i)">{{ t('products.remove_image') }}</button>
+                    <button type="button" class="link min-h-0 justify-self-start text-error" @click="removeImage(i)">{{ t('products.remove_image') }}</button>
                 </figure>
             </div>
             <input type="file" class="text-sm" multiple accept="image/jpeg,image/png,image/webp" :aria-label="t('products.add_images')" @change="form.images = [...$event.target.files]" />

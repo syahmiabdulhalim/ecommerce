@@ -47,7 +47,7 @@ const saveStock = () => {
             <option v-for="s in ['active', 'draft', 'archived']" :key="s" :value="s">{{ t('products.status_' + s) }}</option>
         </select>
         <label class="adm-check"><input v-model="filter.low" type="checkbox" class="check" @change="apply" /> {{ t('products.low_stock_only') }}</label>
-        <button class="link">{{ t('common.search') }}</button>
+        <button class="btn btn-2">{{ t('common.search') }}</button>
     </form>
 
     <p v-if="loading" class="meta">{{ t('common.loading') }}</p>
@@ -56,7 +56,7 @@ const saveStock = () => {
         <thead><tr><th>{{ t('common.name') }}</th><th>{{ t('common.status') }}</th><th class="num">{{ t('common.price') }}</th><th>{{ t('common.stock') }}</th></tr></thead>
         <tbody>
             <tr v-for="p in products.data" :key="p.id">
-                <td><span class="flex items-center gap-3"><img v-if="p.image" :src="p.image" alt="" class="h-12 w-12 shrink-0 bg-paper-2 object-cover" /><span v-else class="h-12 w-12 shrink-0 bg-paper-2"></span><Link :href="p.editUrl" class="font-medium underline-offset-4 hover:underline">{{ p.name }}</Link></span></td>
+                <td><span class="flex items-center gap-3"><img v-if="p.image" :src="p.image" alt="" class="h-12 w-12 shrink-0 rounded-control bg-paper-2 object-cover" /><span v-else class="h-12 w-12 shrink-0 rounded-control bg-paper-2"></span><Link :href="p.editUrl" class="font-medium underline-offset-4 hover:underline">{{ p.name }}</Link></span></td>
                 <td :data-label="t('common.status')" :class="{ 'text-muted': p.status !== 'active' }">{{ t('products.status_' + p.status) }}</td>
                 <td :data-label="t('common.price')" class="num">{{ p.price }}</td>
                 <td :data-label="t('common.stock')" class="max-sm:!grid max-sm:gap-1">

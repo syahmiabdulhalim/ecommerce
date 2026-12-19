@@ -21,7 +21,7 @@ const destroy = (u) => confirm(t('common.confirm_delete')) && router.delete(u.de
             <button v-if="u.id !== me && u.role !== 'owner'" class="link text-error" @click="destroy(u)">{{ t('common.delete') }}</button>
         </li>
     </ul>
-    <form class="grid max-w-xl gap-6" @submit.prevent="submit">
+    <form class="grid max-w-xl gap-5" @submit.prevent="submit">
         <h2>{{ t('users.add') }}</h2>
         <Field :label="t('common.name')" :error="form.errors.name"><input v-model="form.name" class="input" /></Field>
         <Field :label="t('email')" :error="form.errors.email"><input v-model="form.email" type="email" class="input" /></Field>

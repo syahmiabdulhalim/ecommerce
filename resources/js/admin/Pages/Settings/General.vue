@@ -12,7 +12,7 @@ const submit = () => form.post(props.saveUrl, { forceFormData: true, preserveScr
 
 <template>
     <SettingsTabs :tabs="tabs" :current="section" />
-    <form class="grid max-w-xl gap-6" @submit.prevent="submit">
+    <form class="grid max-w-xl gap-5" @submit.prevent="submit">
         <Field v-for="k in text" :key="k" :label="t('settings.' + k)" :error="form.errors[k]">
             <input v-model="form[k]" class="input" />
         </Field>
@@ -26,7 +26,7 @@ const submit = () => form.post(props.saveUrl, { forceFormData: true, preserveScr
             <img v-if="logo && !form.remove_logo" :src="logo" alt="" class="h-16 w-auto justify-self-start" />
             <input type="file" accept="image/jpeg,image/png,image/webp" class="text-sm font-normal" @input="form.logo = $event.target.files[0]" />
         </Field>
-        <label v-if="logo" class="flex items-center gap-2 text-sm"><input v-model="form.remove_logo" type="checkbox" /> {{ t('settings.remove_logo') }}</label>
+        <label v-if="logo" class="adm-check"><input v-model="form.remove_logo" type="checkbox" class="check" /> {{ t('settings.remove_logo') }}</label>
         <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
     </form>
 </template>

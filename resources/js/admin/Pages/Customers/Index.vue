@@ -16,7 +16,7 @@ const apply = () => router.get(props.urls.index, { q: filter.q || undefined }, {
     </div>
     <form class="adm-filters" @submit.prevent="apply">
         <input v-model="filter.q" type="search" :placeholder="t('customers.search_placeholder')" :aria-label="t('common.search')" class="input" />
-        <button class="link">{{ t('common.search') }}</button>
+        <button class="btn btn-2">{{ t('common.search') }}</button>
     </form>
     <p v-if="!customers.data.length" class="meta">{{ filters.q ? t('customers.empty_filtered') : t('customers.empty') }}</p>
     <table v-else class="adm-table">

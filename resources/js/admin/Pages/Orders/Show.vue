@@ -82,7 +82,7 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
                         <option v-for="(l, k) in nextStatuses" :key="k" :value="k">{{ l }}</option>
                     </select>
                 </label>
-                <button class="link" :disabled="status.processing">{{ t('orders.update_status') }}</button>
+                <button class="btn btn-2" :disabled="status.processing">{{ t('orders.update_status') }}</button>
                 <span v-if="status.errors.status || errors.status" class="error w-full">{{ status.errors.status || errors.status }}</span>
             </form>
 

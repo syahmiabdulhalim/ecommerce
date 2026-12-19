@@ -12,7 +12,7 @@ const destroy = () => confirm(t('common.confirm_delete')) && router.delete(props
 
 <template>
     <h1 class="mb-8">{{ c ? t('categories.edit') : t('categories.new') }}</h1>
-    <form class="grid max-w-xl gap-6" @submit.prevent="submit">
+    <form class="grid max-w-xl gap-5" @submit.prevent="submit">
         <label class="adm-field">{{ t('common.name') }}
             <input v-model="form.name" required class="input" />
             <span v-if="form.errors.name" class="error">{{ form.errors.name }}</span>
