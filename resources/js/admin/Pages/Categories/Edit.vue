@@ -1,18 +1,19 @@
 <script setup>
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { t } from '../../i18n';
+import { askDelete } from '../../confirm';
 
 const props = defineProps({ category: Object, parents: Array, urls: Object });
 const c = props.category;
 const canEdit = usePage().props.can['manage-catalog'];
 const form = useForm({ name: c?.name ?? '', description: c?.description ?? '', parent_id: c?.parent_id ?? null, sort: c?.sort ?? 0, is_active: c?.is_active ?? true });
 const submit = () => (c ? form.put(props.urls.save) : form.post(props.urls.save));
-const destroy = () => confirm(t('common.confirm_delete')) && router.delete(props.urls.destroy);
+const destroy = () => askDelete(() => router.delete(props.urls.destroy));
 </script>
 
 <template>
     <h1 class="mb-8">{{ c ? t('categories.edit') : t('categories.new') }}</h1>
-    <form class="grid max-w-xl gap-5" @submit.prevent="submit">
+    <form class="adm-panel max-w-xl gap-5" @submit.prevent="submit">
         <label class="adm-field">{{ t('common.name') }}
             <input v-model="form.name" required class="input" />
             <span v-if="form.errors.name" class="error">{{ form.errors.name }}</span>

@@ -55,6 +55,8 @@
     .btn-ink { background: var(--color-ink); color: var(--color-paper); }
     .btn-ink:hover { background: var(--color-ink-2); }
     /* secondary: a white control with a hairline box, beside an input or under the primary */
+    .btn-danger { background: var(--color-error); color: var(--color-surface); }
+    .btn-danger:hover { background: color-mix(in oklab, var(--color-error) 84%, var(--color-ink)); }
     .btn-2 { background: var(--color-surface); color: var(--color-ink); border-color: var(--color-line); }
     .btn-2:hover { background: var(--color-paper-2); border-color: var(--color-line-strong); }
     .field .btn-ink:focus-visible { outline-color: var(--color-field-ink); }
@@ -274,7 +276,7 @@
     .sendorder .dot { stroke: none; fill: var(--hairline-hi); }
     /* Sheets: a white surface, rounded, one soft shadow. Tables, admin row lists, the tab bar, the receipt and .sheet
        wrappers all use it; nothing nests a sheet in a sheet. */
-    .sheet, .plain-table, .adm-side, .adm-main :is(.adm-table, .rows, .adm-tabs, .adm-receipt) { background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-surface); }
+    .sheet, .plain-table, .adm-side, .adm-panel, .adm-filters, .adm-main :is(.adm-table, .rows, .adm-tabs, .adm-receipt) { background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-surface); }
     .sheet > .plain-table { border-radius: 0; box-shadow: none; }
     /* Tables: header on paper-2, 48px+ rows, hover on paper; separate borders so the corners round */
     :is(.plain-table, .adm-table) { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
@@ -306,7 +308,27 @@
     .adm-check { display: flex; align-items: center; gap: var(--space-xs); min-height: 44px; font-size: var(--text-sm); }
     .adm-filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-xs) var(--space-lg); margin-bottom: var(--space-lg); }
     .adm-filters .input { width: min(100%, 18rem); }
-    .adm-main form.grid > .btn { justify-self: start; }
+    /* Dialogs (Components/Dialog.vue): a white sheet centred on every screen, max 32rem; the head and the
+       actions row stay put while the content scrolls */
+    .dlg { margin: auto; width: calc(100% - 2 * var(--space-md)); max-width: 32rem; max-height: calc(100dvh - 2 * var(--space-md)); padding: 0; border: 0; border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--shadow-dialog); overflow: hidden; }
+    .dlg[open] { display: flex; flex-direction: column; animation: dlg-in var(--dur-short) var(--ease-out); }
+    .dlg::backdrop { background: color-mix(in oklab, var(--color-ink) 45%, transparent); }
+    .dlg__head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-md) var(--space-lg) var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+    .dlg__title { font-size: var(--text-lg); letter-spacing: -0.02em; line-height: 1.2; }
+    .dlg__close { flex-shrink: 0; font-size: var(--text-sm); }
+    .dlg__content { display: grid; gap: var(--space-lg); padding: var(--space-lg) var(--space-lg) 0; overflow: auto; overscroll-behavior: contain; }
+    .dlg__content > :last-child:not(form), .dlg__content form > :last-child:not(.adm-actions) { margin-bottom: var(--space-lg); }
+    .dlg__content .adm-actions:last-child { position: sticky; bottom: 0; z-index: 1; margin-inline: calc(-1 * var(--space-lg)); padding: var(--space-md) var(--space-lg); border-top: 1px solid var(--color-rule); background: var(--color-surface); }
+    :root:has(.dlg[open]) { overflow: hidden; }
+    @keyframes dlg-in { from { opacity: 0; transform: translateY(12px); } }
+    @media (max-width: 40rem) { .dlg__head, .dlg__content { padding-inline: var(--space-md); } .dlg__content .adm-actions:last-child { margin-inline: calc(-1 * var(--space-md)); padding-inline: var(--space-md); } }
+    /* Panels: every field group in the admin is a white sheet; the form's Save row closes the last panel under a hairline */
+    .adm-panel { display: grid; align-content: start; gap: 20px; min-width: 0; margin: 0; padding: var(--space-lg); border: 0; }
+    .adm-panel__legend, .adm-panel > h2 { float: left; width: 100%; padding: 0; font: 700 var(--text-lg)/1.2 var(--font-display); letter-spacing: -0.02em; }
+    .adm-panel > .adm-actions:last-child { margin-top: var(--space-2xs); padding-top: var(--space-md); border-top: 1px solid var(--color-rule); }
+    .adm-filters { padding: var(--space-md); }
+    @media (max-width: 40rem) { .adm-panel { padding: var(--space-md); } }
+    .adm-panel > .btn, .adm-main form.grid > .btn { justify-self: start; }
     .adm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); }
     /* tab bar: a segmented control, items 4px inside the sheet so their radius is the sheet's less the gap */
     .adm-tabs { display: flex; gap: var(--space-2xs); margin-bottom: var(--space-xl); padding: var(--space-2xs); overflow-x: auto; }

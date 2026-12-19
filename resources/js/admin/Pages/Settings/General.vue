@@ -12,7 +12,7 @@ const submit = () => form.post(props.saveUrl, { forceFormData: true, preserveScr
 
 <template>
     <SettingsTabs :tabs="tabs" :current="section" />
-    <form class="grid max-w-xl gap-5" @submit.prevent="submit">
+    <form class="adm-panel max-w-xl gap-5" @submit.prevent="submit">
         <Field v-for="k in text" :key="k" :label="t('settings.' + k)" :error="form.errors[k]">
             <input v-model="form[k]" class="input" />
         </Field>

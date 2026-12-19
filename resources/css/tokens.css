@@ -26,7 +26,7 @@
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --rule-hair: 1px; --ring: 0 0 0 3px color-mix(in oklab, var(--color-field) 25%, transparent); --ring-error: 0 0 0 3px color-mix(in oklab, var(--color-error) 25%, transparent); --shadow-card: none; --shadow-surface: 0 1px 2px oklch(19% 0.022 266 / 0.06), 0 6px 16px oklch(19% 0.022 266 / 0.08);
+  --rule-hair: 1px; --ring: 0 0 0 3px color-mix(in oklab, var(--color-field) 25%, transparent); --ring-error: 0 0 0 3px color-mix(in oklab, var(--color-error) 25%, transparent); --shadow-card: none; --shadow-dialog: 0 2px 6px oklch(19% 0.022 266 / 0.08), 0 24px 56px oklch(19% 0.022 266 / 0.22); --shadow-surface: 0 1px 2px oklch(19% 0.022 266 / 0.06), 0 6px 16px oklch(19% 0.022 266 / 0.08);
   --tracking-display: -0.035em; --display-weight: 700;
 }
 @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }

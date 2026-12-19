@@ -1,6 +1,7 @@
 <script setup>
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { t } from '../../i18n';
+import { askDelete } from '../../confirm';
 
 const props = defineProps({ product: Object, categories: Array, urls: Object });
 const page = usePage();
@@ -17,8 +18,8 @@ const form = useForm({
 
 // Files need multipart; Inertia spoofs PUT for us.
 const submit = () => (p ? form.put(props.urls.save, { forceFormData: true, preserveScroll: true }) : form.post(props.urls.save, { forceFormData: true }));
-const destroy = () => confirm(t('common.confirm_delete')) && router.delete(props.urls.destroy);
-const removeImage = (i) => confirm(t('common.confirm_delete')) && router.delete(i.deleteUrl, { preserveScroll: true });
+const destroy = () => askDelete(() => router.delete(props.urls.destroy));
+const removeImage = (i) => askDelete(() => router.delete(i.deleteUrl, { preserveScroll: true }));
 const err = (k) => form.errors[k];
 const saleError = () => form.errors.sale_price || form.errors.sale_price_minor;
 const canEdit = page.props.can['manage-catalog'];
@@ -26,7 +27,9 @@ const canEdit = page.props.can['manage-catalog'];
 
 <template>
     <h1 class="mb-8">{{ p ? t('products.edit') : t('products.new') }}</h1>
-    <form class="grid max-w-3xl gap-5" @submit.prevent="submit">
+    <form class="grid max-w-3xl gap-6" @submit.prevent="submit">
+        <section class="adm-panel">
+        <h2>{{ t('products.details') }}</h2>
         <label class="adm-field">{{ t('common.name') }}
             <input v-model="form.name" required class="input" />
             <span v-if="err('name')" class="error">{{ err('name') }}</span>
@@ -86,19 +89,20 @@ const canEdit = page.props.can['manage-catalog'];
             <input v-model="form.preorder_note" class="input" />
             <span v-if="err('preorder_note')" class="error">{{ err('preorder_note') }}</span>
         </label>
+        </section>
 
-        <fieldset v-if="categories.length" class="mt-4">
-            <legend class="mb-2 font-display text-lg font-bold">{{ t('products.categories') }}</legend>
+        <fieldset v-if="categories.length" class="adm-panel">
+            <legend class="adm-panel__legend">{{ t('products.categories') }}</legend>
             <div class="flex flex-wrap gap-x-6">
                 <label v-for="c in categories" :key="c.id" class="adm-check"><input v-model="form.categories" type="checkbox" class="check" :value="c.id" /> {{ c.name }}</label>
             </div>
             <span v-if="err('categories.0')" class="error">{{ err('categories.0') }}</span>
         </fieldset>
 
-        <fieldset class="mt-4 grid gap-2">
-            <legend class="mb-2 font-display text-lg font-bold">{{ t('products.variants') }}</legend>
+        <fieldset class="adm-panel">
+            <legend class="adm-panel__legend">{{ t('products.variants') }}</legend>
             <span v-if="err('variants')" class="error">{{ err('variants') }}</span>
-            <div v-for="(v, n) in form.variants" :key="v.id ?? 'new' + n" class="grid gap-4 rounded-card bg-paper-2 p-4 md:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
+            <div v-for="(v, n) in form.variants" :key="v.id ?? 'new' + n" class="grid items-end gap-4 rounded-control bg-paper-2 p-4 md:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
                 <label class="adm-field">{{ t('products.variant_name') }}<input v-model="v.name" required class="input" /><span v-if="err(`variants.${n}.name`)" class="error">{{ err(`variants.${n}.name`) }}</span></label>
                 <label class="adm-field">{{ t('products.variant_price') }}<input v-model="v.price" inputmode="decimal" class="input" /><span v-if="err(`variants.${n}.price`)" class="error">{{ err(`variants.${n}.price`) }}</span></label>
                 <label class="adm-field">{{ t('common.stock') }}<input v-model="v.stock" type="number" min="0" required class="input" /><span v-if="err(`variants.${n}.stock`)" class="error">{{ err(`variants.${n}.stock`) }}</span></label>
@@ -108,8 +112,8 @@ const canEdit = page.props.can['manage-catalog'];
             <button type="button" class="link justify-self-start" @click="form.variants.push(blankVariant())">{{ t('products.add_variant') }}</button>
         </fieldset>
 
-        <fieldset class="mt-4 grid gap-4">
-            <legend class="mb-2 font-display text-lg font-bold">{{ t('products.images') }}</legend>
+        <fieldset class="adm-panel">
+            <legend class="adm-panel__legend">{{ t('products.images') }}</legend>
             <div v-if="p?.images?.length" class="flex flex-wrap gap-4">
                 <figure v-for="i in p.images" :key="i.id" class="grid w-28 content-start gap-1 text-sm">
                     <img :src="i.url" alt="" class="h-28 w-28 rounded-control bg-paper-2 object-cover" />
@@ -119,12 +123,12 @@ const canEdit = page.props.can['manage-catalog'];
             </div>
             <input type="file" class="text-sm" multiple accept="image/jpeg,image/png,image/webp" :aria-label="t('products.add_images')" @change="form.images = [...$event.target.files]" />
             <span v-if="err('images.0') || err('image')" class="error">{{ err('images.0') || err('image') }}</span>
-        </fieldset>
 
-        <div class="adm-actions mt-4">
+        <div class="adm-actions">
             <button v-if="canEdit" class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
             <Link :href="urls.index" class="link">{{ t('common.cancel') }}</Link>
             <button v-if="p && canEdit" type="button" class="link ml-auto text-error" @click="destroy">{{ t('common.delete') }}</button>
         </div>
+        </fieldset>
     </form>
 </template>

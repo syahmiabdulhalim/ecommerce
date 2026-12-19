@@ -11,8 +11,8 @@ const submit = () => form.post(props.saveUrl, { preserveScroll: true });
 
 <template>
     <SettingsTabs :tabs="tabs" :current="section" />
-    <form class="grid max-w-xl gap-5" @submit.prevent="submit">
-        <fieldset v-for="(m, i) in form.methods" :key="m.key" class="well grid gap-4">
+    <form class="adm-panel max-w-xl" @submit.prevent="submit">
+        <fieldset v-for="(m, i) in form.methods" :key="m.key" class="grid gap-4 border-t border-rule pt-5 first-of-type:border-0 first-of-type:pt-0">
             <legend class="sr-only">{{ m.label }}</legend>
             <label class="adm-check font-display text-lg font-bold"><input v-model="m.enabled" type="checkbox" class="check" /> {{ m.label }}</label>
             <template v-if="m.key !== 'cod'">
