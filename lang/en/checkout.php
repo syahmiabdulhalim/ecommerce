@@ -37,6 +37,8 @@ return [
     'placing' => 'Placing your order',
     'network_error' => 'We could not reach the shop. Check your connection and try again. Your order will not be placed twice.',
     'retry' => 'Try again',
+    'offline' => "You're offline. Your order can be placed once you reconnect.",
+    'errors_title' => 'Check these before you continue:',
     'price_changed_notice' => 'Some prices changed. Check the new total, then confirm.',
     'accept_changes' => 'OK, continue with the new prices',
     'unavailable_notice' => 'Some items are no longer available. Please update your cart.',

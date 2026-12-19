@@ -5,7 +5,7 @@
     <div class="wrap page">
         <h1 class="page-head">{{ $category->name }}</h1>
         @if ($products->isEmpty() && ! request()->query())
-            @include('store.partials.empty-state', ['title' => __('store.category_empty_ask_whatsapp'), 'hint' => __('store.no_results_suggestion'), 'action_url' => route('store.home'), 'action_label' => __('store.back_home')])
+            @include('store.partials.empty-state', ['icon' => 'package', 'title' => __('store.category_empty_ask_whatsapp'), 'hint' => __('store.no_results_suggestion'), 'action_url' => route('store.home'), 'action_label' => __('store.back_home')])
         @else
             @include('store.partials.listing', ['action' => route('store.category', $category->slug)])
         @endif

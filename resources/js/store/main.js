@@ -1,5 +1,7 @@
 import '../../css/app.css';
-import { createApp } from 'vue';
+import { createApp, watch } from 'vue';
+import { online } from '../online.js';
+import { t } from './cart.js';
 import CartBadge from './CartBadge.vue';
 import Checkout from './Checkout.vue';
 import CartPage from './CartPage.vue';
@@ -18,6 +20,39 @@ document.querySelectorAll('[data-island]').forEach((el) => {
     const [component, props] = islands[el.dataset.island] ?? [];
     if (component) createApp(component, props?.(el.dataset)).mount(el);
 });
+
+// Loading: a submitted form's button shows a spinner (and its data-busy-label) and cannot be sent twice.
+// Vue islands handle their own forms (they prevent the default), so only plain Blade forms get here.
+document.addEventListener('submit', (e) => {
+    const b = e.submitter;
+    if (e.defaultPrevented || !b) return;
+    // after the submit, so the button's own name/value still goes with the form
+    setTimeout(() => {
+        b.disabled = true;
+        b.setAttribute('aria-busy', 'true');
+        if (b.dataset.busyLabel) b.textContent = b.dataset.busyLabel;
+        b.insertAdjacentHTML('afterbegin', '<span class="spinner" aria-hidden="true"></span>');
+    });
+});
+// back/forward cache: a page shown again must not keep a busy button
+addEventListener('pageshow', (e) => e.persisted && document.querySelectorAll('[aria-busy="true"]').forEach((b) => { b.disabled = false; b.removeAttribute('aria-busy'); b.querySelector('.spinner')?.remove(); }));
+
+// Offline: a bar at the top, submit buttons off (the bar is their reason); back online, a short toast.
+const bar = Object.assign(document.createElement('p'), { className: 'offline-bar', hidden: true, id: 'offline-bar', textContent: t('offline') });
+bar.setAttribute('role', 'status');
+document.body.prepend(bar);
+watch(online, (up) => {
+    bar.hidden = up;
+    document.querySelectorAll('form :is(button:not([type]), [type="submit"])').forEach((b) => {
+        if (!up && !b.disabled) { b.disabled = true; b.dataset.offline = '1'; b.setAttribute('aria-describedby', 'offline-bar'); }
+        if (up && b.dataset.offline) { b.disabled = false; delete b.dataset.offline; b.removeAttribute('aria-describedby'); }
+    });
+    if (!up) return;
+    const toast = Object.assign(document.createElement('p'), { className: 'toast', textContent: t('back_online') });
+    toast.setAttribute('role', 'status');
+    document.body.append(toast);
+    setTimeout(() => toast.remove(), 4000);
+}, { immediate: !navigator.onLine });
 
 // Product rows that scroll sideways: arrow buttons (a screen at a time, off at either end) and arrow keys (a card at a time).
 const smooth = matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'auto';

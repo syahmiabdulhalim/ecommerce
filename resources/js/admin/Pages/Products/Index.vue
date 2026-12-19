@@ -5,6 +5,7 @@ import { computed, reactive, ref } from 'vue';
 import { askDelete } from '../../confirm';
 import RowActions from '../../Components/RowActions.vue';
 import Pager from '../../Components/Pager.vue';
+import EmptyState from '../../Components/EmptyState.vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ products: Object, filters: Object, urls: Object });
@@ -17,6 +18,7 @@ const single = (p) => p.variants.length === 1 && p.variants[0].name === 'Default
 const categoryLine = (c) => c.slice(0, 2).join(', ') + (c.length > 2 ? ' ' + t('products.more_categories', { n: c.length - 2 }) : '');
 const destroy = (p) => askDelete(() => router.delete(p.destroyUrl, { preserveScroll: true }));
 
+const clear = () => { Object.assign(filter, { q: '', status: '', low: false }); apply(); };
 const apply = () => router.get(props.urls.index, { ...filter, low: filter.low ? 1 : undefined }, {
     preserveState: true,
     onStart: () => (loading.value = true),
@@ -59,8 +61,8 @@ const saveStock = () => {
         <button class="btn btn-2 icon-btn" :aria-label="t('common.search')" :title="t('common.search')"><Icon name="search" /></button>
     </form>
 
-    <p v-if="loading" class="meta">{{ t('common.loading') }}</p>
-    <p v-else-if="!products.data.length" class="meta">{{ filters.q || filters.status || filters.low ? t('products.empty_filtered') : t('products.empty') }}</p>
+    <EmptyState v-if="!products.data.length && (filters.q || filters.status || filters.low)" icon="search" :title="t('products.empty_filtered')" :hint="t('common.filtered_hint')" :label="t('common.clear_filters')" @action="clear" />
+    <EmptyState v-else-if="!products.data.length" icon="package" :title="t('products.empty')" :hint="t('products.empty_hint')" :label="canEdit ? t('products.add') : ''" :href="urls.create" />
     <table v-else class="adm-table adm-products">
         <thead><tr><th>{{ t('common.name') }}</th><th class="w-28">{{ t('common.status') }}</th><th class="num w-36">{{ t('common.price') }}</th><th class="num w-32">{{ t('products.sold') }}</th><th class="w-60">{{ t('common.stock') }}</th><th class="num">{{ t('common.actions') }}</th></tr></thead>
         <tbody>
@@ -100,7 +102,7 @@ const saveStock = () => {
     <div v-if="Object.keys(edited).length" class="adm-savebar">
         <span class="meta">{{ t('products.unsaved_stock', { n: Object.keys(edited).length }) }}</span>
         <p v-if="stock.errors.stock" class="error mt-0">{{ stock.errors.stock }}</p>
-        <button class="btn ml-auto" :disabled="stock.processing" @click="saveStock"><Icon name="check" />{{ stock.processing ? t('common.saving') : t('products.save_stock') }}</button>
+        <SubmitButton kind="btn ml-auto" :busy="stock.processing" icon="check" :label="t('products.save_stock')" @click="saveStock" />
     </div>
 
     <Pager :page="products" :label="t('common.pages')" />

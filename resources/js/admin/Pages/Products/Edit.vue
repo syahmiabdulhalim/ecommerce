@@ -1,6 +1,8 @@
 <script setup>
 import Icon from '../../../Icon.vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
+import SubmitButton from '../../Components/SubmitButton.vue';
+import ErrorSummary from '../../Components/ErrorSummary.vue';
 import { t } from '../../i18n';
 import { askDelete } from '../../confirm';
 
@@ -39,6 +41,7 @@ const canEdit = page.props.can['manage-catalog'];
     </div>
     <!-- From 1200px: details and variants on the left, a sticky side column on the right; below, one stack -->
     <form class="adm-edit" @submit.prevent="submit">
+        <ErrorSummary :errors="form.errors" />
     <!-- View mode: the same form, every control disabled through this fieldset -->
     <fieldset :disabled="readonly" class="contents">
         <section class="adm-panel">
@@ -149,7 +152,7 @@ const canEdit = page.props.can['manage-catalog'];
             <button v-if="!readonly" type="button" class="link justify-self-start" @click="form.variants.push(blankVariant())"><Icon name="plus" />{{ t('products.add_variant') }}</button>
 
             <div v-if="!readonly" class="adm-actions">
-                <button v-if="canEdit" class="btn" :disabled="form.processing"><Icon name="check" />{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+                <SubmitButton v-if="canEdit" :busy="form.processing" icon="check" :label="t('common.save')" :unchanged="!!p && !form.isDirty" />
                 <Link :href="urls.index" class="link">{{ t('common.cancel') }}</Link>
                 <button v-if="p && canEdit" type="button" class="link ml-auto text-error" @click="destroy">{{ t('common.delete') }}</button>
             </div>

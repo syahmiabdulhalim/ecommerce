@@ -4,10 +4,12 @@ import { Link, router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
 import RowActions from '../../Components/RowActions.vue';
 import Pager from '../../Components/Pager.vue';
+import EmptyState from '../../Components/EmptyState.vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ orders: Object, filters: Object, statuses: Object, urls: Object });
 const filter = reactive({ q: props.filters.q ?? '', status: props.filters.status ?? '' });
+const clear = () => { Object.assign(filter, { q: '', status: '' }); apply(); };
 const apply = () => router.get(props.urls.index, { q: filter.q || undefined, status: filter.status || undefined }, { preserveState: true });
 </script>
 
@@ -21,7 +23,8 @@ const apply = () => router.get(props.urls.index, { q: filter.q || undefined, sta
         </select>
         <button class="btn btn-2 icon-btn" :aria-label="t('common.search')" :title="t('common.search')"><Icon name="search" /></button>
     </form>
-    <p v-if="!orders.data.length" class="meta">{{ filters.q || filters.status ? t('orders.empty_filtered') : t('orders.empty') }}</p>
+    <EmptyState v-if="!orders.data.length && (filters.q || filters.status)" icon="search" :title="t('orders.empty_filtered')" :hint="t('common.filtered_hint')" :label="t('common.clear_filters')" @action="clear" />
+    <EmptyState v-else-if="!orders.data.length" icon="receipt" :title="t('orders.empty')" :hint="t('orders.empty_hint')" />
     <table v-else class="adm-table">
         <thead><tr><th>#</th><th>{{ t('orders.buyer') }}</th><th>{{ t('common.status') }}</th><th class="num">{{ t('orders.total') }}</th><th>{{ t('orders.placed') }}</th><th class="num">{{ t('common.actions') }}</th></tr></thead>
         <tbody>

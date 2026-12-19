@@ -2,11 +2,13 @@
 import Icon from '../Icon.vue';
 import { ref, watch, onMounted, computed } from 'vue';
 import { cart, count, setQty, remove, setZone, setSeenPrice, fetchQuote, t } from './cart.js';
+import { online } from '../online.js';
 
 const props = defineProps({ zones: Array, homeUrl: String, checkoutUrl: String });
 
 const quote = ref(null);
 const failed = ref(false);
+const updating = ref(false); // a newer quote is on its way: the totals dim, the lines stay
 let timer;
 let seq = 0;
 
@@ -14,6 +16,7 @@ async function refresh() {
     if (!cart.lines.length) { quote.value = null; return; }
     const mine = ++seq;
     failed.value = false;
+    updating.value = true;
     try {
         const q = await fetchQuote();
         if (mine !== seq) return;
@@ -22,6 +25,8 @@ async function refresh() {
         quote.value = q;
     } catch {
         if (mine === seq) failed.value = true;
+    } finally {
+        if (mine === seq) updating.value = false;
     }
 }
 // Debounced so tapping + a few times sends one request.
@@ -37,6 +42,7 @@ const freeTotal = computed(() => quote.value && quote.value.free_delivery_remain
 
 <template>
     <div v-if="empty" class="empty">
+        <span class="empty__icon"><Icon name="cart" /></span>
         <h2>{{ t('empty_title') }}</h2>
         <p class="lead text-muted">{{ t('empty_hint') }}</p>
         <a :href="homeUrl" class="btn justify-self-start">{{ t('continue') }}</a>
@@ -51,7 +57,7 @@ const freeTotal = computed(() => quote.value && quote.value.free_delivery_remain
         <div v-for="n in Math.min(cart.lines.length, 3)" :key="n" class="skeleton h-20"></div>
     </div>
 
-    <div v-else class="two-col">
+    <div v-else class="two-col" :aria-busy="updating || undefined">
         <ul class="line-items">
             <li v-for="l in quote.lines" :key="l.variant_id">
                 <img v-if="l.image_sm" :src="l.image_sm" alt="" width="80" height="80" class="h-20 w-20 shrink-0 bg-paper-2 object-cover">
@@ -80,8 +86,9 @@ const freeTotal = computed(() => quote.value && quote.value.free_delivery_remain
             </li>
         </ul>
 
-        <aside class="grid gap-6">
-        <div v-if="quote.min_order_remaining_minor > 0" class="well text-sm">
+        <aside class="grid gap-6 cart-sum" :class="{ 'is-updating': updating }">
+        <p v-if="!online" class="notice text-sm" role="status">{{ t('offline') }}</p>
+        <div v-if="quote.min_order_remaining_minor > 0" id="cart-min" class="well text-sm">
             <p>{{ t('min_order_remaining', { amount: quote.min_order_remaining_text }) }}</p>
             <div class="meter"><div :style="{ width: progress(quote.min_order_remaining_minor, minTotal) + '%' }"></div></div>
         </div>
@@ -105,7 +112,7 @@ const freeTotal = computed(() => quote.value && quote.value.free_delivery_remain
             <div class="sum__total"><dt>{{ t('total') }}</dt><dd>{{ quote.total_text }}</dd></div>
         </dl>
 
-        <a :href="quote.can_checkout && checkoutUrl ? checkoutUrl : null" :aria-disabled="!quote.can_checkout" class="btn btn-wide">{{ t('checkout') }}</a>
+        <a :href="quote.can_checkout && online && checkoutUrl ? checkoutUrl : null" :aria-disabled="!quote.can_checkout || !online" :aria-describedby="quote.min_order_remaining_minor > 0 ? 'cart-min' : undefined" class="btn btn-wide">{{ t('checkout') }}</a>
         <a :href="homeUrl" class="link justify-self-start">{{ t('continue') }}</a>
         </aside>
     </div>

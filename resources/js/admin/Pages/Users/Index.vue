@@ -6,6 +6,8 @@ import Dialog from '../../Components/Dialog.vue';
 import RowActions from '../../Components/RowActions.vue';
 import Field from '../../Components/Field.vue';
 import { askDelete } from '../../confirm';
+import SubmitButton from '../../Components/SubmitButton.vue';
+import ErrorSummary from '../../Components/ErrorSummary.vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ users: Array, me: Number, storeUrl: String, created: Object });
@@ -38,6 +40,7 @@ if (Object.keys(loaded).length) { form.setError(loaded); open.value = true; }
     </ul>
     <Dialog :open="open" :title="viewing ? `${t('users.view')}: ${form.name}` : t('users.add')" @close="open = false">
     <form class="grid gap-5" @submit.prevent="submit">
+        <ErrorSummary :errors="form.errors" />
         <fieldset :disabled="viewing" class="contents">
         <Field :label="t('common.name')" :error="form.errors.name"><input v-model="form.name" class="input" /></Field>
         <Field :label="t('email')" :error="form.errors.email"><input v-model="form.email" type="email" class="input" /></Field>
@@ -49,7 +52,7 @@ if (Object.keys(loaded).length) { form.setError(loaded); open.value = true; }
             <button type="button" class="link" @click="open = false">{{ t('common.close') }}</button>
         </div>
         <div v-else class="adm-actions">
-            <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('users.add') }}</button>
+            <SubmitButton :busy="form.processing" icon="plus" :label="t('users.add')" :busy-label="t('common.adding')" />
             <button type="button" class="link" @click="open = false">{{ t('common.cancel') }}</button>
         </div>
     </form>

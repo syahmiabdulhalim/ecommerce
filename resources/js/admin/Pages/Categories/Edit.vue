@@ -1,6 +1,8 @@
 <script setup>
 import Icon from '../../../Icon.vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
+import SubmitButton from '../../Components/SubmitButton.vue';
+import ErrorSummary from '../../Components/ErrorSummary.vue';
 import { t } from '../../i18n';
 import { askDelete } from '../../confirm';
 
@@ -24,6 +26,7 @@ const destroy = () => askDelete(() => router.delete(props.urls.destroy));
         </div>
     </div>
     <form class="adm-panel max-w-xl gap-5" @submit.prevent="submit">
+        <ErrorSummary :errors="form.errors" />
     <fieldset :disabled="readonly" class="contents">
         <label class="adm-field">{{ t('common.name') }}
             <input v-model="form.name" required class="input" />
@@ -53,7 +56,7 @@ const destroy = () => askDelete(() => router.delete(props.urls.destroy));
         <label class="adm-check"><input class="check" v-model="form.is_active" type="checkbox" /> {{ t('categories.active') }}</label>
     </fieldset>
         <div v-if="!readonly" class="adm-actions">
-            <button v-if="canEdit" class="btn" :disabled="form.processing"><Icon name="check" />{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+            <SubmitButton v-if="canEdit" :busy="form.processing" icon="check" :label="t('common.save')" :unchanged="!!c && !form.isDirty" />
             <Link :href="urls.index" class="link">{{ t('common.cancel') }}</Link>
             <button v-if="c && canEdit" type="button" class="link ml-auto text-error" @click="destroy">{{ t('common.delete') }}</button>
         </div>

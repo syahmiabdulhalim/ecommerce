@@ -67,7 +67,7 @@
         <div class="wrap">
             @if ($featured->isEmpty())
                 <h2 class="sect-head">{{ __('store.featured') }}</h2>
-                @include('store.partials.empty-state', ['title' => __('store.featured_empty'), 'hint' => __('store.no_results_suggestion'), 'action_url' => route('store.search'), 'action_label' => __('store.search')])
+                @include('store.partials.empty-state', ['icon' => 'package', 'title' => __('store.featured_empty'), 'hint' => __('store.no_results_suggestion'), 'action_url' => route('store.search'), 'action_label' => __('store.search')])
             @else
                 @include('store.partials.rail', ['title' => __('store.featured'), 'products' => $featured])
             @endif

@@ -38,7 +38,8 @@ class UserController extends Controller
         $user = User::create($data + ['store_id' => $storeId, 'password' => $password]);
         AuditLog::record('user.created', $user, [], ['email' => $user->email, 'role' => $user->role]);
 
-        return redirect()->route('admin.users.index')->with('created_user', ['email' => $user->email, 'password' => $password]);
+        return redirect()->route('admin.users.index')->with('created_user', ['email' => $user->email, 'password' => $password])
+            ->with('success', __('admin.users.added'));
     }
 
     public function destroy(Request $request, int $id)

@@ -6,6 +6,9 @@ import Dialog from '../../Components/Dialog.vue';
 import RowActions from '../../Components/RowActions.vue';
 import Field from '../../Components/Field.vue';
 import { askDelete } from '../../confirm';
+import SubmitButton from '../../Components/SubmitButton.vue';
+import ErrorSummary from '../../Components/ErrorSummary.vue';
+import EmptyState from '../../Components/EmptyState.vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ zones: Array, storeUrl: String });
@@ -31,7 +34,7 @@ const destroy = (z) => askDelete(() => router.delete(z.destroyUrl, { preserveScr
         <h1>{{ t('shipping.title') }}</h1>
         <button type="button" class="btn" @click="add"><Icon name="plus" />{{ t('shipping.add') }}</button>
     </div>
-    <p v-if="!zones.length" class="meta mb-10">{{ t('shipping.empty') }}</p>
+    <EmptyState v-if="!zones.length" class="mb-10 max-w-3xl" icon="truck" :title="t('shipping.empty')" :hint="t('shipping.empty_hint')" />
     <ul v-else class="rows mb-12 max-w-3xl">
         <li v-for="z in zones" :key="z.id" class="adm-row">
             <span><span class="font-medium">{{ z.name }}</span> <span class="tabular-nums text-muted">· {{ t('shipping.' + z.type) }} · {{ z.fee }}<template v-if="z.eta_text"> · {{ z.eta_text }}</template></span>
@@ -41,6 +44,7 @@ const destroy = (z) => askDelete(() => router.delete(z.destroyUrl, { preserveScr
     </ul>
     <Dialog :open="open" :title="editing ? `${t(viewing ? 'shipping.view' : 'shipping.edit')}: ${editing.name}` : t('shipping.add')" @close="open = false">
     <form class="grid gap-5" @submit.prevent="submit">
+        <ErrorSummary :errors="form.errors" />
         <fieldset :disabled="viewing" class="contents">
         <Field :label="t('common.name')" :error="form.errors.name"><input v-model="form.name" class="input" /></Field>
         <Field :label="t('shipping.type')" :error="form.errors.type">
@@ -60,7 +64,7 @@ const destroy = (z) => askDelete(() => router.delete(z.destroyUrl, { preserveScr
             <button type="button" class="link" @click="open = false">{{ t('common.close') }}</button>
         </div>
         <div v-else class="adm-actions">
-            <button class="btn" :disabled="form.processing"><Icon name="check" />{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+            <SubmitButton :busy="form.processing" icon="check" :label="t('common.save')" :unchanged="!!editing && !form.isDirty" />
             <button type="button" class="link" @click="open = false">{{ t('common.cancel') }}</button>
         </div>
     </form>

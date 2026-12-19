@@ -66,6 +66,7 @@ return [
     'returns' => 'Returns',
     'variant' => 'Choose a size or option',
     'related' => 'You may also like',
+    'errors_title' => 'Check these before you continue:',
     'rail_prev' => 'Previous products',
     'rail_next' => 'Next products',
     'unit_price_each' => ':price each',

@@ -1,8 +1,9 @@
 <script setup>
-import Icon from '../../../Icon.vue';
 import { useForm } from '@inertiajs/vue3';
 import SettingsTabs from '../../Components/SettingsTabs.vue';
 import Field from '../../Components/Field.vue';
+import SubmitButton from '../../Components/SubmitButton.vue';
+import ErrorSummary from '../../Components/ErrorSummary.vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ values: Object, logo: String, tabs: Array, section: String, saveUrl: String });
@@ -14,6 +15,7 @@ const submit = () => form.post(props.saveUrl, { forceFormData: true, preserveScr
 <template>
     <SettingsTabs :tabs="tabs" :current="section" />
     <form class="adm-panel max-w-xl gap-5" @submit.prevent="submit">
+        <ErrorSummary :errors="form.errors" />
         <Field v-for="k in text" :key="k" :label="t('settings.' + k)" :error="form.errors[k]">
             <input v-model="form[k]" class="input" />
         </Field>
@@ -28,6 +30,7 @@ const submit = () => form.post(props.saveUrl, { forceFormData: true, preserveScr
             <input type="file" accept="image/jpeg,image/png,image/webp" class="text-sm font-normal" @input="form.logo = $event.target.files[0]" />
         </Field>
         <label v-if="logo" class="adm-check"><input v-model="form.remove_logo" type="checkbox" class="check" /> {{ t('settings.remove_logo') }}</label>
-        <button class="btn" :disabled="form.processing"><Icon name="check" />{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+        <span v-if="form.errors.remove_logo" class="error">{{ form.errors.remove_logo }}</span>
+        <SubmitButton :busy="form.processing" icon="check" :label="t('common.save')" :unchanged="!form.isDirty" />
     </form>
 </template>

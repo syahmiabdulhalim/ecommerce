@@ -8,6 +8,7 @@ return [
     'track_number' => 'Order number',
     'track_phone' => 'Phone number',
     'track_submit' => 'Check order',
+    'track_checking' => 'Checking...',
     'track_not_found' => 'We could not find an order with those details. Check the order number and phone number and try again.',
     'track_status' => 'Status',
     'track_eta' => 'Estimated delivery',

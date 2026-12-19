@@ -3,6 +3,7 @@ import Icon from '../../../Icon.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import RowActions from '../../Components/RowActions.vue';
 import { askDelete } from '../../confirm';
+import EmptyState from '../../Components/EmptyState.vue';
 import { t } from '../../i18n';
 
 defineProps({ categories: Array, urls: Object });
@@ -16,7 +17,7 @@ const destroy = (c) => askDelete(() => router.delete(c.destroyUrl, { preserveScr
         <h1>{{ t('categories.title') }}</h1>
         <Link v-if="page.props.can['manage-catalog']" :href="urls.create" class="btn"><Icon name="plus" />{{ t('categories.add') }}</Link>
     </div>
-    <p v-if="!categories.length" class="meta">{{ t('categories.empty') }}</p>
+    <EmptyState v-if="!categories.length" class="max-w-3xl" icon="tag" :title="t('categories.empty')" :hint="t('categories.empty_hint')" :label="canEdit ? t('categories.add') : ''" :href="urls.create" />
     <ul v-else class="rows max-w-3xl">
         <li v-for="c in categories" :key="c.id" class="adm-row">
             <span class="adm-row__main"><span><Link :href="c.editUrl" class="font-medium underline underline-offset-4">{{ c.name }}</Link><span v-if="c.parent" class="text-muted"> · {{ c.parent }}</span></span>

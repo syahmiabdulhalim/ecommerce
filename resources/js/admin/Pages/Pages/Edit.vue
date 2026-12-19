@@ -2,6 +2,8 @@
 import Icon from '../../../Icon.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import Field from '../../Components/Field.vue';
+import SubmitButton from '../../Components/SubmitButton.vue';
+import ErrorSummary from '../../Components/ErrorSummary.vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ pageKey: String, page: Object, indexUrl: String, saveUrl: String, editUrl: String, shopUrl: String, readonly: Boolean });
@@ -21,12 +23,13 @@ const submit = () => form.put(props.saveUrl, { preserveScroll: true });
         </div>
     </div>
     <form class="adm-panel max-w-2xl" @submit.prevent="submit">
+        <ErrorSummary :errors="form.errors" />
         <fieldset :disabled="readonly" class="contents">
             <Field :label="t('pages.page_title')" :error="form.errors.title"><input v-model="form.title" class="input" /></Field>
             <Field :label="t('pages.body')" :error="form.errors.body"><textarea v-model="form.body" rows="14" class="input" /></Field>
         </fieldset>
         <div v-if="!readonly" class="adm-actions">
-            <button class="btn" :disabled="form.processing"><Icon name="check" />{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+            <SubmitButton :busy="form.processing" icon="check" :label="t('common.save')" :unchanged="!form.isDirty" />
             <Link :href="indexUrl" class="link">{{ t('common.cancel') }}</Link>
         </div>
     </form>

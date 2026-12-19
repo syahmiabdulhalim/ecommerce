@@ -1,5 +1,6 @@
 <script setup>
 import { useForm } from '@inertiajs/vue3';
+import SubmitButton from '../Components/SubmitButton.vue';
 import { t } from '../i18n';
 
 defineProps({ demo: Object });
@@ -24,7 +25,7 @@ const form = useForm({ email: '', password: '' });
                 {{ t('demo_login_hint', { email: demo.email }) }}
                 <a :href="demo.startUrl" class="link">{{ t('demo_start_new') }}</a>
             </p>
-            <button :disabled="form.processing" class="btn btn-wide">{{ t('login') }}</button>
+            <SubmitButton kind="btn btn-wide" :busy="form.processing" :label="t('login')" :busy-label="t('common.loading')" />
         </form>
     </main>
 </template>

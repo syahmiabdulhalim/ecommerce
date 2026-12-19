@@ -50,6 +50,16 @@ Owner's decision, 2026-12-20 ("add pictures and motions"): this replaces the ear
 - Admin: dashboard figures count up (the exact value stays in the DOM, the counting copy is `aria-hidden`), chart bars grow from the baseline, dialogs fade and rise, flash messages slide in, a new screen fades in after navigation (filters and tabs on the same screen do not).
 - Every motion rule sits inside `prefers-reduced-motion: no-preference`, and every hidden start state is added by JS, so reduced motion and JS-off both get the whole, still page.
 
+## States
+Owner's request, 2026-12-20 ("7 screens you never designed"). One shared piece per state, the same look in the shop and the admin.
+- Empty: `Components/EmptyState.vue` / `store/partials/empty-state` — a round paper-2 icon, a one-line title, a one-line hint, at most one action (Add product; Clear filters when filters emptied the list). Admin lists show it as a white sheet; inside a dashboard panel it is a quiet line (`compact`).
+- Loading: every admin save is `Components/SubmitButton.vue` (spinner + "Saving...", disabled while busy); Blade forms get the same spinner from `store/main.js` (`data-busy-label` for the text). Inertia visits show a thin top bar in the field colour after 150ms.
+- Error: field errors under the field plus a summary at the top of the form (`ErrorSummary.vue`, `store/partials/error-summary`, role=alert, each line focuses its field). Server or network failures in the admin become an error toast with Try again. 403/404/419/429/500/503 are branded pages (`errors/page.blade.php`, `Pages/Error.vue` for Inertia visits) with one way back; an expired admin form goes back with a message.
+- Success: flash messages become toasts (`Components/Toasts.vue`): bottom right, role=status, 4s, dismissable; errors stay until dismissed. The shop's added-to-cart toast is the same ink sheet.
+- Disabled: 0.55 opacity, not-allowed cursor, no hover. Say why when it is not obvious: a visible line beside the button (No changes to save, You're offline) wired with aria-describedby; viewers see a view-only note; out of stock says so on the button.
+- Offline: navigator.onLine + events (`resources/js/online.js`). A sticky ink bar ("You're offline..."), submit buttons off, the cart cannot go to checkout; back online, a "Back online" toast. Nothing is queued.
+- Skeleton: tone blocks in paper-2 where content is on its way: the cart and checkout islands, pictures still loading, admin tables, stats and chart while the same screen reloads (filters, paging, period). The pulse is the one loop in the system, only while loading, and static under reduced motion.
+
 ## Pictures
 - Template products and categories carry licensed sample photos from Wikimedia Commons (`database/seeders/images/`, credits in `CREDITS.json`, shown on the shop's Photo credits page); an owner's own photos replace them. Rules: `docs/media-brief.md`.
 

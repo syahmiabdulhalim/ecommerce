@@ -30,4 +30,7 @@ return [
     'load_error' => 'Could not update your cart. Check your connection.',
     'retry' => 'Try again',
     'each' => ':price each',
+    'offline' => "You're offline. Changes will not be saved until you reconnect.",
+    'back_online' => 'Back online',
+    'updating' => 'Updating your cart',
 ];
