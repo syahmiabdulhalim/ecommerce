@@ -6,8 +6,8 @@ import { askDelete } from '../../confirm';
 const props = defineProps({ category: Object, parents: Array, urls: Object, readonly: Boolean });
 const c = props.category;
 const canEdit = usePage().props.can['manage-catalog'];
-const form = useForm({ name: c?.name ?? '', description: c?.description ?? '', parent_id: c?.parent_id ?? null, sort: c?.sort ?? 0, is_active: c?.is_active ?? true });
-const submit = () => (c ? form.put(props.urls.save) : form.post(props.urls.save));
+const form = useForm({ name: c?.name ?? '', description: c?.description ?? '', parent_id: c?.parent_id ?? null, sort: c?.sort ?? 0, is_active: c?.is_active ?? true, image: null });
+const submit = () => (c ? form.put(props.urls.save, { forceFormData: true }) : form.post(props.urls.save, { forceFormData: true }));
 const destroy = () => askDelete(() => router.delete(props.urls.destroy));
 </script>
 
@@ -43,6 +43,12 @@ const destroy = () => askDelete(() => router.delete(props.urls.destroy));
             <input v-model="form.sort" type="number" required class="input" />
             <span v-if="form.errors.sort" class="error">{{ form.errors.sort }}</span>
         </label>
+        <div class="adm-field">{{ t('categories.image') }}
+            <img v-if="c?.image" :src="c.image" alt="" width="96" height="96" class="h-24 w-24 rounded-[var(--radius-control)] object-cover" />
+            <input v-if="!readonly" type="file" class="max-w-full text-sm" accept="image/jpeg,image/png,image/webp" :aria-label="t('categories.image')" @change="form.image = $event.target.files[0] ?? null" />
+            <span class="hint">{{ t('categories.image_hint') }}</span>
+            <span v-if="form.errors.image" class="error">{{ form.errors.image }}</span>
+        </div>
         <label class="adm-check"><input class="check" v-model="form.is_active" type="checkbox" /> {{ t('categories.active') }}</label>
     </fieldset>
         <div v-if="!readonly" class="adm-actions">

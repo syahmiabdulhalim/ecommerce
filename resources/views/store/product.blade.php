@@ -36,10 +36,10 @@
     <div class="wrap page">
         <div class="product">
             <div class="product__media">
-                @if ($img)<img src="{{ $img->url('md') }}" alt="{{ $img->alt ?: $product->name }}" width="640" height="640" fetchpriority="high">@endif
+                @if ($img)<img src="{{ $img->url('md') }}" srcset="{{ $img->url('sm') }} 320w, {{ $img->url('md') }} 640w, {{ $img->url('lg') }} 1200w" sizes="(min-width: 60rem) 50vw, 100vw" alt="{{ $img->alt ?: $product->name }}" width="640" height="640" fetchpriority="high" decoding="async">@endif
                 @if ($product->images->count() > 1)
                     <div class="product__thumbs">
-                        @foreach ($product->images->skip(1) as $i)<a href="{{ $i->url('lg') }}"><img src="{{ $i->url('sm') }}" alt="{{ $i->alt ?: $product->name }}" width="80" height="80" loading="lazy"></a>@endforeach
+                        @foreach ($product->images->skip(1) as $i)<a href="{{ $i->url('lg') }}"><img src="{{ $i->url('sm') }}" alt="{{ $i->alt ?: $product->name }}" width="80" height="80" loading="lazy" decoding="async"></a>@endforeach
                     </div>
                 @endif
             </div>

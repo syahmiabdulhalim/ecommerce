@@ -14,6 +14,7 @@
                 @foreach ($pageLinks as $p)
                     <a href="{{ $p->key === 'contact' ? route('store.contact') : route('store.page', $p->key) }}" class="link">{{ $p->title }}</a>
                 @endforeach
+                @if ($store->is_demo || $store->is_template)<a href="{{ route('store.credits') }}" class="link">{{ __('pages.credits_link') }}</a>@endif
             </nav>
         </div>
     </div>

@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Support\Facades\Storage;
 
 #[UseFactory(CategoryFactory::class)]
 class Category extends Model
@@ -38,6 +39,12 @@ class Category extends Model
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /** image_path is the 'lg' file ImageStore wrote; 'sm' and 'md' sit beside it with the same name. */
+    public function imageUrl(string $size): ?string
+    {
+        return $this->image_path ? url(Storage::disk('public')->url(str_replace('_lg.webp', "_$size.webp", $this->image_path))) : null;
     }
 
     public function products(): BelongsToMany

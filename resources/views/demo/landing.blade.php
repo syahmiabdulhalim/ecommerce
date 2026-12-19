@@ -35,6 +35,16 @@
             </div>
         </section>
 
+        @php $photo = collect(json_decode(file_get_contents(database_path('seeders/images/CREDITS.json')), true))->firstWhere('file', 'public/images/demo/market.webp'); @endphp
+        @if ($photo)
+            <section class="wrap pt-12">
+                <figure class="land-photo">
+                    <div class="land-photo__frame"><img src="{{ asset('images/demo/market.webp') }}" width="1600" height="900" alt="A market stall: crates and sacks of fruit, beans, potatoes and tomatoes" decoding="async"></div>
+                    <figcaption>Photo: <a href="{{ $photo['source'] }}" rel="noopener">{{ $photo['author'] }}</a>, @if ($photo['licence_url'])<a href="{{ $photo['licence_url'] }}" rel="license noopener">{{ $photo['licence'] }}</a>@else{{ $photo['licence'] }}@endif</figcaption>
+                </figure>
+            </section>
+        @endif
+
         <section class="sect pb-24">
             <div class="wrap shots">
                 <figure data-slot="demo-2" data-kind="product" data-alt="A product page of the demo shop on a phone">

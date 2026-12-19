@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Services\ImageStore;
+use App\Support\CurrentStore;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
@@ -33,7 +35,7 @@ class CategoryController extends Controller
         $c = Category::findOrFail($id);
 
         return Inertia::render('Categories/Edit', [
-            'category' => $c->only(['id', 'name', 'description', 'parent_id', 'sort', 'is_active']),
+            'category' => $c->only(['id', 'name', 'description', 'parent_id', 'sort', 'is_active']) + ['image' => $c->imageUrl('sm')],
             'parents' => $this->parents($c),
             'urls' => $this->urls($c),
         ]);
@@ -45,17 +47,17 @@ class CategoryController extends Controller
         return $this->edit($id)->with('readonly', true);
     }
 
-    public function store(Request $request)
+    public function store(Request $request, ImageStore $images)
     {
-        Category::create($this->validated($request));
+        Category::create($this->validated($request) + $this->image($request, $images));
 
         return redirect()->route('admin.categories.index')->with('success', __('admin.categories.saved'));
     }
 
-    public function update(Request $request, int $id)
+    public function update(Request $request, int $id, ImageStore $images)
     {
         $c = Category::findOrFail($id);
-        $c->update($this->validated($request, $c));
+        $c->update($this->validated($request, $c) + $this->image($request, $images));
 
         return redirect()->route('admin.categories.index')->with('success', __('admin.categories.saved'));
     }
@@ -65,6 +67,18 @@ class CategoryController extends Controller
         Category::findOrFail($id)->delete();
 
         return redirect()->route('admin.categories.index')->with('success', __('admin.categories.deleted'));
+    }
+
+    /** The optional picture, stored like a product photo (ImageStore validates it); the old file is left for clones that share it. */
+    private function image(Request $request, ImageStore $images): array
+    {
+        $request->validate(['image' => ['nullable', 'file']]);
+        if (! $request->hasFile('image')) {
+            return [];
+        }
+        $store = app(CurrentStore::class)->get();
+
+        return ['image_path' => $images->storeProductImage($request->file('image'), $store, "stores/{$store->id}/categories")['lg']];
     }
 
     private function urls(?Category $c = null): array

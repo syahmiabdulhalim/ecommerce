@@ -19,8 +19,9 @@ class ImageStore
     private const WIDTHS = ['sm' => 320, 'md' => 640, 'lg' => 1200];
 
     /** @param $dir overrides the per-store folder (template images must outlive any store's deleteStoreFiles). */
+    /** @param $name a fixed file name instead of a random one (template photos, so a refresh overwrites rather than piles up). */
     /** @return array{sm:string,md:string,lg:string} */
-    public function storeProductImage(UploadedFile $file, Store $store, ?string $dir = null): array
+    public function storeProductImage(UploadedFile $file, Store $store, ?string $dir = null, ?string $name = null): array
     {
         // mimetypes sniffs file content, not the client extension.
         Validator::make(['image' => $file], [
@@ -38,7 +39,7 @@ class ImageStore
             throw ValidationException::withMessages(['image' => __('images.invalid')]);
         }
 
-        $base = Str::uuid()->toString();
+        $base = $name ?? Str::uuid()->toString();
         $disk = Storage::disk('public');
         $paths = [];
 

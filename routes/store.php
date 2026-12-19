@@ -41,6 +41,7 @@ Route::get('track', [TrackOrderController::class, 'show'])->name('store.track');
 Route::post('track', [TrackOrderController::class, 'check'])->middleware('throttle:10,1')->name('store.track.check');
 Route::get('page/{key}', [PageController::class, 'show'])->whereIn('key', ['about', 'faq', 'shipping', 'returns', 'payment_safety', 'terms', 'privacy'])->name('store.page');
 Route::get('contact', [PageController::class, 'contact'])->name('store.contact');
+Route::get('credits', [PageController::class, 'credits'])->name('store.credits');
 Route::get('sitemap.xml', [SitemapController::class, 'sitemap'])->name('store.sitemap');
 
 // Login lives outside the admin group (guests must reach it) but still resolves the store; users only match their own store.

@@ -35,6 +35,7 @@
             </div>
             @if ($lead && $leadVariant)
                 <a href="{{ route('store.product', $lead->slug) }}" class="hero__field field bg-brand text-on-brand">
+                    @if ($leadImg = $lead->images->first())<img src="{{ $leadImg->url('md') }}" srcset="{{ $leadImg->url('sm') }} 320w, {{ $leadImg->url('md') }} 640w" sizes="(min-width: 60rem) 30vw, 90vw" alt="" width="640" height="640" class="hero__photo" fetchpriority="high" decoding="async">@endif
                     <span class="hero__field-name">{{ $lead->name }}</span>
                     <span class="price">{{ Money::format(Pricing::unitPrice($leadVariant), $settings) }}</span>
                 </a>
@@ -51,6 +52,7 @@
                 @foreach ($categories as $c)
                     <li>
                         <a href="{{ route('store.category', $c->slug) }}">
+                            @if ($c->image_path)<img src="{{ $c->imageUrl('sm') }}" alt="" width="320" height="320" class="cat-index__img" loading="lazy" decoding="async">@endif
                             <span class="cat-index__name">{{ $c->name }}</span>
                             <span class="meta">{{ $c->products_count > 0 ? trans_choice('store.category_products_count', $c->products_count, ['count' => $c->products_count]) : __('store.category_empty_ask_whatsapp') }}</span>
                         </a>

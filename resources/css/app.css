@@ -466,3 +466,17 @@
         .hero--land .shot-crop { max-width: none; aspect-ratio: 1; }
     }
 }
+
+/* Sample photos: category thumbnails, the hero's product photo, the landing photo */
+@layer components {
+    .cat-index a:has(.cat-index__img) { grid-template-columns: 64px minmax(0, 1fr); column-gap: var(--space-md); align-items: center; }
+    .cat-index__img { grid-row: span 2; width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius-control); background: var(--color-paper-2); }
+    .hero__photo { width: 100%; max-width: 18rem; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-control); margin-bottom: var(--space-md); }
+    .land-photo { margin: 0; display: grid; gap: var(--space-xs); }
+    .land-photo__frame { overflow: hidden; border-radius: var(--radius-card); background: var(--color-paper-2); }
+    .land-photo img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .land-photo figcaption { color: var(--color-muted); font-size: var(--text-xs); }
+    .land-photo figcaption a { color: inherit; }
+    @media (min-width: 60rem) { .land-photo img { aspect-ratio: 21 / 8; } }
+
+}

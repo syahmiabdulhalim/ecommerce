@@ -5,6 +5,8 @@ namespace Tests\Feature\Admin;
 use App\Models\Category;
 use App\Models\Store;
 use App\Support\CurrentStore;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 
 class CategoryAdminTest extends AdminTestCase
@@ -19,6 +21,26 @@ class CategoryAdminTest extends AdminTestCase
         $this->assertSame($parent->id, $c->parent_id);
         $this->assertSame(7, $c->sort);
         $this->assertSame('sub-cat', $c->slug);
+    }
+
+    public function test_category_picture_is_optional_validated_and_stored_in_three_sizes(): void
+    {
+        app(CurrentStore::class)->set($this->store);
+        $owner = $this->userWithRole('owner');
+        $c = Category::where('name', 'Fresh Fruit')->firstOrFail();
+        $this->actingAs($owner)->put($this->url("/categories/{$c->id}"), ['name' => 'Fresh Fruit', 'sort' => 1, 'image' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])
+            ->assertSessionHasErrors('image');
+        $this->actingAs($owner)->put($this->url("/categories/{$c->id}"), ['name' => 'Fresh Fruit', 'sort' => 1, 'image' => UploadedFile::fake()->image('fruit.jpg', 600, 600)])
+            ->assertSessionHasNoErrors();
+        $path = $c->fresh()->image_path;
+        $this->assertStringStartsWith("stores/{$this->store->id}/categories/", $path);
+        foreach (['sm', 'md', 'lg'] as $size) {
+            Storage::disk('public')->assertExists(str_replace('_lg.webp', "_$size.webp", $path));
+        }
+        // saving without a file keeps the picture
+        $this->actingAs($owner)->put($this->url("/categories/{$c->id}"), ['name' => 'Fruit', 'sort' => 1])->assertSessionHasNoErrors();
+        $this->assertSame($path, $c->fresh()->image_path);
+        $this->get('/s/'.$this->store->ref_code)->assertSee($c->fresh()->imageUrl('sm'), false);
     }
 
     public function test_parent_cannot_be_self_or_descendant(): void

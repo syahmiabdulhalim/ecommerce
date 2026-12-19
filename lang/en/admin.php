@@ -179,6 +179,8 @@ return [
         'no_parent' => 'None (top level)',
         'active' => 'Visible in the shop',
         'products' => ':count products',
+        'image' => 'Picture (optional)',
+        'image_hint' => 'Shown beside the category on the shop\'s front page. JPG, PNG or WebP, square works best.',
     ],
     'orders' => [
         'title' => 'Orders',
