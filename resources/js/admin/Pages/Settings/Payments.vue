@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { useForm } from '@inertiajs/vue3';
 import SettingsTabs from '../../Components/SettingsTabs.vue';
 import Field from '../../Components/Field.vue';
@@ -22,6 +23,6 @@ const submit = () => form.post(props.saveUrl, { preserveScroll: true });
             <span v-if="form.errors[`methods.${i}.key`]" class="error">{{ form.errors[`methods.${i}.key`] }}</span>
         </fieldset>
         <span v-if="form.errors.methods" class="error">{{ form.errors.methods }}</span>
-        <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+        <button class="btn" :disabled="form.processing"><Icon name="check" />{{ form.processing ? t('common.saving') : t('common.save') }}</button>
     </form>
 </template>

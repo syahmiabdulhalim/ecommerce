@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import RowActions from '../../Components/RowActions.vue';
 import { askDelete } from '../../confirm';
@@ -13,7 +14,7 @@ const destroy = (c) => askDelete(() => router.delete(c.destroyUrl, { preserveScr
 <template>
     <div class="adm-head">
         <h1>{{ t('categories.title') }}</h1>
-        <Link v-if="page.props.can['manage-catalog']" :href="urls.create" class="btn">{{ t('categories.add') }}</Link>
+        <Link v-if="page.props.can['manage-catalog']" :href="urls.create" class="btn"><Icon name="plus" />{{ t('categories.add') }}</Link>
     </div>
     <p v-if="!categories.length" class="meta">{{ t('categories.empty') }}</p>
     <ul v-else class="rows max-w-3xl">

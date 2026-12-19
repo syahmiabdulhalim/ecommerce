@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
 import { askDelete } from '../../confirm';
@@ -45,7 +46,7 @@ const saveStock = () => {
 <template>
     <div class="adm-head">
         <h1>{{ t('products.title') }}</h1>
-        <Link v-if="canEdit" :href="urls.create" class="btn">{{ t('products.add') }}</Link>
+        <Link v-if="canEdit" :href="urls.create" class="btn"><Icon name="plus" />{{ t('products.add') }}</Link>
     </div>
 
     <form class="adm-filters" @submit.prevent="apply">
@@ -55,7 +56,7 @@ const saveStock = () => {
             <option v-for="s in ['active', 'draft', 'archived']" :key="s" :value="s">{{ t('products.status_' + s) }}</option>
         </select>
         <label class="adm-check"><input v-model="filter.low" type="checkbox" class="check" @change="apply" /> {{ t('products.low_stock_only') }}</label>
-        <button class="btn btn-2">{{ t('common.search') }}</button>
+        <button class="btn btn-2 icon-btn" :aria-label="t('common.search')" :title="t('common.search')"><Icon name="search" /></button>
     </form>
 
     <p v-if="loading" class="meta">{{ t('common.loading') }}</p>
@@ -99,7 +100,7 @@ const saveStock = () => {
     <div v-if="Object.keys(edited).length" class="adm-savebar">
         <span class="meta">{{ t('products.unsaved_stock', { n: Object.keys(edited).length }) }}</span>
         <p v-if="stock.errors.stock" class="error mt-0">{{ stock.errors.stock }}</p>
-        <button class="btn ml-auto" :disabled="stock.processing" @click="saveStock">{{ stock.processing ? t('common.saving') : t('products.save_stock') }}</button>
+        <button class="btn ml-auto" :disabled="stock.processing" @click="saveStock"><Icon name="check" />{{ stock.processing ? t('common.saving') : t('products.save_stock') }}</button>
     </div>
 
     <Pager :page="products" :label="t('common.pages')" />

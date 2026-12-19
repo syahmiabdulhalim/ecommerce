@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { Link, useForm } from '@inertiajs/vue3';
 import Field from '../../Components/Field.vue';
 import { t } from '../../i18n';
@@ -12,9 +13,9 @@ const submit = () => form.put(props.saveUrl, { preserveScroll: true });
     <div class="adm-head max-w-2xl">
         <h1>{{ readonly ? t('pages.view', { name: t('pages.names.' + pageKey) }) : t('pages.names.' + pageKey) }}</h1>
         <div class="adm-actions">
-            <a :href="shopUrl" target="_blank" rel="noopener" class="link">{{ t('common.view_store') }}</a>
+            <a :href="shopUrl" target="_blank" rel="noopener" class="link"><Icon name="external" />{{ t('common.view_store') }}</a>
             <template v-if="readonly">
-                <Link :href="indexUrl" class="link">{{ t('common.back') }}</Link>
+                <Link :href="indexUrl" class="link icon-btn" :title="t('common.back')"><Icon name="chevron-left" /><span class="max-md:sr-only">{{ t('common.back') }}</span></Link>
                 <Link :href="editUrl" class="btn">{{ t('common.edit') }}</Link>
             </template>
         </div>
@@ -25,7 +26,7 @@ const submit = () => form.put(props.saveUrl, { preserveScroll: true });
             <Field :label="t('pages.body')" :error="form.errors.body"><textarea v-model="form.body" rows="14" class="input" /></Field>
         </fieldset>
         <div v-if="!readonly" class="adm-actions">
-            <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+            <button class="btn" :disabled="form.processing"><Icon name="check" />{{ form.processing ? t('common.saving') : t('common.save') }}</button>
             <Link :href="indexUrl" class="link">{{ t('common.cancel') }}</Link>
         </div>
     </form>

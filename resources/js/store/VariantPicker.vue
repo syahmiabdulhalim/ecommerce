@@ -10,7 +10,7 @@ onMounted(() => {
         const btn = $('button[data-add]');
         btn.dataset.variantId = d.variantId;
         btn.dataset.priceMinor = d.priceMinor;
-        btn.firstChild.textContent = d.label;
+        btn.querySelector('[data-label]').textContent = d.label;
         text('[data-price]', d.price);
         text('[data-regular]', d.regular);
         text('[data-badge]', d.badge);

@@ -34,10 +34,10 @@
 
     <div class="grid gap-4">
         @if ($settings->whatsapp_number)
-            <a href="{{ \App\Services\WhatsApp::link($settings->whatsapp_number, $whatsappText) }}" class="block {{ $class }}" rel="noopener">{{ __('checkout.send_whatsapp') }}</a>
+            <a href="{{ \App\Services\WhatsApp::link($settings->whatsapp_number, $whatsappText) }}" class="block {{ $class }}" rel="noopener"><x-icon name="chat" />{{ __('checkout.send_whatsapp') }}</a>
         @elseif ($demoWhatsappUrl)
             <details @if ($errors->any()) open @endif>
-                <summary class="{{ $class }}">{{ __('checkout.send_whatsapp') }}</summary>
+                <summary class="{{ $class }}"><x-icon name="chat" />{{ __('checkout.send_whatsapp') }}</summary>
                 <form method="post" action="{{ $demoWhatsappUrl }}" class="mt-4 grid gap-3">
                     @csrf
                     <label for="wa-number" class="field-label">{{ __('checkout.demo_whatsapp_prompt') }}</label>

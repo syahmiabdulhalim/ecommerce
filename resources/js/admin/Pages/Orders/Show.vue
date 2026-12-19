@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Dialog from '../../Components/Dialog.vue';
@@ -108,7 +109,7 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
                     <span v-if="tracking.errors.tracking_number" class="error">{{ tracking.errors.tracking_number }}</span>
                 </label>
                 <div class="adm-actions">
-                    <button class="btn" :disabled="tracking.processing">{{ tracking.processing ? t('common.saving') : t('orders.save_tracking') }}</button>
+                    <button class="btn" :disabled="tracking.processing"><Icon name="check" />{{ tracking.processing ? t('common.saving') : t('orders.save_tracking') }}</button>
                     <button type="button" class="link" @click="trackingOpen = false">{{ t('common.cancel') }}</button>
                 </div>
             </form>

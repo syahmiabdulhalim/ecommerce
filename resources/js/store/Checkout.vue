@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../Icon.vue';
 import { ref, reactive, computed, onMounted, watch } from 'vue';
 import { cart, fetchQuote, setSeenPrice, setZone } from './cart.js';
 
@@ -108,11 +109,11 @@ const cls = (k) => `${input} ${err(k) ? 'is-invalid' : ''}`;
             <div v-if="err('lines') || quote.has_price_changes" class="notice" role="alert">
                 <p>{{ quote.has_price_changes ? t('price_changed_notice') : (quote.can_checkout ? err('lines') : t('unavailable_notice')) }}</p>
                 <button v-if="quote.has_price_changes" type="button" class="btn mt-3" @click="acceptPrices">{{ t('accept_changes') }}</button>
-                <a v-else :href="cartUrl" class="link mt-2">{{ t('back_to_cart') }}</a>
+                <a v-else :href="cartUrl" class="link mt-2"><Icon name="chevron-left" />{{ t('back_to_cart') }}</a>
             </div>
             <div v-else-if="!quote.can_checkout" class="notice" role="alert">
                 <p>{{ t('unavailable_notice') }}</p>
-                <a :href="cartUrl" class="link mt-2">{{ t('back_to_cart') }}</a>
+                <a :href="cartUrl" class="link mt-2"><Icon name="chevron-left" />{{ t('back_to_cart') }}</a>
             </div>
 
             <form v-show="step === 'form'" class="grid gap-12" novalidate @submit.prevent="review">
@@ -188,7 +189,7 @@ const cls = (k) => `${input} ${err(k) ? 'is-invalid' : ''}`;
                     <span v-if="busy" class="spinner keep-motion" aria-hidden="true"></span>
                     {{ busy ? t('placing') : (networkError ? t('retry') : t('place_order')) }}
                 </button>
-                <button type="button" :disabled="busy" class="link justify-self-start" @click="step = 'form'">{{ t('back') }}</button>
+                <button type="button" :disabled="busy" class="link justify-self-start" @click="step = 'form'"><Icon name="chevron-left" />{{ t('back') }}</button>
             </section>
         </div>
 

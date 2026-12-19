@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { useForm } from '@inertiajs/vue3';
 import SettingsTabs from '../../Components/SettingsTabs.vue';
 import Field from '../../Components/Field.vue';
@@ -19,6 +20,6 @@ const submit = () => form.post(props.saveUrl, { preserveScroll: true });
             <select v-model="form.button_text" class="input"><option value="white">{{ t('settings.white') }}</option><option value="black">{{ t('settings.black') }}</option></select>
         </Field>
         <p class="inline-flex min-h-13 items-center justify-self-start px-6 font-medium" :style="{ background: form.primary, color: form.button_text }">{{ t('settings.button_text') }}</p>
-        <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+        <button class="btn" :disabled="form.processing"><Icon name="check" />{{ form.processing ? t('common.saving') : t('common.save') }}</button>
     </form>
 </template>

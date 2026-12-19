@@ -107,6 +107,8 @@ return [
         'actions' => 'Actions',
         'view' => 'View',
         'back' => 'Back',
+        'previous' => 'Previous page',
+        'next' => 'Next page',
         'view_store' => 'View in shop',
         'view_orders' => 'View orders',
         'pages' => 'Pages',

@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../Icon.vue';
 import { ref, watch, onMounted, computed } from 'vue';
 import { cart, count, setQty, remove, setZone, setSeenPrice, fetchQuote, t } from './cart.js';
 
@@ -65,16 +66,16 @@ const freeTotal = computed(() => quote.value && quote.value.free_delivery_remain
                         </p>
                         <p v-if="l.unavailable_reason" class="notice mt-2 text-sm">{{ l.unavailable_reason }}</p>
                         <div class="stepper mt-2">
-                            <button type="button" :aria-label="t('decrease', { name: l.product_name })" @click="setQty(l.variant_id, lineOf(l).qty - 1)">-</button>
+                            <button type="button" :aria-label="t('decrease', { name: l.product_name })" :title="t('decrease', { name: l.product_name })" @click="setQty(l.variant_id, lineOf(l).qty - 1)"><Icon name="minus" /></button>
                             <span class="w-8 text-center font-medium tabular-nums" aria-live="polite">{{ lineOf(l)?.qty }}</span>
-                            <button type="button" :disabled="lineOf(l)?.qty >= l.max_qty" :aria-label="t('increase', { name: l.product_name })" @click="setQty(l.variant_id, lineOf(l).qty + 1)">+</button>
+                            <button type="button" :disabled="lineOf(l)?.qty >= l.max_qty" :aria-label="t('increase', { name: l.product_name })" :title="t('increase', { name: l.product_name })" @click="setQty(l.variant_id, lineOf(l).qty + 1)"><Icon name="plus" /></button>
                         </div>
                     </template>
                     <p v-else class="error font-medium">{{ l.unavailable_reason }}</p>
                 </div>
                 <div class="flex flex-col items-end justify-between">
                     <span v-if="l.available" class="price text-xl">{{ l.line_total_text }}</span>
-                    <button type="button" class="link text-sm" :aria-label="t('remove_label', { name: l.product_name || '' })" @click="remove(l.variant_id)">{{ t('remove') }}</button>
+                    <button type="button" class="link icon-btn" :aria-label="t('remove_label', { name: l.product_name || '' })" :title="t('remove')" @click="remove(l.variant_id)"><Icon name="delete" /></button>
                 </div>
             </li>
         </ul>

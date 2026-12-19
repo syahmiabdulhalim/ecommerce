@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../Icon.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onUnmounted, ref } from 'vue';
 import { t } from './i18n';
@@ -35,7 +36,7 @@ const current = (url, exact = false) => (exact ? here.value === path(url) : here
             <div class="adm-side__inner">
                 <div class="adm-side__top">
                     <span class="wordmark"><span v-for="(w, i) in nameParts" :key="i">{{ w }}</span></span>
-                    <button class="link md:hidden" :aria-expanded="open" @click="open = !open">{{ t('toggle_menu') }}</button>
+                    <button class="link icon-btn md:hidden" :aria-expanded="open" :aria-label="t('toggle_menu')" :title="t('toggle_menu')" @click="open = !open"><Icon :name="open ? 'close' : 'menu'" /></button>
                 </div>
                 <nav :class="[open ? 'block' : 'hidden', 'md:block']">
                     <div class="adm-nav">
@@ -43,7 +44,7 @@ const current = (url, exact = false) => (exact ? here.value === path(url) : here
                         <Link v-for="n in page.props.nav" :key="n.key" :href="n.url" :aria-current="current(n.url)">{{ t('nav.' + n.key) }}</Link>
                         <div class="adm-user">
                             <div>{{ page.props.auth.user.name }} ({{ page.props.auth.user.role }})</div>
-                            <button class="link justify-self-start" @click="logout">{{ t('logout') }}</button>
+                            <button class="link justify-self-start" @click="logout"><Icon name="logout" />{{ t('logout') }}</button>
                         </div>
                     </div>
                 </nav>

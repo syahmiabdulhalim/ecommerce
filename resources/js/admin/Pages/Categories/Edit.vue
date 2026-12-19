@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { t } from '../../i18n';
 import { askDelete } from '../../confirm';
@@ -15,9 +16,9 @@ const destroy = () => askDelete(() => router.delete(props.urls.destroy));
     <div class="adm-head max-w-xl">
         <h1>{{ readonly ? t('categories.view') : c ? t('categories.edit') : t('categories.new') }}</h1>
         <div class="adm-actions">
-            <a v-if="urls.shop" :href="urls.shop" target="_blank" rel="noopener" class="link">{{ t('common.view_store') }}</a>
+            <a v-if="urls.shop" :href="urls.shop" target="_blank" rel="noopener" class="link"><Icon name="external" />{{ t('common.view_store') }}</a>
             <template v-if="readonly">
-                <Link :href="urls.index" class="link">{{ t('common.back') }}</Link>
+                <Link :href="urls.index" class="link icon-btn" :title="t('common.back')"><Icon name="chevron-left" /><span class="max-md:sr-only">{{ t('common.back') }}</span></Link>
                 <Link v-if="canEdit" :href="urls.edit" class="btn">{{ t('common.edit') }}</Link>
             </template>
         </div>
@@ -52,7 +53,7 @@ const destroy = () => askDelete(() => router.delete(props.urls.destroy));
         <label class="adm-check"><input class="check" v-model="form.is_active" type="checkbox" /> {{ t('categories.active') }}</label>
     </fieldset>
         <div v-if="!readonly" class="adm-actions">
-            <button v-if="canEdit" class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+            <button v-if="canEdit" class="btn" :disabled="form.processing"><Icon name="check" />{{ form.processing ? t('common.saving') : t('common.save') }}</button>
             <Link :href="urls.index" class="link">{{ t('common.cancel') }}</Link>
             <button v-if="c && canEdit" type="button" class="link ml-auto text-error" @click="destroy">{{ t('common.delete') }}</button>
         </div>

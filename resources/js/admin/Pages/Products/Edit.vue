@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { t } from '../../i18n';
 import { askDelete } from '../../confirm';
@@ -29,9 +30,9 @@ const canEdit = page.props.can['manage-catalog'];
     <div class="adm-head">
         <h1>{{ readonly ? t('products.view') : p ? t('products.edit') : t('products.new') }}</h1>
         <div class="adm-actions">
-            <a v-if="urls.shop" :href="urls.shop" target="_blank" rel="noopener" class="link">{{ t('common.view_store') }}</a>
+            <a v-if="urls.shop" :href="urls.shop" target="_blank" rel="noopener" class="link"><Icon name="external" />{{ t('common.view_store') }}</a>
             <template v-if="readonly">
-                <Link :href="urls.index" class="link">{{ t('common.back') }}</Link>
+                <Link :href="urls.index" class="link icon-btn" :title="t('common.back')"><Icon name="chevron-left" /><span class="max-md:sr-only">{{ t('common.back') }}</span></Link>
                 <Link v-if="canEdit" :href="urls.edit" class="btn">{{ t('common.edit') }}</Link>
             </template>
         </div>
@@ -145,10 +146,10 @@ const canEdit = page.props.can['manage-catalog'];
                 <button v-if="!readonly && form.variants.length > 1" type="button" class="link self-end" @click="form.variants.splice(n, 1)">{{ t('products.remove_variant') }}</button>
             </div>
             </div>
-            <button v-if="!readonly" type="button" class="link justify-self-start" @click="form.variants.push(blankVariant())">{{ t('products.add_variant') }}</button>
+            <button v-if="!readonly" type="button" class="link justify-self-start" @click="form.variants.push(blankVariant())"><Icon name="plus" />{{ t('products.add_variant') }}</button>
 
             <div v-if="!readonly" class="adm-actions">
-                <button v-if="canEdit" class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+                <button v-if="canEdit" class="btn" :disabled="form.processing"><Icon name="check" />{{ form.processing ? t('common.saving') : t('common.save') }}</button>
                 <Link :href="urls.index" class="link">{{ t('common.cancel') }}</Link>
                 <button v-if="p && canEdit" type="button" class="link ml-auto text-error" @click="destroy">{{ t('common.delete') }}</button>
             </div>

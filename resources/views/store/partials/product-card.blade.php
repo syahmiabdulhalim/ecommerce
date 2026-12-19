@@ -27,7 +27,7 @@
         @if ($multi)
             <a href="{{ route('store.product', $product->slug) }}" class="btn">{{ __('store.choose_options') }}</a>
         @elseif ($v)
-            <button type="button" data-variant-id="{{ $v->id }}" data-price-minor="{{ Pricing::unitPrice($v) }}" @disabled(! $available) class="btn">{{ __('store.quick_add') }}</button>
+            <button type="button" data-variant-id="{{ $v->id }}" data-price-minor="{{ Pricing::unitPrice($v) }}" @disabled(! $available) class="btn"><x-icon name="cart-plus" />{{ __('store.quick_add') }}</button>
         @endif
         @include('store.partials.whatsapp-button', [
             'text' => $v ? __('store.ask_text_plain', ['name' => $product->name, 'price' => Money::format(Pricing::unitPrice($v), $settings), 'url' => route('store.product', $product->slug)]) : $product->name,

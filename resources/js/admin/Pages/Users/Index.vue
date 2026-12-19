@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import Dialog from '../../Components/Dialog.vue';
@@ -23,7 +24,7 @@ if (Object.keys(loaded).length) { form.setError(loaded); open.value = true; }
 <template>
     <div class="adm-head">
         <h1>{{ t('users.title') }}</h1>
-        <button type="button" class="btn" @click="add">{{ t('users.add') }}</button>
+        <button type="button" class="btn" @click="add"><Icon name="plus" />{{ t('users.add') }}</button>
     </div>
     <div v-if="created" class="notice mb-8 max-w-3xl" role="status">
         <p>{{ t('users.created_notice') }}</p>

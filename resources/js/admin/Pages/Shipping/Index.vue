@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import Dialog from '../../Components/Dialog.vue';
@@ -28,7 +29,7 @@ const destroy = (z) => askDelete(() => router.delete(z.destroyUrl, { preserveScr
 <template>
     <div class="adm-head">
         <h1>{{ t('shipping.title') }}</h1>
-        <button type="button" class="btn" @click="add">{{ t('shipping.add') }}</button>
+        <button type="button" class="btn" @click="add"><Icon name="plus" />{{ t('shipping.add') }}</button>
     </div>
     <p v-if="!zones.length" class="meta mb-10">{{ t('shipping.empty') }}</p>
     <ul v-else class="rows mb-12 max-w-3xl">
@@ -59,7 +60,7 @@ const destroy = (z) => askDelete(() => router.delete(z.destroyUrl, { preserveScr
             <button type="button" class="link" @click="open = false">{{ t('common.close') }}</button>
         </div>
         <div v-else class="adm-actions">
-            <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+            <button class="btn" :disabled="form.processing"><Icon name="check" />{{ form.processing ? t('common.saving') : t('common.save') }}</button>
             <button type="button" class="link" @click="open = false">{{ t('common.cancel') }}</button>
         </div>
     </form>

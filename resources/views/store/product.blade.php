@@ -74,7 +74,7 @@
                 <span data-island="variant-picker" hidden></span>
                 <div>
                     <button type="button" data-add data-variant-id="{{ $variant->id }}" data-price-minor="{{ Pricing::unitPrice($variant) }}" @disabled(! $available) class="btn btn-wide">
-                        {{ $available ? ($variant->stock > 0 ? __('store.quick_add') : __('store.preorder')) : __('store.out_of_stock') }}
+                        <x-icon name="cart-plus" /><span data-label>{{ $available ? ($variant->stock > 0 ? __('store.quick_add') : __('store.preorder')) : __('store.out_of_stock') }}</span>
                     </button>
                     @if ($available && $variant->stock <= 0 && $product->preorder_note)<p class="meta mt-3">{{ $product->preorder_note }}</p>@endif
                     <div class="asks mt-2">

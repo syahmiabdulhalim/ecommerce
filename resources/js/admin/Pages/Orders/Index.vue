@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { Link, router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
 import RowActions from '../../Components/RowActions.vue';
@@ -18,7 +19,7 @@ const apply = () => router.get(props.urls.index, { q: filter.q || undefined, sta
             <option value="">{{ t('common.all') }}</option>
             <option v-for="(label, key) in statuses" :key="key" :value="key">{{ label }}</option>
         </select>
-        <button class="btn btn-2">{{ t('common.search') }}</button>
+        <button class="btn btn-2 icon-btn" :aria-label="t('common.search')" :title="t('common.search')"><Icon name="search" /></button>
     </form>
     <p v-if="!orders.data.length" class="meta">{{ filters.q || filters.status ? t('orders.empty_filtered') : t('orders.empty') }}</p>
     <table v-else class="adm-table">

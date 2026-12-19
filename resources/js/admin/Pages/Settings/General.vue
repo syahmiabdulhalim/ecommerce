@@ -1,4 +1,5 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { useForm } from '@inertiajs/vue3';
 import SettingsTabs from '../../Components/SettingsTabs.vue';
 import Field from '../../Components/Field.vue';
@@ -27,6 +28,6 @@ const submit = () => form.post(props.saveUrl, { forceFormData: true, preserveScr
             <input type="file" accept="image/jpeg,image/png,image/webp" class="text-sm font-normal" @input="form.logo = $event.target.files[0]" />
         </Field>
         <label v-if="logo" class="adm-check"><input v-model="form.remove_logo" type="checkbox" class="check" /> {{ t('settings.remove_logo') }}</label>
-        <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+        <button class="btn" :disabled="form.processing"><Icon name="check" />{{ form.processing ? t('common.saving') : t('common.save') }}</button>
     </form>
 </template>
