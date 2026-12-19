@@ -15,7 +15,7 @@
             <p><a href="{{ route('admin.home') }}" class="underline">{{ __('store.demo_welcome_admin') }}</a></p>
         </div>
     @endif
-    <section class="rounded bg-brand p-6 text-white">
+    <section class="rounded bg-brand p-6 text-on-brand">
         <h1 class="text-2xl font-bold">{{ $settings->hero_text ?: $store->name }}</h1>
         @if ($settings->tagline)<p class="mt-1">{{ $settings->tagline }}</p>@endif
     </section>

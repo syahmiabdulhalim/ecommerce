@@ -15,7 +15,7 @@
             <input id="t-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" value="{{ old('phone') }}" required maxlength="30" class="w-full rounded border border-neutral-300 px-3 py-2">
             @error('phone')<p class="text-sm text-red-700" role="alert">{{ $message }}</p>@enderror
         </div>
-        <button class="w-full rounded bg-brand px-4 py-2 font-medium text-white">{{ __('orders.track_submit') }}</button>
+        <button class="w-full rounded bg-brand px-4 py-2 font-medium text-on-brand">{{ __('orders.track_submit') }}</button>
     </form>
 
     @if ($searched && ! $order)

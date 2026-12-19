@@ -107,9 +107,17 @@ class SettingsController extends Controller
     {
         $hex = ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'];
         $d = $request->validate(['primary' => $hex, 'accent' => $hex, 'background' => $hex, 'button_text' => ['required', Rule::in(['white', 'black'])]]);
-        $ratio = Contrast::ratio($d['primary'], $d['button_text'] === 'white' ? '#FFFFFF' : '#000000');
-        if ($ratio < 4.5) {
-            throw ValidationException::withMessages(['primary' => __('admin.settings.contrast_low', ['ratio' => number_format($ratio, 1)])]);
+        $text = $d['button_text'] === 'white' ? '#FFFFFF' : '#000000';
+        // Primary and accent both carry the button text on the storefront.
+        $errors = [];
+        foreach (['primary', 'accent'] as $k) {
+            $ratio = Contrast::ratio($d[$k], $text);
+            if ($ratio < 4.5) {
+                $errors[$k] = __('admin.settings.contrast_low', ['ratio' => number_format(floor($ratio * 10) / 10, 1)]);
+            }
+        }
+        if ($errors) {
+            throw ValidationException::withMessages($errors);
         }
 
         return ['theme' => $d];

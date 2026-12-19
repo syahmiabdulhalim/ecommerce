@@ -15,7 +15,7 @@
     </select>
     <label class="flex items-center gap-2"><input type="checkbox" name="in_stock" value="1" @checked(request()->boolean('in_stock'))> {{ __('store.in_stock_only') }}</label>
     <div class="flex items-center gap-3">
-        <button class="rounded bg-brand px-3 py-2 font-medium text-white">{{ __('store.apply') }}</button>
+        <button class="rounded bg-brand px-3 py-2 font-medium text-on-brand">{{ __('store.apply') }}</button>
         <a href="{{ $action }}" class="underline">{{ __('store.clear_filters') }}</a>
     </div>
 </form>

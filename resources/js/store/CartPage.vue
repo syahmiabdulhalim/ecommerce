@@ -38,12 +38,12 @@ const freeTotal = computed(() => quote.value && quote.value.free_delivery_remain
     <div v-if="empty" class="py-10 text-center">
         <h2 class="text-xl font-bold">{{ t('empty_title') }}</h2>
         <p class="mt-1 text-neutral-600">{{ t('empty_hint') }}</p>
-        <a :href="homeUrl" class="mt-4 inline-block rounded bg-brand px-5 py-3 font-medium text-white">{{ t('continue') }}</a>
+        <a :href="homeUrl" class="mt-4 inline-block rounded bg-brand px-5 py-3 font-medium text-on-brand">{{ t('continue') }}</a>
     </div>
 
     <div v-else-if="failed" class="rounded border border-red-300 bg-red-50 p-4" role="alert">
         <p>{{ t('load_error') }}</p>
-        <button type="button" class="mt-2 rounded bg-brand px-4 py-2 text-white" @click="refresh">{{ t('retry') }}</button>
+        <button type="button" class="mt-2 rounded bg-brand px-4 py-2 text-on-brand" @click="refresh">{{ t('retry') }}</button>
     </div>
 
     <div v-else-if="!quote" class="space-y-3" role="status" :aria-label="t('loading')">
@@ -103,7 +103,7 @@ const freeTotal = computed(() => quote.value && quote.value.free_delivery_remain
             <div class="flex justify-between border-t border-neutral-200 pt-1 text-lg font-bold"><dt>{{ t('total') }}</dt><dd>{{ quote.total_text }}</dd></div>
         </dl>
 
-        <a :href="quote.can_checkout && checkoutUrl ? checkoutUrl : null" :aria-disabled="!quote.can_checkout" class="block rounded bg-brand px-4 py-3 text-center text-lg font-medium text-white aria-disabled:bg-neutral-300">{{ t('checkout') }}</a>
+        <a :href="quote.can_checkout && checkoutUrl ? checkoutUrl : null" :aria-disabled="!quote.can_checkout" class="block rounded bg-brand px-4 py-3 text-center text-lg font-medium text-on-brand aria-disabled:bg-neutral-300">{{ t('checkout') }}</a>
         <a :href="homeUrl" class="block text-center underline">{{ t('continue') }}</a>
     </div>
 </template>

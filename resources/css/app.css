@@ -12,4 +12,5 @@
 @theme inline {
     --color-brand: var(--brand);
     --color-accent: var(--accent);
+    --color-on-brand: var(--on-brand);
 }

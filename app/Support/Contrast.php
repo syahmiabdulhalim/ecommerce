@@ -4,12 +4,12 @@ namespace App\Support;
 
 class Contrast
 {
-    /** WCAG contrast ratio of two #RRGGBB colours (1.0 to 21.0), rounded to 3 decimals so 4.497 never passes as 4.5. */
+    /** WCAG contrast ratio of two #RRGGBB colours (1.0 to 21.0). */
     public static function ratio(string $hex1, string $hex2): float
     {
         [$a, $b] = [self::luminance($hex1), self::luminance($hex2)];
 
-        return round((max($a, $b) + 0.05) / (min($a, $b) + 0.05), 3);
+        return (max($a, $b) + 0.05) / (min($a, $b) + 0.05);
     }
 
     private static function luminance(string $hex): float

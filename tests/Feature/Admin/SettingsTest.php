@@ -23,7 +23,7 @@ class SettingsTest extends AdminTestCase
 
     public function test_contrast_ratio(): void
     {
-        $this->assertSame(21.0, Contrast::ratio('#000000', '#FFFFFF'));
+        $this->assertEqualsWithDelta(21.0, Contrast::ratio('#000000', '#FFFFFF'), 0.001);
     }
 
     public function test_theme_low_contrast_rejected_and_good_theme_saved(): void
@@ -122,5 +122,23 @@ class SettingsTest extends AdminTestCase
             $this->actingAs($this->userWithRole('owner'))->get($this->url("/settings/$s"))->assertOk();
         }
         $this->actingAs($this->userWithRole('owner'))->get($this->url('/settings/bogus'))->assertNotFound();
+    }
+
+    public function test_black_button_text_and_accent_contrast_reach_storefront(): void
+    {
+        $theme = ['primary' => '#FFFF00', 'accent' => '#FFEE00', 'background' => '#FFFFFF', 'button_text' => 'black'];
+        $this->owner()->post($this->url('/settings/theme'), array_merge($theme, ['accent' => '#222222']))->assertSessionHasErrors('accent');
+        $this->owner()->post($this->url('/settings/theme'), $theme)->assertSessionHasNoErrors();
+        $html = $this->get('/s/'.$this->store->ref_code)->assertOk()->getContent();
+        $this->assertStringContainsString('--on-brand:#000000', $html);
+        $this->assertDoesNotMatchRegularExpression('/bg-(brand|accent)[^"]*text-white|text-white[^"]*bg-(brand|accent)/', $html);
+        $this->assertStringContainsString('text-on-brand', $html);
+    }
+
+    public function test_uploaded_logo_rendered_in_storefront_header(): void
+    {
+        $this->owner()->post($this->url('/settings/general'), $this->general(['logo' => UploadedFile::fake()->image('l.png', 200, 200)]))->assertSessionHasNoErrors();
+        $path = $this->store->settings->fresh()->logo_path;
+        $this->get('/s/'.$this->store->ref_code)->assertSee(Storage::disk('public')->url($path), false);
     }
 }

@@ -87,12 +87,12 @@ const cls = (k) => `${input} ${err(k) ? 'border-red-600' : 'border-neutral-300'}
 <template>
     <div v-if="!cart.lines.length" class="py-10 text-center">
         <p>{{ t('empty_cart') }}</p>
-        <a :href="homeUrl" class="mt-4 inline-block rounded bg-brand px-5 py-3 font-medium text-white">{{ t('continue') }}</a>
+        <a :href="homeUrl" class="mt-4 inline-block rounded bg-brand px-5 py-3 font-medium text-on-brand">{{ t('continue') }}</a>
     </div>
 
     <div v-else-if="loadFailed" class="rounded border border-red-300 bg-red-50 p-4" role="alert">
         <p>{{ t('network_error') }}</p>
-        <button type="button" class="mt-2 rounded bg-brand px-4 py-2 text-white" @click="refresh">{{ t('retry') }}</button>
+        <button type="button" class="mt-2 rounded bg-brand px-4 py-2 text-on-brand" @click="refresh">{{ t('retry') }}</button>
     </div>
 
     <div v-else-if="!quote" class="h-40 animate-pulse rounded bg-neutral-200" role="status" :aria-label="t('loading')"></div>
@@ -101,7 +101,7 @@ const cls = (k) => `${input} ${err(k) ? 'border-red-600' : 'border-neutral-300'}
         <div class="space-y-4">
             <div v-if="err('lines') || (quote.has_price_changes && !acceptPrices)" class="rounded border border-amber-400 bg-amber-50 p-3" role="alert">
                 <p>{{ quote.has_price_changes ? t('price_changed_notice') : (quote.can_checkout ? err('lines') : t('unavailable_notice')) }}</p>
-                <button v-if="quote.has_price_changes" type="button" class="mt-2 rounded bg-brand px-3 py-2 text-white" @click="acceptPrices = true; errors = {}">{{ t('accept_changes') }}</button>
+                <button v-if="quote.has_price_changes" type="button" class="mt-2 rounded bg-brand px-3 py-2 text-on-brand" @click="acceptPrices = true; errors = {}">{{ t('accept_changes') }}</button>
                 <a v-else :href="cartUrl" class="mt-2 inline-block underline">{{ t('back_to_cart') }}</a>
             </div>
             <div v-else-if="!quote.can_checkout" class="rounded border border-amber-400 bg-amber-50 p-3" role="alert">
@@ -167,7 +167,7 @@ const cls = (k) => `${input} ${err(k) ? 'border-red-600' : 'border-neutral-300'}
                     <span v-if="err('payment_method_key')" class="text-sm text-red-700" role="alert">{{ err('payment_method_key') }}</span>
                 </fieldset>
 
-                <button type="submit" :disabled="blocked" class="block w-full rounded bg-brand px-4 py-3 text-lg font-medium text-white disabled:bg-neutral-300">{{ t('review') }}</button>
+                <button type="submit" :disabled="blocked" class="block w-full rounded bg-brand px-4 py-3 text-lg font-medium text-on-brand disabled:bg-neutral-300">{{ t('review') }}</button>
             </form>
 
             <section v-if="step === 'confirm'" class="space-y-3 rounded border border-neutral-300 bg-white p-4" aria-labelledby="confirm-h">
@@ -178,7 +178,7 @@ const cls = (k) => `${input} ${err(k) ? 'border-red-600' : 'border-neutral-300'}
                     <div class="flex justify-between gap-4 text-lg font-bold"><dt>{{ t('confirm_total') }}</dt><dd>{{ quote.total_text }}</dd></div>
                 </dl>
                 <div v-if="networkError" class="rounded border border-red-300 bg-red-50 p-3" role="alert"><p>{{ t('network_error') }}</p></div>
-                <button type="button" :disabled="busy" class="flex w-full items-center justify-center gap-2 rounded bg-brand px-4 py-3 text-lg font-medium text-white disabled:opacity-60" @click="submit">
+                <button type="button" :disabled="busy" class="flex w-full items-center justify-center gap-2 rounded bg-brand px-4 py-3 text-lg font-medium text-on-brand disabled:opacity-60" @click="submit">
                     <span v-if="busy" class="inline-block h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true"></span>
                     {{ busy ? t('placing') : (networkError ? t('retry') : t('place_order')) }}
                 </button>
