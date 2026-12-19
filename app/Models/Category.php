@@ -3,16 +3,18 @@
 namespace App\Models;
 
 use App\Models\Concerns\BelongsToStore;
+use App\Models\Concerns\HasStoreSlug;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 #[UseFactory(CategoryFactory::class)]
 class Category extends Model
 {
-    use BelongsToStore, HasFactory;
+    use BelongsToStore, HasFactory, HasStoreSlug;
 
     protected $guarded = [];
 
@@ -20,9 +22,8 @@ class Category extends Model
     {
         // Registered after the trait's creating hook, so store_id is already final here.
         $check = function (self $c) {
-            if ($c->parent_id !== null && $c->isDirty('parent_id')
-                && self::withoutGlobalScopes()->whereKey($c->parent_id)->value('store_id') !== $c->store_id) {
-                throw new \LogicException('Parent category must belong to the same store.');
+            if ($c->isDirty('parent_id')) {
+                self::assertSameStore(self::class, $c->parent_id, $c->store_id, 'Parent category');
             }
         };
         static::creating($check);
@@ -37,5 +38,10 @@ class Category extends Model
     public function parent(): BelongsTo
     {
         return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    public function products(): BelongsToMany
+    {
+        return $this->belongsToMany(Product::class);
     }
 }

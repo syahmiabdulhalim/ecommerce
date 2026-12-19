@@ -34,6 +34,18 @@ trait BelongsToStore
         });
     }
 
+    /** Child rows may only reference a parent row of the same store. */
+    protected static function assertSameStore(string $parentClass, mixed $id, int|string $storeId, string $what): void
+    {
+        if ($id === null) {
+            return;
+        }
+        $parentStore = $parentClass::withoutGlobalScopes()->whereKey($id)->value('store_id');
+        if ($parentStore === null || (int) $parentStore !== (int) $storeId) {
+            throw new \LogicException("$what must belong to the same store.");
+        }
+    }
+
     public function store(): BelongsTo
     {
         return $this->belongsTo(Store::class);
