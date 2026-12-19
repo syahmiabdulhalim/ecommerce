@@ -7,15 +7,15 @@ const page = usePage();
 </script>
 
 <template>
-    <div class="mb-4 flex items-center justify-between">
-        <h1 class="text-xl font-semibold">{{ t('categories.title') }}</h1>
-        <Link v-if="page.props.can['manage-catalog']" :href="urls.create" class="rounded bg-neutral-900 px-3 py-2 text-sm text-white">{{ t('categories.add') }}</Link>
+    <div class="adm-head">
+        <h1>{{ t('categories.title') }}</h1>
+        <Link v-if="page.props.can['manage-catalog']" :href="urls.create" class="btn">{{ t('categories.add') }}</Link>
     </div>
-    <p v-if="!categories.length" class="rounded bg-white p-4 text-neutral-500 shadow">{{ t('categories.empty') }}</p>
-    <ul v-else class="divide-y rounded bg-white text-sm shadow">
-        <li v-for="c in categories" :key="c.id" class="flex items-center justify-between gap-2 p-3">
-            <span><Link :href="c.editUrl" class="underline">{{ c.name }}</Link><span v-if="c.parent" class="text-neutral-500"> · {{ c.parent }}</span></span>
-            <span class="text-neutral-500">{{ t('categories.products', { count: c.products }) }} · #{{ c.sort }}</span>
+    <p v-if="!categories.length" class="meta">{{ t('categories.empty') }}</p>
+    <ul v-else class="rows max-w-3xl">
+        <li v-for="c in categories" :key="c.id" class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <span><Link :href="c.editUrl" class="font-medium underline underline-offset-4">{{ c.name }}</Link><span v-if="c.parent" class="text-muted"> · {{ c.parent }}</span></span>
+            <span class="text-sm tabular-nums text-muted">{{ t('categories.products', { count: c.products }) }} · #{{ c.sort }}</span>
         </li>
     </ul>
 </template>

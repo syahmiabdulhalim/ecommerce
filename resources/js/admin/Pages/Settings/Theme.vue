@@ -11,14 +11,14 @@ const submit = () => form.post(props.saveUrl, { preserveScroll: true });
 
 <template>
     <SettingsTabs :tabs="tabs" :current="section" />
-    <form class="max-w-xl space-y-4 rounded bg-white p-4 shadow" @submit.prevent="submit">
+    <form class="grid max-w-xl gap-6" @submit.prevent="submit">
         <Field v-for="k in ['primary', 'accent', 'background']" :key="k" :label="t('settings.' + k)" :error="form.errors[k]">
-            <span class="mt-1 flex items-center gap-2"><input v-model="form[k]" type="color" class="h-10 w-14" /><input v-model="form[k]" maxlength="7" class="rounded border px-3 py-2" /></span>
+            <span class="flex items-end gap-3"><input v-model="form[k]" type="color" class="h-12 w-14 shrink-0 cursor-pointer bg-transparent" /><input v-model="form[k]" maxlength="7" class="input w-32 tabular-nums" /></span>
         </Field>
         <Field :label="t('settings.button_text')" :error="form.errors.button_text">
-            <select v-model="form.button_text" class="mt-1 w-full rounded border px-3 py-2"><option value="white">{{ t('settings.white') }}</option><option value="black">{{ t('settings.black') }}</option></select>
+            <select v-model="form.button_text" class="input"><option value="white">{{ t('settings.white') }}</option><option value="black">{{ t('settings.black') }}</option></select>
         </Field>
-        <p class="rounded px-3 py-2 text-sm" :style="{ background: form.primary, color: form.button_text }">{{ t('settings.button_text') }}</p>
-        <button class="rounded bg-neutral-900 px-4 py-2 text-sm text-white disabled:opacity-50" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+        <p class="inline-flex min-h-13 items-center justify-self-start px-6 font-medium" :style="{ background: form.primary, color: form.button_text }">{{ t('settings.button_text') }}</p>
+        <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
     </form>
 </template>

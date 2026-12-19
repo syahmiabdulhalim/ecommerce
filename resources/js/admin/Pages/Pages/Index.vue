@@ -6,11 +6,11 @@ defineProps({ pages: Array });
 </script>
 
 <template>
-    <h1 class="mb-4 text-xl font-semibold">{{ t('pages.title') }}</h1>
-    <ul class="divide-y rounded bg-white text-sm shadow">
-        <li v-for="p in pages" :key="p.key" class="flex items-center justify-between p-3">
-            <Link :href="p.editUrl" class="underline">{{ t('pages.names.' + p.key) }}</Link>
-            <span v-if="!p.filled" class="rounded bg-amber-100 px-2 py-0.5 text-xs text-amber-900">{{ t('pages.empty') }}</span>
+    <h1 class="mb-8">{{ t('pages.title') }}</h1>
+    <ul class="rows max-w-3xl">
+        <li v-for="p in pages" :key="p.key" class="flex items-center justify-between gap-4">
+            <Link :href="p.editUrl" class="font-medium underline underline-offset-4">{{ t('pages.names.' + p.key) }}</Link>
+            <span v-if="!p.filled" class="tag-out text-xs">{{ t('pages.empty') }}</span>
         </li>
     </ul>
 </template>

@@ -16,103 +16,108 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
 </script>
 
 <template>
-    <Link :href="urls.index" class="text-sm underline">{{ t('orders.back') }}</Link>
-    <h1 class="mb-1 mt-2 text-xl font-semibold">{{ t('orders.order', { number: o.number }) }}</h1>
-    <p class="mb-4 text-sm text-neutral-500">{{ o.status_label }} · {{ o.created_at }}</p>
+    <Link :href="urls.index" class="link text-sm">{{ t('orders.back') }}</Link>
+    <h1 class="mt-2 mb-2">{{ t('orders.order', { number: o.number }) }}</h1>
+    <p class="mb-8 text-muted"><span class="font-medium text-ink">{{ o.status_label }}</span> · <span class="tabular-nums">{{ o.created_at }}</span></p>
 
-    <p v-if="errors.order" class="mb-4 rounded bg-red-50 p-3 text-red-800" role="alert">{{ errors.order }}</p>
+    <p v-if="errors.order" class="notice notice-error mb-6" role="alert">{{ errors.order }}</p>
 
-    <div class="grid gap-4 md:grid-cols-2">
-        <section class="space-y-1 rounded bg-white p-4 text-sm shadow">
-            <h2 class="font-semibold">{{ t('orders.buyer') }}</h2>
-            <p>{{ o.buyer_name }} · {{ o.buyer_phone }}</p>
-            <p v-if="o.buyer_email">{{ o.buyer_email }}</p>
-            <p v-if="o.notes"><span class="text-neutral-500">{{ t('orders.buyer_note') }}:</span> {{ o.notes }}</p>
-            <h2 class="pt-2 font-semibold">{{ t('orders.delivery') }}</h2>
-            <p><span class="text-neutral-500">{{ t('orders.area') }}:</span> {{ o.shipping.zone_name }}</p>
-            <p v-if="o.shipping.address"><span class="text-neutral-500">{{ t('orders.address') }}:</span> {{ o.shipping.address }}</p>
-            <p v-if="o.shipping.landmark"><span class="text-neutral-500">{{ t('orders.landmark') }}:</span> {{ o.shipping.landmark }}</p>
-            <p v-if="o.plus_code"><span class="text-neutral-500">{{ t('orders.plus_code') }}:</span> {{ o.plus_code }}</p>
-            <template v-if="o.recipient">
-                <h2 class="pt-2 font-semibold">{{ t('orders.recipient') }}</h2>
-                <p>{{ [o.recipient.name, o.recipient.phone, o.recipient.area, o.recipient.landmark, o.recipient.plus_code].filter(Boolean).join(', ') }}</p>
-            </template>
+    <div class="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_26rem] lg:gap-x-12">
+        <!-- The order as the buyer sent it: a receipt, totals in the display face -->
+        <section class="adm-receipt lg:sticky lg:top-6 lg:col-start-2 lg:row-span-4 lg:row-start-1">
+            <h2 class="mb-2">{{ t('orders.items') }}</h2>
+            <ul class="rows">
+                <li v-for="i in o.items" :key="i.id" class="flex justify-between gap-4">
+                    <span>{{ i.name }}<span v-if="i.variant && i.variant !== 'Default'" class="text-muted"> ({{ i.variant }})</span><br /><span class="text-sm text-muted">{{ i.qty }} × {{ i.unit_price }}</span></span>
+                    <span class="whitespace-nowrap">{{ i.line_total }}</span>
+                </li>
+            </ul>
+            <dl class="sum text-sm">
+                <div><dt class="text-muted">{{ t('orders.subtotal') }}</dt><dd>{{ o.subtotal }}</dd></div>
+                <div><dt class="text-muted">{{ t('orders.shipping') }}</dt><dd>{{ o.shipping_cost }}</dd></div>
+                <div><dt class="text-muted">{{ t('orders.discount') }}</dt><dd>{{ o.discount }}</dd></div>
+                <div class="sum__total"><dt>{{ t('orders.total') }}</dt><dd>{{ o.total }}</dd></div>
+            </dl>
         </section>
 
-        <section class="space-y-1 rounded bg-white p-4 text-sm shadow">
-            <h2 class="font-semibold">{{ t('orders.payment') }}</h2>
-            <p>{{ o.payment_method }} · {{ o.total }}</p>
-            <p v-if="o.payment">{{ t('orders.reference') }}: {{ o.payment.reference }} · {{ t('orders.payment_' + o.payment.status) }}</p>
-            <h2 class="pt-2 font-semibold">{{ t('orders.tracking') }}</h2>
-            <p v-if="o.tracking_number">{{ o.tracking_company }} · {{ o.tracking_number }}</p>
-        </section>
-    </div>
+        <div class="grid gap-8 sm:grid-cols-2">
+            <section class="grid content-start gap-1">
+                <h2 class="mb-1">{{ t('orders.buyer') }}</h2>
+                <p>{{ o.buyer_name }} · <span class="tabular-nums">{{ o.buyer_phone }}</span></p>
+                <p v-if="o.buyer_email">{{ o.buyer_email }}</p>
+                <p v-if="o.notes"><span class="text-muted">{{ t('orders.buyer_note') }}:</span> {{ o.notes }}</p>
+                <h2 class="mt-5 mb-1">{{ t('orders.delivery') }}</h2>
+                <p><span class="text-muted">{{ t('orders.area') }}:</span> {{ o.shipping.zone_name }}</p>
+                <p v-if="o.shipping.address"><span class="text-muted">{{ t('orders.address') }}:</span> {{ o.shipping.address }}</p>
+                <p v-if="o.shipping.landmark"><span class="text-muted">{{ t('orders.landmark') }}:</span> {{ o.shipping.landmark }}</p>
+                <p v-if="o.plus_code"><span class="text-muted">{{ t('orders.plus_code') }}:</span> {{ o.plus_code }}</p>
+                <template v-if="o.recipient">
+                    <h2 class="mt-5 mb-1">{{ t('orders.recipient') }}</h2>
+                    <p>{{ [o.recipient.name, o.recipient.phone, o.recipient.area, o.recipient.landmark, o.recipient.plus_code].filter(Boolean).join(', ') }}</p>
+                </template>
+            </section>
 
-    <div class="mt-4 overflow-x-auto rounded bg-white shadow">
-        <table class="w-full text-left text-sm">
-            <thead class="border-b text-neutral-500"><tr><th class="p-2">{{ t('orders.items') }}</th><th class="p-2">Qty</th><th class="p-2">{{ t('common.price') }}</th><th class="p-2">{{ t('orders.total') }}</th></tr></thead>
-            <tbody class="divide-y">
-                <tr v-for="i in o.items" :key="i.id"><td class="p-2">{{ i.name }}<span v-if="i.variant && i.variant !== 'Default'" class="text-neutral-500"> ({{ i.variant }})</span></td><td class="p-2">{{ i.qty }}</td><td class="p-2">{{ i.unit_price }}</td><td class="p-2">{{ i.line_total }}</td></tr>
-            </tbody>
-            <tfoot class="border-t text-neutral-600">
-                <tr><td class="p-2" colspan="3">{{ t('orders.subtotal') }}</td><td class="p-2">{{ o.subtotal }}</td></tr>
-                <tr><td class="p-2" colspan="3">{{ t('orders.shipping') }}</td><td class="p-2">{{ o.shipping_cost }}</td></tr>
-                <tr><td class="p-2" colspan="3">{{ t('orders.discount') }}</td><td class="p-2">{{ o.discount }}</td></tr>
-                <tr class="font-semibold"><td class="p-2" colspan="3">{{ t('orders.total') }}</td><td class="p-2">{{ o.total }}</td></tr>
-            </tfoot>
-        </table>
-    </div>
-
-    <section v-if="canManage" class="mt-4 space-y-4 rounded bg-white p-4 text-sm shadow">
-        <h2 class="font-semibold">{{ t('orders.actions') }}</h2>
-        <div class="flex flex-wrap items-center gap-2">
-            <button v-if="canConfirm" class="rounded bg-neutral-900 px-3 py-2 text-white" @click="post(urls.confirm)">{{ t('orders.confirm') }}</button>
-            <button v-if="!isCancelled && o.payment && o.payment.status !== 'received'" class="rounded border px-3 py-2" @click="post(urls.payment)">{{ t('orders.mark_paid') }}</button>
-            <a :href="whatsappUrl" target="_blank" rel="noopener" class="rounded border px-3 py-2">{{ t('orders.whatsapp') }}</a>
-            <button v-if="canCancel" class="rounded border border-red-700 px-3 py-2 text-red-700" @click="cancel">{{ t('orders.cancel_order') }}</button>
+            <section class="grid content-start gap-1">
+                <h2 class="mb-1">{{ t('orders.payment') }}</h2>
+                <p>{{ o.payment_method }} · <span class="tabular-nums">{{ o.total }}</span></p>
+                <p v-if="o.payment">{{ t('orders.reference') }}: <span class="tabular-nums">{{ o.payment.reference }}</span> · <span :class="{ 'font-medium': o.payment.status !== 'received' }">{{ t('orders.payment_' + o.payment.status) }}</span></p>
+                <h2 class="mt-5 mb-1">{{ t('orders.tracking') }}</h2>
+                <p v-if="o.tracking_number">{{ o.tracking_company }} · {{ o.tracking_number }}</p>
+            </section>
         </div>
 
-        <form v-if="Object.keys(nextStatuses).length" class="flex flex-wrap items-start gap-2" @submit.prevent="status.patch(urls.status, { preserveScroll: true })">
-            <label>{{ t('orders.change_status') }}
-                <select v-model="status.status" class="ml-2 rounded border px-3 py-2">
-                    <option value="">{{ t('orders.choose_status') }}</option>
-                    <option v-for="(l, k) in nextStatuses" :key="k" :value="k">{{ l }}</option>
-                </select>
-            </label>
-            <button class="rounded border px-3 py-2" :disabled="status.processing">{{ t('orders.update_status') }}</button>
-            <span v-if="status.errors.status || errors.status" class="text-red-700">{{ status.errors.status || errors.status }}</span>
-        </form>
+        <section v-if="canManage" class="grid gap-8 border-t border-rule pt-8">
+            <h2>{{ t('orders.actions') }}</h2>
+            <div class="adm-actions">
+                <button v-if="canConfirm" class="btn" @click="post(urls.confirm)">{{ t('orders.confirm') }}</button>
+                <button v-if="!isCancelled && o.payment && o.payment.status !== 'received'" class="link" @click="post(urls.payment)">{{ t('orders.mark_paid') }}</button>
+                <a :href="whatsappUrl" target="_blank" rel="noopener" class="link">{{ t('orders.whatsapp') }}</a>
+                <button v-if="canCancel" class="link text-error" @click="cancel">{{ t('orders.cancel_order') }}</button>
+            </div>
 
-        <form v-if="!isCancelled" class="grid gap-2 md:grid-cols-3" @submit.prevent="tracking.put(urls.tracking, { preserveScroll: true })">
-            <label>{{ t('orders.tracking_company') }}
-                <input v-model="tracking.tracking_company" maxlength="60" class="mt-1 w-full rounded border px-3 py-2" />
-                <span v-if="tracking.errors.tracking_company" class="text-red-700">{{ tracking.errors.tracking_company }}</span>
-            </label>
-            <label>{{ t('orders.tracking_number') }}
-                <input v-model="tracking.tracking_number" maxlength="60" class="mt-1 w-full rounded border px-3 py-2" />
-                <span v-if="tracking.errors.tracking_number" class="text-red-700">{{ tracking.errors.tracking_number }}</span>
-            </label>
-            <div class="self-end"><button class="rounded border px-3 py-2" :disabled="tracking.processing">{{ t('orders.save_tracking') }}</button></div>
-        </form>
+            <form v-if="Object.keys(nextStatuses).length" class="flex flex-wrap items-end gap-x-6 gap-y-2" @submit.prevent="status.patch(urls.status, { preserveScroll: true })">
+                <label class="adm-field w-full sm:w-64">{{ t('orders.change_status') }}
+                    <select v-model="status.status" class="input">
+                        <option value="">{{ t('orders.choose_status') }}</option>
+                        <option v-for="(l, k) in nextStatuses" :key="k" :value="k">{{ l }}</option>
+                    </select>
+                </label>
+                <button class="link" :disabled="status.processing">{{ t('orders.update_status') }}</button>
+                <span v-if="status.errors.status || errors.status" class="error w-full">{{ status.errors.status || errors.status }}</span>
+            </form>
 
-        <form @submit.prevent="note.put(urls.notes, { preserveScroll: true })">
-            <label class="block">{{ t('orders.internal_notes') }} <span class="text-neutral-500">({{ t('orders.internal_notes_hint') }})</span>
-                <textarea v-model="note.internal_notes" rows="3" maxlength="2000" class="mt-1 w-full rounded border px-3 py-2" />
-                <span v-if="note.errors.internal_notes" class="text-red-700">{{ note.errors.internal_notes }}</span>
-            </label>
-            <button class="mt-2 rounded border px-3 py-2" :disabled="note.processing">{{ t('orders.save_note') }}</button>
-        </form>
-    </section>
-    <p v-else class="mt-4 text-sm"><a :href="whatsappUrl" target="_blank" rel="noopener" class="underline">{{ t('orders.whatsapp') }}</a></p>
+            <form v-if="!isCancelled" class="grid items-end gap-x-6 gap-y-4 md:grid-cols-[1fr_1fr_auto]" @submit.prevent="tracking.put(urls.tracking, { preserveScroll: true })">
+                <label class="adm-field">{{ t('orders.tracking_company') }}
+                    <input v-model="tracking.tracking_company" maxlength="60" class="input" />
+                    <span v-if="tracking.errors.tracking_company" class="error">{{ tracking.errors.tracking_company }}</span>
+                </label>
+                <label class="adm-field">{{ t('orders.tracking_number') }}
+                    <input v-model="tracking.tracking_number" maxlength="60" class="input" />
+                    <span v-if="tracking.errors.tracking_number" class="error">{{ tracking.errors.tracking_number }}</span>
+                </label>
+                <div><button class="link" :disabled="tracking.processing">{{ t('orders.save_tracking') }}</button></div>
+            </form>
 
-    <section class="mt-4 rounded bg-white p-4 text-sm shadow">
-        <h2 class="mb-2 font-semibold">{{ t('orders.history') }}</h2>
-        <p v-if="!history.length" class="text-neutral-500">{{ t('orders.history_empty') }}</p>
-        <ul v-else class="divide-y">
-            <li v-for="h in history" :key="h.id" class="py-2">
-                {{ h.label }}
-                <span class="text-neutral-500">· {{ h.at }} · {{ h.user ? t('orders.by', { user: h.user }) : t('orders.system') }}</span>
-            </li>
-        </ul>
-    </section>
+            <form class="grid gap-2" @submit.prevent="note.put(urls.notes, { preserveScroll: true })">
+                <label class="adm-field">
+                    <span>{{ t('orders.internal_notes') }} <span class="font-normal text-muted">({{ t('orders.internal_notes_hint') }})</span></span>
+                    <textarea v-model="note.internal_notes" rows="3" maxlength="2000" class="input" />
+                    <span v-if="note.errors.internal_notes" class="error">{{ note.errors.internal_notes }}</span>
+                </label>
+                <button class="link justify-self-start" :disabled="note.processing">{{ t('orders.save_note') }}</button>
+            </form>
+        </section>
+        <p v-else><a :href="whatsappUrl" target="_blank" rel="noopener" class="link">{{ t('orders.whatsapp') }}</a></p>
+
+        <section class="border-t border-rule pt-8">
+            <h2 class="mb-2">{{ t('orders.history') }}</h2>
+            <p v-if="!history.length" class="meta">{{ t('orders.history_empty') }}</p>
+            <ul v-else class="rows text-sm">
+                <li v-for="h in history" :key="h.id">
+                    {{ h.label }}
+                    <span class="text-muted">· <span class="tabular-nums">{{ h.at }}</span> · {{ h.user ? t('orders.by', { user: h.user }) : t('orders.system') }}</span>
+                </li>
+            </ul>
+        </section>
+    </div>
 </template>

@@ -12,21 +12,21 @@ const submit = () => form.post(props.saveUrl, { forceFormData: true, preserveScr
 
 <template>
     <SettingsTabs :tabs="tabs" :current="section" />
-    <form class="max-w-xl space-y-4 rounded bg-white p-4 shadow" @submit.prevent="submit">
+    <form class="grid max-w-xl gap-6" @submit.prevent="submit">
         <Field v-for="k in text" :key="k" :label="t('settings.' + k)" :error="form.errors[k]">
-            <input v-model="form[k]" class="mt-1 w-full rounded border px-3 py-2" />
+            <input v-model="form[k]" class="input" />
         </Field>
         <Field :label="t('settings.opening_hours')" :error="form.errors.opening_hours">
-            <textarea v-model="form.opening_hours" rows="3" class="mt-1 w-full rounded border px-3 py-2" />
+            <textarea v-model="form.opening_hours" rows="3" class="input" />
         </Field>
         <Field :label="t('settings.currency_display_decimals')" :error="form.errors.currency_display_decimals">
-            <select v-model="form.currency_display_decimals" class="mt-1 w-full rounded border px-3 py-2"><option :value="0">0</option><option :value="1">1</option><option :value="2">2</option></select>
+            <select v-model="form.currency_display_decimals" class="input"><option :value="0">0</option><option :value="1">1</option><option :value="2">2</option></select>
         </Field>
         <Field :label="t('settings.logo')" :error="form.errors.logo">
-            <img v-if="logo && !form.remove_logo" :src="logo" alt="" class="my-2 h-16" />
-            <input type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block" @input="form.logo = $event.target.files[0]" />
+            <img v-if="logo && !form.remove_logo" :src="logo" alt="" class="h-16 w-auto justify-self-start" />
+            <input type="file" accept="image/jpeg,image/png,image/webp" class="text-sm font-normal" @input="form.logo = $event.target.files[0]" />
         </Field>
         <label v-if="logo" class="flex items-center gap-2 text-sm"><input v-model="form.remove_logo" type="checkbox" /> {{ t('settings.remove_logo') }}</label>
-        <button class="rounded bg-neutral-900 px-4 py-2 text-sm text-white disabled:opacity-50" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+        <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
     </form>
 </template>

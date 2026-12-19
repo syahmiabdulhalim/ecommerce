@@ -11,17 +11,17 @@ const submit = () => form.post(props.saveUrl, { preserveScroll: true });
 
 <template>
     <SettingsTabs :tabs="tabs" :current="section" />
-    <form class="max-w-xl space-y-4" @submit.prevent="submit">
-        <fieldset v-for="(m, i) in form.methods" :key="m.key" class="space-y-3 rounded bg-white p-4 shadow">
+    <form class="grid max-w-xl gap-6" @submit.prevent="submit">
+        <fieldset v-for="(m, i) in form.methods" :key="m.key" class="well grid gap-4">
             <legend class="sr-only">{{ m.label }}</legend>
-            <label class="flex items-center gap-2 font-medium"><input v-model="m.enabled" type="checkbox" /> {{ m.label }}</label>
+            <label class="adm-check font-display text-lg font-bold"><input v-model="m.enabled" type="checkbox" class="check" /> {{ m.label }}</label>
             <template v-if="m.key !== 'cod'">
-                <Field :label="t('settings.holder_name')" :error="form.errors[`methods.${i}.holder_name`]"><input v-model="m.holder_name" class="mt-1 w-full rounded border px-3 py-2" /></Field>
-                <Field :label="t('settings.account_number')" :error="form.errors[`methods.${i}.account_number`]"><input v-model="m.account_number" class="mt-1 w-full rounded border px-3 py-2" /></Field>
+                <Field :label="t('settings.holder_name')" :error="form.errors[`methods.${i}.holder_name`]"><input v-model="m.holder_name" class="input" /></Field>
+                <Field :label="t('settings.account_number')" :error="form.errors[`methods.${i}.account_number`]"><input v-model="m.account_number" class="input" /></Field>
             </template>
-            <span v-if="form.errors[`methods.${i}.key`]" class="text-red-700">{{ form.errors[`methods.${i}.key`] }}</span>
+            <span v-if="form.errors[`methods.${i}.key`]" class="error">{{ form.errors[`methods.${i}.key`] }}</span>
         </fieldset>
-        <span v-if="form.errors.methods" class="text-red-700">{{ form.errors.methods }}</span>
-        <button class="rounded bg-neutral-900 px-4 py-2 text-sm text-white disabled:opacity-50" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
+        <span v-if="form.errors.methods" class="error">{{ form.errors.methods }}</span>
+        <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
     </form>
 </template>

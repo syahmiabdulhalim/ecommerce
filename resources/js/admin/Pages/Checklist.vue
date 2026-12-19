@@ -8,13 +8,19 @@ const toggle = (i) => (i.waived ? router.delete(i.waiveUrl, { preserveScroll: tr
 </script>
 
 <template>
-    <h1 class="mb-1 text-xl font-semibold">{{ t('checklist.title') }}</h1>
-    <p class="mb-4 text-sm text-neutral-600">{{ t('checklist.intro') }}</p>
-    <p v-if="errors.key" class="mb-3 text-red-700">{{ errors.key }}</p>
-    <ul class="divide-y rounded bg-white text-sm shadow">
-        <li v-for="i in items" :key="i.key" class="flex items-center justify-between gap-3 p-3">
-            <span><span class="mr-2 inline-block w-24 rounded px-2 py-0.5 text-center text-xs" :class="i.done ? 'bg-green-100 text-green-900' : i.waived ? 'bg-neutral-200' : 'bg-amber-100 text-amber-900'">{{ i.done ? t('checklist.done') : i.waived ? t('checklist.waived') : t('checklist.todo') }}</span>{{ i.label }}</span>
-            <button v-if="!i.done" class="underline" @click="toggle(i)">{{ i.waived ? t('checklist.unwaive') : t('checklist.waive') }}</button>
+    <h1 class="mb-2">{{ t('checklist.title') }}</h1>
+    <p class="meta mb-8">{{ t('checklist.intro') }}</p>
+    <p v-if="errors.key" class="error mb-4">{{ errors.key }}</p>
+    <ul class="rows max-w-3xl">
+        <li v-for="i in items" :key="i.key" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <span class="flex items-center gap-3">
+                <span class="adm-tick" :class="{ 'is-done': i.done, 'is-waived': !i.done && i.waived }" aria-hidden="true"></span>
+                <span :class="{ 'text-muted': i.done || i.waived }">{{ i.label }}</span>
+            </span>
+            <span class="flex items-center gap-4 pl-6 text-sm">
+                <span :class="i.done || i.waived ? 'text-muted' : 'font-medium'">{{ i.done ? t('checklist.done') : i.waived ? t('checklist.waived') : t('checklist.todo') }}</span>
+                <button v-if="!i.done" class="link" @click="toggle(i)">{{ i.waived ? t('checklist.unwaive') : t('checklist.waive') }}</button>
+            </span>
         </li>
     </ul>
 </template>
