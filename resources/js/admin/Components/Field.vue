@@ -3,8 +3,8 @@ defineProps({ label: String, error: String });
 </script>
 
 <template>
-    <label class="block text-sm">{{ label }}
+    <label class="adm-field">{{ label }}
         <slot />
-        <span v-if="error" class="block text-red-700">{{ error }}</span>
+        <span v-if="error" class="error">{{ error }}</span>
     </label>
 </template>

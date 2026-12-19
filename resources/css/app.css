@@ -261,6 +261,65 @@
     .plain-table th, .plain-table td { padding: var(--space-xs) var(--space-sm) var(--space-xs) 0; border-bottom: 1px solid var(--color-rule); text-align: left; vertical-align: top; }
     .plain-table th { font-weight: 500; color: var(--color-muted); white-space: nowrap; }
 
+    /* Admin: the same sheet as an app screen, the shop's order book and stock ledger. Paper, ink and rules;
+       the owner's colour (field) only on the primary action and the day's sales; the square mark only in the sidebar. */
+    .adm { font-size: var(--text-md); }
+    .adm h1 { max-width: none; font-size: var(--text-2xl); }
+    .adm h2 { max-width: none; font-size: var(--text-lg); letter-spacing: -0.02em; line-height: 1.2; }
+    .adm-side { background: var(--color-paper-2); }
+    .adm-side__top { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 64px; padding: var(--space-sm) var(--space-md); }
+    .adm-side .wordmark { font-size: var(--text-md); min-width: 0; }
+    .adm-nav { display: grid; gap: var(--space-3xs); padding: 0 var(--space-xs) var(--space-md); }
+    .adm-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 var(--space-sm); color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out); }
+    .adm-nav a:hover { background: var(--color-paper-3); }
+    .adm-nav a[aria-current="page"] { background: var(--color-paper); color: var(--color-ink); font-weight: 500; box-shadow: inset 4px 0 0 var(--color-ink); }
+    .adm-user { display: grid; gap: var(--space-3xs); margin-top: var(--space-md); padding: var(--space-md) var(--space-sm) 0; border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
+    .adm-main { min-width: 0; padding: var(--space-lg) var(--space-md) var(--space-2xl); }
+    .adm-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--space-md); margin-bottom: var(--space-xl); }
+    .adm-field { display: grid; align-content: start; gap: var(--space-2xs); font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); }
+    .adm-check { display: flex; align-items: center; gap: var(--space-xs); min-height: 44px; font-size: var(--text-sm); }
+    .adm-filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-xs) var(--space-lg); margin-bottom: var(--space-lg); }
+    .adm-filters .input { width: min(100%, 18rem); }
+    .adm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-lg); }
+    .adm-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+    .adm-table th { padding: var(--space-xs) var(--space-md) var(--space-xs) 0; border-bottom: 1px solid var(--color-ink); color: var(--color-muted); font-weight: 500; text-align: left; white-space: nowrap; }
+    .adm-table td { padding: var(--space-sm) var(--space-md) var(--space-sm) 0; border-bottom: 1px solid var(--color-rule); vertical-align: top; }
+    .adm-table :is(th, td):last-child { padding-right: 0; }
+    .adm-table .num { text-align: right; white-space: nowrap; }
+    .adm-tabs { display: flex; gap: var(--space-lg); margin-bottom: var(--space-xl); border-bottom: 1px solid var(--color-rule); overflow-x: auto; }
+    .adm-tabs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-muted); font-weight: 500; text-decoration: none; white-space: nowrap; transition: color var(--dur-micro) var(--ease-out); }
+    .adm-tabs a:hover { color: var(--color-ink); }
+    .adm-tabs a[aria-current="page"] { color: var(--color-ink); box-shadow: inset 0 -2px 0 var(--color-ink); }
+    .adm-pager { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-top: var(--space-lg); }
+    .adm-pager a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 var(--space-sm); background: var(--color-paper-2); font-size: var(--text-sm); text-decoration: none; }
+    .adm-pager a:hover { background: var(--color-paper-3); }
+    .adm-pager a.is-active { background: var(--color-ink); color: var(--color-paper); }
+    .adm-pager a.is-off { opacity: 0.4; pointer-events: none; }
+    /* proportional figures: Radio Canada Big's tabular digits open wide gaps inside a single GMD amount (Hallmark F6) */
+    .adm-figure { font: 700 clamp(2.75rem, 3.5vw + 1rem, 4.5rem)/0.95 var(--font-display); letter-spacing: -0.035em; overflow-wrap: anywhere; }
+    .adm-sales { display: grid; gap: var(--space-xs); align-content: start; padding: var(--space-lg); }
+    .adm-receipt { background: var(--color-paper-2); padding: var(--space-lg); font-variant-numeric: tabular-nums; }
+    .adm-receipt .sum__total dd { font-variant-numeric: normal; }
+    .adm-receipt .sum { margin-top: var(--space-md); padding-top: var(--space-xs); border-top: 1px dashed var(--color-muted); }
+    .adm-tick { display: inline-block; width: 12px; height: 12px; flex-shrink: 0; box-shadow: inset 0 0 0 1px var(--color-ink-2); }
+    .adm-tick.is-done { background: var(--color-ink); box-shadow: none; }
+    .adm-tick.is-waived { background: var(--color-paper-3); box-shadow: inset 0 0 0 1px var(--color-muted); }
+    /* Phones: table rows stack, each cell under its own label */
+    @media (max-width: 40rem) {
+        .adm-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+        .adm-table tr { display: grid; gap: var(--space-2xs); padding-block: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
+        .adm-table td { display: flex; justify-content: space-between; gap: var(--space-md); padding: 0; border: 0; text-align: right; }
+        .adm-table td[data-label]::before { content: attr(data-label); color: var(--color-muted); text-align: left; }
+        .adm-table td:not([data-label]) { display: block; text-align: left; }
+    }
+    @media (min-width: 48rem) {
+        .adm-shell { display: grid; grid-template-columns: 16rem minmax(0, 1fr); min-height: 100vh; }
+        .adm-side__inner { position: sticky; top: 0; }
+        .adm-side__top { padding: var(--space-lg) var(--space-md) var(--space-md); }
+        .adm-nav a { min-height: 36px; }
+        .adm-main { padding: var(--space-xl) var(--space-xl) var(--space-3xl); }
+    }
+
     @media (min-width: 40rem) {
         .grid-products { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         .cat-index { columns: 2; }
