@@ -1,0 +1,66 @@
+<?php
+
+namespace Tests\Feature\Admin;
+
+use App\Models\Category;
+use App\Models\Store;
+use App\Support\CurrentStore;
+use Inertia\Testing\AssertableInertia as Assert;
+
+class CategoryAdminTest extends AdminTestCase
+{
+    public function test_category_with_parent_and_sort(): void
+    {
+        app(CurrentStore::class)->set($this->store);
+        $parent = Category::first();
+        $this->actingAs($this->userWithRole('owner'))->post($this->url('/categories'), ['name' => 'Sub Cat', 'parent_id' => $parent->id, 'sort' => 7, 'is_active' => true])
+            ->assertSessionHasNoErrors()->assertRedirect($this->url('/categories'));
+        $c = Category::where('name', 'Sub Cat')->firstOrFail();
+        $this->assertSame($parent->id, $c->parent_id);
+        $this->assertSame(7, $c->sort);
+        $this->assertSame('sub-cat', $c->slug);
+    }
+
+    public function test_parent_cannot_be_self_or_descendant(): void
+    {
+        app(CurrentStore::class)->set($this->store);
+        $a = Category::factory()->create();
+        $b = Category::factory()->create(['parent_id' => $a->id]);
+        $owner = $this->userWithRole('owner');
+
+        $this->actingAs($owner)->put($this->url("/categories/{$a->id}"), ['name' => 'A', 'parent_id' => $a->id, 'sort' => 0])->assertSessionHasErrors('parent_id');
+        $this->actingAs($owner)->put($this->url("/categories/{$a->id}"), ['name' => 'A', 'parent_id' => $b->id, 'sort' => 0])->assertSessionHasErrors('parent_id');
+        $this->actingAs($owner)->get($this->url("/categories/{$a->id}/edit"))->assertInertia(fn (Assert $p) => $p
+            ->where('parents', fn ($list) => collect($list)->pluck('id')->doesntContain($a->id) && collect($list)->pluck('id')->doesntContain($b->id)));
+        $this->assertNull($a->fresh()->parent_id);
+    }
+
+    public function test_other_store_parent_and_category_rejected(): void
+    {
+        $other = Store::factory()->create();
+        app(CurrentStore::class)->set($other);
+        $foreign = Category::factory()->create();
+        $owner = $this->userWithRole('owner');
+
+        $this->actingAs($owner)->post($this->url('/categories'), ['name' => 'X', 'parent_id' => $foreign->id, 'sort' => 0])->assertSessionHasErrors('parent_id');
+        $this->actingAs($owner)->get($this->url("/categories/{$foreign->id}/edit"))->assertNotFound();
+        $this->actingAs($owner)->delete($this->url("/categories/{$foreign->id}"))->assertNotFound();
+    }
+
+    public function test_viewer_can_list_not_write_and_delete_works(): void
+    {
+        app(CurrentStore::class)->set($this->store);
+        $c = Category::factory()->create();
+        $this->actingAs($this->userWithRole('viewer'))->get($this->url('/categories'))->assertOk();
+        $this->actingAs($this->userWithRole('viewer'))->delete($this->url("/categories/{$c->id}"))->assertForbidden();
+        $this->actingAs($this->userWithRole('staff'))->delete($this->url("/categories/{$c->id}"))->assertRedirect();
+        $this->assertNull(Category::find($c->id));
+    }
+
+    public function test_invalid_category_input_is_rejected(): void
+    {
+        $this->actingAs($this->userWithRole('owner'))->post($this->url('/categories'), ['name' => '', 'sort' => 'x', 'parent_id' => 'abc', 'description' => str_repeat('d', 6000)])
+            ->assertSessionHasErrors(['name', 'sort', 'parent_id', 'description']);
+        $this->actingAs($this->userWithRole('owner'))->post($this->url('/categories'), ['name' => str_repeat('n', 300), 'sort' => 0])->assertSessionHasErrors('name');
+    }
+}

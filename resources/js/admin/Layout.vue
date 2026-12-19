@@ -1,0 +1,46 @@
+<script setup>
+import { Link, router, usePage } from '@inertiajs/vue3';
+import { computed, onUnmounted, ref } from 'vue';
+import { t } from './i18n';
+
+const page = usePage();
+const open = ref(false);
+const logout = () => router.post(page.props.logoutUrl);
+onUnmounted(router.on('navigate', () => (open.value = false)));
+// The storefront's wordmark: first word, then the rest, beside the shop's square mark.
+const nameParts = computed(() => {
+    const [first, ...rest] = page.props.store.name.trim().split(/\s+/);
+    return [first, rest.join(' ')].filter(Boolean);
+});
+const here = computed(() => page.url.split('?')[0]);
+const path = (url) => new URL(url, location.origin).pathname;
+const current = (url, exact = false) => (exact ? here.value === path(url) : here.value.startsWith(path(url))) ? 'page' : undefined;
+</script>
+
+<template>
+    <div class="adm-shell">
+        <aside class="adm-side">
+            <div class="adm-side__inner">
+                <div class="adm-side__top">
+                    <span class="wordmark"><span v-for="(w, i) in nameParts" :key="i">{{ w }}</span></span>
+                    <button class="link md:hidden" :aria-expanded="open" @click="open = !open">{{ t('toggle_menu') }}</button>
+                </div>
+                <nav :class="[open ? 'block' : 'hidden', 'md:block']">
+                    <div class="adm-nav">
+                        <Link :href="page.props.homeUrl" :aria-current="current(page.props.homeUrl, true)">{{ t('nav.dashboard') }}</Link>
+                        <Link v-for="n in page.props.nav" :key="n.key" :href="n.url" :aria-current="current(n.url)">{{ t('nav.' + n.key) }}</Link>
+                        <div class="adm-user">
+                            <div>{{ page.props.auth.user.name }} ({{ page.props.auth.user.role }})</div>
+                            <button class="link justify-self-start" @click="logout">{{ t('logout') }}</button>
+                        </div>
+                    </div>
+                </nav>
+            </div>
+        </aside>
+        <main class="adm-main">
+            <p v-if="page.props.flash.success" class="notice mb-6" role="status">{{ page.props.flash.success }}</p>
+            <p v-if="page.props.flash.error" class="notice notice-error mb-6" role="alert">{{ page.props.flash.error }}</p>
+            <slot />
+        </main>
+    </div>
+</template>

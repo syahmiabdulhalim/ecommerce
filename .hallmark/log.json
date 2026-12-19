@@ -1,0 +1,37 @@
+[
+ {
+  "mode": "redesign",
+  "depth": "full",
+  "scope": "site",
+  "shape": "Catalogue (storefront), Workbench (landing)",
+  "theme": "grid",
+  "axes": "light/grotesk-sans/cool",
+  "hero": "Banner (/s/*), Stage (/)",
+  "nav": "edge-aligned",
+  "footer": "statement",
+  "imagery": "screenshots 3 (capture.mjs) on the landing; shop product pictures",
+  "photos": [],
+  "entry": "none",
+  "fingerprint": "grid/catalogue/banner/edge/statement",
+  "sections": [
+   "hero overprint field",
+   "category index",
+   "product shelf",
+   "steps band",
+   "trust rows",
+   "statement footer"
+  ],
+  "signature": "GMD prices in the display face at poster size; the shop itself on the landing",
+  "waived": [
+   "44c",
+   "59",
+   "77",
+   "49b"
+  ],
+  "prompt": "phone-first grocery shop demo, The Gambia",
+  "draw": "ecb40c",
+  "genre": "editorial",
+  "job": "buy",
+  "date": "2026-12-19"
+ }
+]
