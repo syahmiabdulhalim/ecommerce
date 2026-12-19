@@ -18,7 +18,13 @@ class ProductVariant extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (self $v) => self::assertSameStore(Product::class, $v->product_id, $v->store_id, 'Product'));
+        $check = function (self $v) {
+            if ($v->isDirty('product_id')) {
+                self::assertSameStore(Product::class, $v->product_id, $v->store_id, 'Product');
+            }
+        };
+        static::creating($check);
+        static::updating($check);
     }
 
     protected function casts(): array

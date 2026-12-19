@@ -14,7 +14,13 @@ class InventoryMovement extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (self $m) => self::assertSameStore(ProductVariant::class, $m->variant_id, $m->store_id, 'Variant'));
+        $check = function (self $m) {
+            if ($m->isDirty('variant_id')) {
+                self::assertSameStore(ProductVariant::class, $m->variant_id, $m->store_id, 'Variant');
+            }
+        };
+        static::creating($check);
+        static::updating($check);
     }
 
     public function variant(): BelongsTo

@@ -105,4 +105,27 @@ class CatalogModelTest extends TestCase
         $this->expectException(\LogicException::class);
         $p->syncCategories([$mine->id, $theirs->id]);
     }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider("reparentCases")]
+    public function test_update_cannot_reparent_across_stores(string $model): void
+    {
+        [$a, $b] = [Store::factory()->create(), Store::factory()->create()];
+        $this->as($a);
+        $foreign = Product::factory()->create();
+        $foreignVariant = $foreign->variants()->first();
+        $this->as($b);
+        $mine = Product::factory()->create();
+        $row = match ($model) {
+            'variant' => $mine->variants()->first(),
+            'image' => ProductImage::factory()->create(['product_id' => $mine->id]),
+            'movement' => InventoryMovement::create(['variant_id' => $mine->variants()->first()->id, 'change' => 1, 'reason' => 'manual']),
+        };
+        $this->expectException(\LogicException::class);
+        $model === 'movement' ? $row->update(['variant_id' => $foreignVariant->id]) : $row->update(['product_id' => $foreign->id]);
+    }
+
+    public static function reparentCases(): array
+    {
+        return ['variant' => ['variant'], 'image' => ['image'], 'movement' => ['movement']];
+    }
 }

@@ -18,7 +18,13 @@ class ProductImage extends Model
 
     protected static function booted(): void
     {
-        static::creating(fn (self $i) => self::assertSameStore(Product::class, $i->product_id, $i->store_id, 'Product'));
+        $check = function (self $i) {
+            if ($i->isDirty('product_id')) {
+                self::assertSameStore(Product::class, $i->product_id, $i->store_id, 'Product');
+            }
+        };
+        static::creating($check);
+        static::updating($check);
     }
 
     protected function casts(): array
