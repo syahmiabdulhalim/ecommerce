@@ -20,8 +20,10 @@ onMounted(() => {
 </script>
 
 <template>
-    <div v-if="shown" role="status" class="toast">
-        <span>{{ t('added') }}</span>
-        <a :href="cartUrl" class="link">{{ t('view_cart') }}</a>
-    </div>
+    <Transition name="toast">
+        <div v-if="shown" role="status" class="toast">
+            <span>{{ t('added') }}</span>
+            <a :href="cartUrl" class="link">{{ t('view_cart') }}</a>
+        </div>
+    </Transition>
 </template>

@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import { t } from '../i18n';
+import CountUp from '../Components/CountUp.vue';
 
 const props = defineProps({
     period: String, periods: Array, sales: Object, summary: Object, chart: Object, alerts: Array,
@@ -32,7 +33,7 @@ const showLabel = (i) => tick(i) || (props.period === 'day' ? i % 3 === 0 : prop
         <!-- The period's takings: the one figure in the owner's colour, set like a price in the shop -->
         <section v-if="sales" class="adm-sales field lg:col-span-5">
             <h2>{{ t('dashboard.sales.' + period) }}</h2>
-            <p class="adm-figure">{{ sales.value }}</p>
+            <p class="adm-figure"><CountUp :value="sales.value" /></p>
             <p class="adm-sales__change">{{ sales.has_sales ? sales.change : t('dashboard.sales_empty') }}</p>
         </section>
 
@@ -41,7 +42,7 @@ const showLabel = (i) => tick(i) || (props.period === 'day' ? i % 3 === 0 : prop
             <dl class="adm-stats">
                 <div v-for="s in stats" :key="s.key">
                     <dt>{{ t(s.label) }}</dt>
-                    <dd class="adm-stats__value">{{ s.value }}</dd>
+                    <dd class="adm-stats__value"><CountUp :value="s.value" /></dd>
                     <dd class="meta">{{ s.change }}</dd>
                 </div>
             </dl>
@@ -57,9 +58,9 @@ const showLabel = (i) => tick(i) || (props.period === 'day' ? i % 3 === 0 : prop
 
         <section v-if="chart" class="adm-panel lg:col-span-12">
             <h2>{{ t('dashboard.chart', { unit: t('dashboard.chart_units.' + period) }) }}</h2>
-            <div class="adm-chart" role="img" :aria-label="chartLabel">
+            <div :key="period" class="adm-chart" role="img" :aria-label="chartLabel">
                 <div v-for="(b, i) in chart.buckets" :key="i" class="adm-chart__col" :title="b.label + ': ' + b.value">
-                    <span class="adm-chart__bar" :style="{ height: chart.max ? Math.max((b.minor / chart.max) * 100, b.minor ? 2 : 0) + '%' : 0 }"></span>
+                    <span class="adm-chart__bar" :style="{ animationDelay: i * 15 + 'ms', height: chart.max ? Math.max((b.minor / chart.max) * 100, b.minor ? 2 : 0) + '%' : 0 }"></span>
                     <span class="adm-chart__label" :class="{ 'is-wide': !tick(i) }">{{ showLabel(i) ? b.label : '' }}</span>
                 </div>
             </div>

@@ -43,7 +43,15 @@ Owner's decision, 2026-12-19: everything is rounded, forms are boxed and surface
 - Body 17px Radio Canada 400; labels Radio Canada 500 a step smaller, sentence case, `--color-muted`. No capitals, no mono.
 
 ## Motion
-- Character: still. State changes only (hover colours, a 1px press), `--dur-short` on `--ease-out`; no reveals. Reduced motion ends everything at once.
+Owner's decision, 2026-12-20 ("add pictures and motions"): this replaces the earlier "still" character on the landing, the shop and the admin.
+- Character: small and once. Animate only `transform` and `opacity`, never `transition: all`, nothing loops. One easing, `--ease-out`; durations `--dur-short` (hover, press, toast, dialog, page fade), `--dur-long` (reveals, chart bars, picture fade) and `--dur-settle` (the landing photo only); `--dur-micro` stays for the 1px press.
+- Shop: product cards lift 2px with `--shadow-raised` and their picture scales to 1.03 inside its clip (hover devices only); the cart count bumps when it grows; the added-to-cart toast rises in and out; sections below the first screen fade and rise once on entering the viewport; pictures still loading fade in.
+- Landing: the headline, sentence and actions rise in turn; the market photo settles from 1.04 to 1 once.
+- Admin: dashboard figures count up (the exact value stays in the DOM, the counting copy is `aria-hidden`), chart bars grow from the baseline, dialogs fade and rise, flash messages slide in, a new screen fades in after navigation (filters and tabs on the same screen do not).
+- Every motion rule sits inside `prefers-reduced-motion: no-preference`, and every hidden start state is added by JS, so reduced motion and JS-off both get the whole, still page.
+
+## Pictures
+- Template products and categories carry licensed sample photos from Wikimedia Commons (`database/seeders/images/`, credits in `CREDITS.json`, shown on the shop's Photo credits page); an owner's own photos replace them. Rules: `docs/media-brief.md`.
 
 ## Exports
 `resources/css/tokens.css` (Tailwind v4 `@theme static` + `:root`), imported by `resources/css/app.css`, which the storefront, the demo pages and the admin all load.

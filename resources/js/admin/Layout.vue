@@ -8,7 +8,17 @@ import { asking } from './confirm';
 const page = usePage();
 const open = ref(false);
 const logout = () => router.post(page.props.logoutUrl);
-onUnmounted(router.on('navigate', () => (open.value = false)));
+// a short fade when navigation lands on another screen (filters and tabs on the same screen stay put)
+const main = ref(null);
+let shown = page.component;
+onUnmounted(router.on('navigate', (e) => {
+    open.value = false;
+    if (e.detail.page.component === shown || !main.value) return;
+    shown = e.detail.page.component;
+    main.value.classList.remove('adm-enter');
+    void main.value.offsetWidth;
+    main.value.classList.add('adm-enter');
+}));
 // The storefront's wordmark: first word, then the rest, beside the shop's square mark.
 const nameParts = computed(() => {
     const [first, ...rest] = page.props.store.name.trim().split(/\s+/);
@@ -39,9 +49,9 @@ const current = (url, exact = false) => (exact ? here.value === path(url) : here
                 </nav>
             </div>
         </aside>
-        <main class="adm-main">
-            <p v-if="page.props.flash.success" class="notice mb-6" role="status">{{ page.props.flash.success }}</p>
-            <p v-if="page.props.flash.error" class="notice notice-error mb-6" role="alert">{{ page.props.flash.error }}</p>
+        <main ref="main" class="adm-main">
+            <p v-if="page.props.flash.success" :key="page.props.flash.success" class="notice adm-flash mb-6" role="status">{{ page.props.flash.success }}</p>
+            <p v-if="page.props.flash.error" :key="page.props.flash.error" class="notice notice-error adm-flash mb-6" role="alert">{{ page.props.flash.error }}</p>
             <slot />
         </main>
         <Dialog :open="asking.open" :title="asking.title" @close="asking.open = false">

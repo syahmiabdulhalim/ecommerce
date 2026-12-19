@@ -479,4 +479,46 @@
     .land-photo figcaption a { color: inherit; }
     @media (min-width: 60rem) { .land-photo img { aspect-ratio: 21 / 8; } }
 
+    /* Motion (owner's decision, 2026-12-20): small, once, transform and opacity only, on --ease-out with --dur-short,
+       --dur-long and --dur-settle. Everything sits inside no-preference, so reduced motion keeps the still page; hidden
+       start states are added by JS only, so the page is whole with JS off. */
+    @media (prefers-reduced-motion: no-preference) {
+        /* product cards: lift a step, the picture eases in its clip */
+        .card { transition: transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out); }
+        .card__media img { transition: transform var(--dur-long) var(--ease-out), opacity var(--dur-long) var(--ease-out); }
+        @media (hover: hover) {
+            .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-raised); }
+            .card:hover .card__media img { transform: scale(1.03); }
+        }
+        /* pictures fade in once loaded (the class is set by JS only on pictures still loading) */
+        img.is-loading { opacity: 0; }
+        img.is-loaded { transition: opacity var(--dur-long) var(--ease-out); }
+        /* sections rise once on first entering the viewport */
+        .reveal { opacity: 0; transform: translateY(16px); }
+        .reveal.is-in { opacity: 1; transform: none; transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out); }
+        /* cart count bump and the added-to-cart toast */
+        .badge.is-bump { animation: bump var(--dur-short) var(--ease-out); }
+        .toast-enter-active, .toast-leave-active { transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out); }
+        .toast-enter-from, .toast-leave-to { opacity: 0; transform: translateY(12px); }
+        .dlg::backdrop { animation: fade var(--dur-short) var(--ease-out); }
+
+        /* landing: the headline, sentence and actions rise in turn; the photo settles */
+        .hero--land .hero__headbox, .hero--land .hero__text > *, .hero--land .hero__field { animation: rise var(--dur-long) var(--ease-out) backwards; }
+        .hero--land .hero__text > :nth-child(1) { animation-delay: 80ms; }
+        .hero--land .hero__text > :nth-child(2) { animation-delay: 160ms; }
+        .hero--land .hero__text > :nth-child(3) { animation-delay: 240ms; }
+        .hero--land .hero__field { animation-delay: 240ms; }
+        .land-photo img { animation: settle var(--dur-settle) var(--ease-out); }
+
+        /* admin: bars grow from the baseline, flash messages slide in, pages fade on navigation */
+        .adm-chart__bar { transform-origin: bottom; animation: grow var(--dur-long) var(--ease-out) backwards; }
+        .adm-flash { animation: slide-in var(--dur-short) var(--ease-out); }
+        .adm-enter { animation: fade var(--dur-short) var(--ease-out); }
+    }
+    @keyframes bump { 50% { transform: scale(1.25); } }
+    @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+    @keyframes settle { from { transform: scale(1.04); } }
+    @keyframes grow { from { transform: scaleY(0); } }
+    @keyframes slide-in { from { opacity: 0; transform: translateY(-8px); } }
+    @keyframes fade { from { opacity: 0; } }
 }
