@@ -1,7 +1,7 @@
 # Design: Demo Gambia atas enjin core
 
 **Tarikh:** 19 Disember 2026
-**Status:** Draf, menunggu kelulusan Syahmi
+**Status:** Menunggu kelulusan Syahmi (semakan builder selesai)
 **Keperluan penuh:** `docs/requirements/2026-12-18-full-requirements.md` (dirujuk sebagai "Req §N"). Bila design ini bercanggah dengan dokumen keperluan, design ini menang untuk fasa ini.
 
 ## 1. Tujuan dan sebab
@@ -68,17 +68,25 @@ Demo dibina atas enjin sebenar, bukan mockup. Semua kerja demo terus menjadi cor
 - Satu database; kedai dibezakan dengan id unik (`store_id`) dan ref code.
 - Skop demo pertama: semua core Req §5.1.
 - Storefront Blade + sedikit Vue; admin Vue.
+- **Order WhatsApp demo pergi ke nombor prospek sendiri.** Selepas "Order melalui WhatsApp", demo papar pratonton mesej order dengan satu medan: "Masukkan nombor WhatsApp anda untuk terima order ini seperti owner kedai". Nombor disimpan ke settings kedai demo itu, kemudian `wa.me` dibuka ke nombor tersebut (mesej kepada diri sendiri). Tiada order ke nombor SyahmiLab atau nombor sebenar lain. Order tetap direkod dalam admin kedai demo.
+- **Jejak prospek ringan.** Pautan yang Syahmi hantar boleh membawa tag `?p=<nama>`, disimpan pada kedai demo yang dicipta. Satu halaman super-admin SyahmiLab (dilindungi log masuk SyahmiLab, berasingan daripada akaun Owner demo) menyenaraikan setiap kedai demo: tag, ref code, masa dicipta, aktiviti terakhir, bilangan produk dan bilangan order — dikira terus daripada data sedia ada, tiada sistem penjejakan peristiwa.
+- **Hosting:** demo di `ecommerce.syahmilab.my`. Sistem hanya bergantung pada cron (Laravel scheduler) — tiada queue worker wajib; queue driver `sync` secara lalai dan boleh ditukar melalui config kemudian. Gambar diproses semasa muat naik. Jadi boleh jalan di cPanel atau VPS; cadangan untuk demo dan klien ialah VPS kecil.
 
 ### 5.2 Cadangan saya (Claude), belum dibantah — semak semasa membaca
 - **Tapisan automatik:** setiap model berkaitan kedai guna global scope `store_id` (trait), bukan tapisan manual per query. Route model binding juga melalui scope ini.
 - **Ujian pengasingan wajib:** ujian automatik yang membuktikan kedai A tidak boleh baca/ubah data kedai B melalui storefront, admin, API, atau id/slug yang diteka.
-- **Ref code dalam URL:** contoh `/s/K7P2QX/...` untuk storefront dan admin kedai demo, supaya prospek boleh kembali esok dan Syahmi tahu kedai mana yang dicuba. Ref code rawak, susah diteka, bukan id berjujukan.
+- **Ref code dalam URL:** contoh `ecommerce.syahmilab.my/s/K7P2QX/...` untuk storefront dan admin kedai demo, supaya prospek boleh kembali esok dan Syahmi tahu kedai mana yang dicuba. Ref code rawak, susah diteka, bukan id berjujukan.
 - **Kedai dicipta bila prospek tekan butang "Mula demo"**, bukan bila pautan dibuka — supaya bot pratonton WhatsApp tidak mencipta kedai. Pautan utama yang dihantar Syahmi ialah halaman pengenalan demo dengan pratonton Open Graph.
 - **Satu akaun Owner test per kedai demo**, dicipta bersama kedai, log masuk automatik dari halaman demo; kredensial dipapar kepada prospek jika perlu log masuk semula.
 - **Hayat kedai demo 24 jam**, kemudian dipadam oleh tugas berjadual (semua rekod `store_id` itu dan fail gambar yang dimuat naik).
 - **Had penciptaan kedai** setiap IP/tempoh, supaya pautan awam tidak boleh dipenuhi kedai sampah.
 - **Kedai templat:** satu kedai contoh induk (seed) disalin untuk setiap prospek; gambar contoh dikongsi, tidak disalin fail, sehingga prospek gantikan.
 - **Config untuk RM:** mata wang, bahasa, format telefon, zon dan kaedah bayaran datang dari `store_settings` dan data, supaya kedai RM nanti hanya seed baharu.
+- **Mod sandbox demo sahaja:** laluan `/s/{ref}/`, butang "Mula demo", hayat kedai dan had penciptaan ialah satu modul demo yang dihidupkan melalui config. Klien sebenar kekal ikut Req §6: pemasangan dan database sendiri, kedai dikenal pasti melalui domain, modul demo dimatikan. Enjin teras menyelesaikan "kedai semasa" melalui satu resolver (domain atau ref code), dan semua URL, Open Graph dan sitemap dijana melaluinya.
+- **Hayat 24 jam dikira dari aktiviti terakhir.** Pautan kedai yang sudah tamat memaparkan mesej "demo ini sudah tamat" dan butang untuk mula kedai demo baharu.
+- **Peranan Owner/Staff/Viewer dibina dalam fasa ini** (Req §17.1, §31.8). Kedai demo diberi akaun Owner sahaja; prospek boleh cipta Staff/Viewer sendiri dalam admin untuk mencuba.
+- **Pengesahan order ialah tindakan admin yang jelas** ("Sahkan order"). Ia memindahkan order WhatsApp daripada Menunggu bayaran ke status seterusnya, dan stok ditolak dalam transaksi pada ketika itu (Req §9.3). Pembatalan memulangkan stok.
+- **Kedai demo `noindex`.** i18n disediakan dengan English sahaja supaya BM boleh ditambah kemudian.
 
 ## 6. Diserah kepada pembangun
 - Versi Laravel/Vue, alat build, struktur folder, pakej pihak ketiga (dengan prinsip minimum).
