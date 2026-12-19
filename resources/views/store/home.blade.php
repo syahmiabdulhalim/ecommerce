@@ -32,6 +32,7 @@
             </div>
             <div class="hero__text">
                 @if ($settings->tagline)<p class="lead hero__lead">{{ $settings->tagline }}</p>@endif
+                <p class="mt-6"><a href="#categories" class="btn btn-2">{{ __('store.hero_browse') }}</a></p>
             </div>
             @if ($lead && $leadVariant)
                 <a href="{{ route('store.product', $lead->slug) }}" class="hero__field field bg-brand text-on-brand">
@@ -45,7 +46,7 @@
         </div>
     </section>
 
-    <section class="sect">
+    <section class="sect" id="categories">
         <div class="wrap">
             <h2 class="sect-head">{{ __('store.categories') }}</h2>
             <ul class="cat-index">
@@ -64,13 +65,11 @@
 
     <section class="sect">
         <div class="wrap">
-            <h2 class="sect-head">{{ __('store.featured') }}</h2>
             @if ($featured->isEmpty())
+                <h2 class="sect-head">{{ __('store.featured') }}</h2>
                 @include('store.partials.empty-state', ['title' => __('store.featured_empty'), 'hint' => __('store.no_results_suggestion'), 'action_url' => route('store.search'), 'action_label' => __('store.search')])
             @else
-                <div class="shelf" style="--n: {{ min(4, $featured->count()) }}" tabindex="0" aria-label="{{ __('store.featured') }}">
-                    @foreach ($featured as $product)@include('store.partials.product-card')@endforeach
-                </div>
+                @include('store.partials.rail', ['title' => __('store.featured'), 'products' => $featured])
             @endif
         </div>
     </section>

@@ -19,6 +19,31 @@ document.querySelectorAll('[data-island]').forEach((el) => {
     if (component) createApp(component, props?.(el.dataset)).mount(el);
 });
 
+// Product rows that scroll sideways: arrow buttons (a screen at a time, off at either end) and arrow keys (a card at a time).
+const smooth = matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'auto';
+document.querySelectorAll('[data-rail]').forEach((c) => {
+    const row = c.querySelector('.shelf');
+    const nav = c.querySelector('[data-rail-nav]');
+    const [prev, next] = nav.querySelectorAll('button');
+    const card = () => (row.querySelector('.card')?.offsetWidth ?? 200) + parseFloat(getComputedStyle(row).columnGap || 0);
+    const page = () => Math.max(1, Math.floor((row.clientWidth - 2 * parseFloat(getComputedStyle(row).paddingLeft)) / card())) * card();
+    const ends = () => {
+        nav.hidden = row.scrollWidth <= row.clientWidth + 1;
+        prev.disabled = row.scrollLeft <= 1;
+        next.disabled = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
+    };
+    prev.addEventListener('click', () => row.scrollBy({ left: -page(), behavior: smooth }));
+    next.addEventListener('click', () => row.scrollBy({ left: page(), behavior: smooth }));
+    row.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        row.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * card(), behavior: smooth });
+    });
+    row.addEventListener('scroll', ends, { passive: true });
+    addEventListener('resize', ends);
+    ends();
+});
+
 // Motion. Hidden start states are set here, never in the markup, so with JS off (or reduced motion) the page stays whole.
 if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     // pictures still loading fade in once they arrive

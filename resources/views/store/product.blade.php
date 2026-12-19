@@ -97,10 +97,7 @@
     @if ($related->isNotEmpty())
         <section class="sect">
             <div class="wrap">
-                <h2 class="sect-head">{{ __('store.related') }}</h2>
-                <div class="shelf" style="--n: {{ min(4, $related->count()) }}" tabindex="0" aria-label="{{ __('store.related') }}">
-                    @foreach ($related as $product)@include('store.partials.product-card')@endforeach
-                </div>
+                @include('store.partials.rail', ['title' => __('store.related'), 'products' => $related])
             </div>
         </section>
     @endif

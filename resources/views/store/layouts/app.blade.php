@@ -29,7 +29,8 @@
     @include('store.partials.header')
     <main id="main">@yield('content')</main>
     @include('store.partials.footer')
-    @include('store.partials.whatsapp-float')
+    {{-- cart and checkout carry their own WhatsApp action --}}
+    @unless (request()->routeIs('store.cart', 'store.checkout'))@include('store.partials.whatsapp-float')@endunless
     <div data-island="quick-add"></div>
 </body>
 </html>
