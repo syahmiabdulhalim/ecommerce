@@ -99,6 +99,7 @@ return [
     'errors_title' => 'Check these before you continue:',
     'rail_prev' => 'Previous products',
     'rail_next' => 'Next products',
+    'rail_pause' => 'Pause moving products',
     'unit_price_each' => ':price each',
     'product_not_found' => 'We could not find that page',
     'product_not_found_hint' => 'It may have been removed. Search for what you need or go back to the shop.',

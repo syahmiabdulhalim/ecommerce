@@ -2,6 +2,7 @@ import '../../css/app.css';
 import { createApp, watch } from 'vue';
 import { online } from '../online.js';
 import { t } from './cart.js';
+import icons from '../icons.json';
 import CartBadge from './CartBadge.vue';
 import Checkout from './Checkout.vue';
 import CartPage from './CartPage.vue';
@@ -54,6 +55,9 @@ watch(online, (up) => {
     setTimeout(() => toast.remove(), 4000);
 }, { immediate: !navigator.onLine });
 
+// Home's Popular row moves on by one card every AUTO_MS; never under reduced motion (the pause button then stays hidden).
+const AUTO_MS = 7000;
+
 // Product rows that scroll sideways: arrow buttons (a screen at a time, off at either end) and arrow keys (a card at a time).
 const smooth = matchMedia('(prefers-reduced-motion: no-preference)').matches ? 'smooth' : 'auto';
 document.querySelectorAll('[data-rail]').forEach((c) => {
@@ -77,7 +81,34 @@ document.querySelectorAll('[data-rail]').forEach((c) => {
     row.addEventListener('scroll', ends, { passive: true });
     addEventListener('resize', ends);
     ends();
+    if (c.dataset.autoplay !== undefined && smooth === 'smooth') autoplay(c, row, card);
 });
+
+// Pauses while hovered, focused inside, touched or scrolled by hand (then waits a full AUTO_MS), off screen, in a
+// hidden tab, or stopped with the button. At the end it scrolls back to the start; no cloned cards.
+function autoplay(c, row, card) {
+    const btn = c.querySelector('[data-rail-pause]');
+    let stopped = false, hover = false, visible = false, timer;
+    const paused = () => stopped || hover || row.contains(document.activeElement) || document.hidden || !visible;
+    const advance = () => {
+        const atEnd = row.scrollLeft + row.clientWidth >= row.scrollWidth - 1;
+        atEnd ? row.scrollTo({ left: 0, behavior: 'smooth' }) : row.scrollBy({ left: card(), behavior: 'smooth' });
+    };
+    const schedule = () => { clearTimeout(timer); timer = setTimeout(() => { if (!paused()) advance(); schedule(); }, AUTO_MS); };
+    btn.hidden = false;
+    btn.addEventListener('click', () => {
+        stopped = !stopped;
+        btn.setAttribute('aria-pressed', String(stopped));
+        btn.querySelector('path').setAttribute('d', stopped ? icons.play : icons.pause);
+        schedule();
+    });
+    row.addEventListener('mouseenter', () => (hover = true));
+    row.addEventListener('mouseleave', () => { hover = false; schedule(); });
+    ['pointerdown', 'touchstart', 'wheel', 'keydown', 'focusout'].forEach((ev) => row.addEventListener(ev, schedule, { passive: true }));
+    c.querySelectorAll('[data-rail-nav] button').forEach((b) => b.addEventListener('click', schedule));
+    document.addEventListener('visibilitychange', schedule);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; schedule(); }).observe(row);
+}
 
 // Motion. Hidden start states are set here, never in the markup, so with JS off (or reduced motion) the page stays whole.
 if (matchMedia('(prefers-reduced-motion: no-preference)').matches) {
