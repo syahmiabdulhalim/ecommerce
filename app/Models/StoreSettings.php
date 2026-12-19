@@ -20,6 +20,7 @@ class StoreSettings extends Model
         return [
             'checkout_modes' => 'array',
             'payment_methods' => 'array',
+            'checklist_waivers' => 'array',
             'theme' => 'array',
             'prices_include_tax' => 'boolean',
             'currency_display_decimals' => 'integer',

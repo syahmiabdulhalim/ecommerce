@@ -11,5 +11,7 @@ class Page extends Model
 
     public const CREATED_AT = null;
 
+    public const KEYS = ['about', 'faq', 'shipping', 'returns', 'payment_safety', 'terms', 'privacy', 'contact'];
+
     protected $guarded = [];
 }

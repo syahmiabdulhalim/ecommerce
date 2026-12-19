@@ -36,4 +36,10 @@ class Money
     {
         return intdiv($minor, 100).($minor % 100 ? '.'.str_pad((string) ($minor % 100), 2, '0', STR_PAD_LEFT) : '');
     }
+
+    /** Validation rule for major-unit inputs: rejects negatives, >2 decimals, non-numbers. */
+    public static function rule(): \Closure
+    {
+        return fn ($attr, $value, $fail) => self::toMinor($value) === null ? $fail(__('admin.settings.money_invalid')) : null;
+    }
 }

@@ -2,10 +2,14 @@
 
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\ChecklistController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\PageAdminController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\ShippingZoneController;
 use App\Http\Controllers\Store\CartController;
 use App\Http\Controllers\Store\CategoryController;
 use App\Http\Controllers\Store\CheckoutController;
@@ -16,6 +20,7 @@ use App\Http\Controllers\Store\SearchController;
 use App\Http\Controllers\Store\SitemapController;
 use App\Http\Controllers\Store\TrackOrderController;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Models\Page;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('store.home');
@@ -78,4 +83,25 @@ Route::middleware(['auth', 'store.member', 'admin.readonly', HandleInertiaReques
     });
     Route::get('customers', [AdminCustomerController::class, 'index'])->name('customers.index');
     Route::get('customers/export', [AdminCustomerController::class, 'export'])->middleware('can:export')->name('customers.export');
+
+    Route::middleware('can:manage-settings')->group(function () {
+        $sections = implode('|', SettingsController::SECTIONS);
+        Route::get('settings', [SettingsController::class, 'show'])->name('settings.index');
+        Route::get('settings/{section}', [SettingsController::class, 'show'])->where('section', $sections)->name('settings.show');
+        Route::post('settings/{section}', [SettingsController::class, 'update'])->where('section', $sections)->name('settings.update');
+
+        Route::get('shipping', [ShippingZoneController::class, 'index'])->name('shipping.index');
+        Route::post('shipping', [ShippingZoneController::class, 'store'])->name('shipping.store');
+        Route::put('shipping/{id}', [ShippingZoneController::class, 'update'])->whereNumber('id')->name('shipping.update');
+        Route::delete('shipping/{id}', [ShippingZoneController::class, 'destroy'])->whereNumber('id')->name('shipping.destroy');
+
+        $keys = implode('|', Page::KEYS);
+        Route::get('pages', [PageAdminController::class, 'index'])->name('pages.index');
+        Route::get('pages/{key}', [PageAdminController::class, 'edit'])->where('key', $keys)->name('pages.edit');
+        Route::put('pages/{key}', [PageAdminController::class, 'update'])->where('key', $keys)->name('pages.update');
+
+        Route::get('checklist', [ChecklistController::class, 'index'])->name('checklist.index');
+        Route::post('checklist/{key}/waive', [ChecklistController::class, 'waive'])->name('checklist.waive');
+        Route::delete('checklist/{key}/waive', [ChecklistController::class, 'unwaive'])->name('checklist.unwaive');
+    });
 });

@@ -14,7 +14,7 @@
     <meta name="description" content="{{ $pageDesc }}">
     <link rel="canonical" href="{{ url()->current() }}">
     @stack('head')
-    <style>:root{--brand:{{ $hex('primary', '#2E7D32') }};--accent:{{ $hex('accent', '#C66B1B') }};--bg:{{ $hex('background', '#FFFFFF') }}}</style>
+    <style>:root{--brand:{{ $hex('primary', '#2E7D32') }};--accent:{{ $hex('accent', '#C66B1B') }};--bg:{{ $hex('background', '#FFFFFF') }};--on-brand:{{ ($settings->theme['button_text'] ?? 'white') === 'black' ? '#000000' : '#FFFFFF' }}}</style>
     @vite(['resources/js/store/main.js'])
 </head>
 <body class="bg-[var(--bg)] text-neutral-900 antialiased"
