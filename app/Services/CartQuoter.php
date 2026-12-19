@@ -18,6 +18,7 @@ class CartQuoter
     public function quote(array $lines, ?int $zoneId): CartQuote
     {
         $settings = app(CurrentStore::class)->get()->settings;
+        $lines = $this->mergeDuplicates($lines);
         $variants = ProductVariant::with('product.images')->whereIn('id', array_column($lines, 'variant_id'))->get()->keyBy('id');
 
         $out = [];
@@ -48,6 +49,23 @@ class CartQuoter
             $threshold === null ? null : max(0, $threshold - $subtotal),
             $out !== [] && ! $unavailable && $minRemaining === 0, $changed, $settings,
         );
+    }
+
+    /** The same variant twice (e.g. two tabs) becomes one line with summed quantity. */
+    private function mergeDuplicates(array $lines): array
+    {
+        $merged = [];
+        foreach ($lines as $l) {
+            $id = $l['variant_id'];
+            if (isset($merged[$id])) {
+                $merged[$id]['qty'] += $l['qty'];
+                $merged[$id]['seen_unit_price_minor'] ??= $l['seen_unit_price_minor'] ?? null;
+            } else {
+                $merged[$id] = $l;
+            }
+        }
+
+        return array_values($merged);
     }
 
     private function line(?ProductVariant $v, array $l, $settings): CartQuoteLine
