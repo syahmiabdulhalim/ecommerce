@@ -15,7 +15,7 @@ class Phone
             $digits = substr($digits, 2);
             $national = str_starts_with($digits, $countryCode) ? substr($digits, strlen($countryCode)) : null;
         } else {
-            $national = $digits;
+            $national = preg_replace("/^0/", "", $digits); // local trunk prefix, e.g. 012 in Malaysia
         }
 
         return $national !== null && preg_match('/^\d{7,10}$/', $national) ? '+'.$countryCode.$national : null;
