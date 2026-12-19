@@ -626,3 +626,55 @@
 }
 /* unlayered so it beats text-colour utilities: a reloading table hides its text behind the skeleton */
 .is-busy .adm-table tbody td, .is-busy :is(.adm-stats__value, .rows > li) { color: transparent; }
+
+/* Demo landing, interactive parts (resources/js/demo/landing.js): Try an order, the Shop · Order · Manage tour, the FAQ */
+@layer components {
+    .try { display: grid; gap: var(--space-2xl); }
+    .try__list { display: grid; gap: var(--space-sm); margin-top: var(--space-xl); }
+    .try__item { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; align-items: center; gap: var(--space-md); padding: var(--space-sm); background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-surface); }
+    .try__item.is-off .try__img { opacity: 0.45; }
+    .try__img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius-control); background: var(--color-paper-2); }
+    .try__name { font-weight: 500; min-width: 0; }
+    .try__chat { display: grid; gap: var(--space-md); align-content: start; padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-paper-2); }
+    .bubble { position: relative; justify-self: start; max-width: 32rem; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-card) var(--radius-card) var(--radius-card) 4px; background: color-mix(in oklab, var(--color-field) 10%, var(--color-surface)); box-shadow: var(--shadow-surface); }
+    .bubble[aria-busy="true"] .bubble__text { opacity: 0.6; }
+    .bubble__text { white-space: pre-line; font-size: var(--text-sm); line-height: 1.55; transition: opacity var(--dur-short) var(--ease-out); }
+    .try__total { display: flex; align-items: baseline; gap: var(--space-sm); font-weight: 500; }
+    .try__total .price { font-size: var(--text-2xl); }
+    .try__ghost { position: fixed; z-index: var(--z-toast); border-radius: var(--radius-control); pointer-events: none; object-fit: cover; }
+
+    .tour__tabs { display: inline-flex; gap: var(--space-2xs); margin-bottom: var(--space-lg); padding: var(--space-2xs); border-radius: var(--radius-control); background: var(--color-surface); box-shadow: var(--shadow-surface); }
+    .tour__tabs[hidden] { display: none; }
+    .tour__tabs [role="tab"] { min-height: 44px; padding: 0 var(--space-lg); border: 0; border-radius: 8px; background: none; color: var(--color-ink-2); font: 500 var(--text-md)/1 var(--font-body); cursor: pointer; transition: background-color var(--dur-short) var(--ease-out); }
+    .tour__tabs [role="tab"]:hover { background: var(--color-paper-2); }
+    .tour__tabs [role="tab"][aria-selected="true"] { background: var(--color-ink); color: var(--color-paper); }
+    .tour__tabs [role="tab"]:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+    .tour__panels { display: grid; gap: var(--space-2xl); }
+    .tour__panel { margin: 0; display: grid; gap: var(--space-md); }
+    .tour__panel[hidden] { display: none; }
+    .tour__panel figcaption { max-width: 40ch; font-size: var(--text-lead); }
+    .tour__tab-name { display: block; font: 700 var(--text-xl)/1.1 var(--font-display); letter-spacing: -0.02em; }
+    .is-tabbed .tour__tab-name { display: none; }
+    .tour .shot-crop { max-width: 22rem; }
+
+    .land-end { display: grid; gap: var(--space-lg); justify-items: start; align-items: center; }
+    .land-end .sendorder { max-width: 20rem; }
+    @media (min-width: 60rem) { .land-end { grid-template-columns: 20rem auto; column-gap: var(--space-2xl); } }
+    .faq__list { display: grid; max-width: 48rem; border-top: 1px solid var(--color-rule); }
+    .faq__item { border-bottom: 1px solid var(--color-rule); }
+    .faq__item summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 56px; padding-block: var(--space-sm); font: 700 var(--text-lg)/1.25 var(--font-display); letter-spacing: -0.015em; cursor: pointer; list-style: none; }
+    .faq__item summary::-webkit-details-marker { display: none; }
+    .faq__item summary::after { content: "+"; flex-shrink: 0; font: 400 var(--text-xl)/1 var(--font-body); color: var(--color-muted); transition: transform var(--dur-short) var(--ease-out); }
+    .faq__item[open] summary::after { transform: rotate(45deg); }
+    .faq__item summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 4px; }
+    .faq__item p { max-width: 60ch; padding-bottom: var(--space-lg); color: var(--color-ink-2); }
+
+    @media (min-width: 60rem) {
+        .try { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+        .try__chat { position: sticky; top: var(--space-lg); padding: var(--space-xl); }
+        .tour__panels:not(.is-tabbed *) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .is-tabbed .tour__panel { grid-template-columns: 22rem minmax(0, 1fr); align-items: center; column-gap: var(--space-2xl); }
+        .is-tabbed .tour__panel figcaption { font-size: var(--text-title); }
+    }
+    @media (prefers-reduced-motion: reduce) { .faq__item summary::after { transition: none; } }
+}

@@ -17,8 +17,7 @@ class DemoStartController
         $key = 'demo-start:'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, config('store.demo.create_limit_per_ip_per_hour'))) {
             // Show the landing again with a reason, not a blank 429 page.
-            return response()->view('demo.landing', [
-                'prospect' => $data['p'] ?? null,
+            return response()->view('demo.landing', app(DemoLandingController::class)->viewData($data['p'] ?? null) + [
                 'limitMinutes' => max(1, (int) ceil(RateLimiter::availableIn($key) / 60)),
             ], 429);
         }
