@@ -154,7 +154,8 @@ class OrderAdminTest extends AdminTestCase
 
     public function test_search_by_phone_any_format(): void
     {
-        $a = $this->order(['buyer_phone' => '+2207012345', 'buyer_name' => 'Awa']);
+        $a = $this->order(['buyer_phone' => '+2207012345', 'buyer_name' => 'Awa', 'number' => 'ORD-998877']);
+        // B's phone contains the digits of A's order number: a number search must not match phones.
         $b = $this->order(['buyer_phone' => '+2209998877', 'buyer_name' => 'Bintou']);
         foreach (['7012345', '+220 701 2345', '00220 7012345', '012345', 'Awa', $a->number] as $q) {
             $this->owner()->get($this->url('/orders?q='.urlencode($q)))->assertInertia(fn (Assert $p) => $p

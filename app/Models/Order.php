@@ -42,7 +42,8 @@ class Order extends Model
             if ($withNumber) {
                 $w->orWhere('number', 'like', $like($term));
             }
-            if ($digits !== '') {
+            // Digit-substring only for phone-looking terms, so "ORD-A1B2C3" does not match phones containing "123".
+            if (strlen($digits) >= 4 && preg_match('/^[\d\s+().-]+$/', $term)) {
                 $w->orWhere('buyer_phone', 'like', $like($digits));
             }
             if ($e164) {
