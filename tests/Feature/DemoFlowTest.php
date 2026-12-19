@@ -119,4 +119,21 @@ class DemoFlowTest extends TestCase
         $this->get('http://shop.example.test/')->assertOk()->assertDontSee('noindex', false);
         $this->get('http://unknown.example.test/')->assertNotFound();
     }
+
+    public function test_admin_is_refused_to_users_of_other_stores_and_platform_users(): void
+    {
+        $a = $this->inDemoStore();
+        $b = app(\App\Demo\DemoStoreCloner::class)->clone(Store::where('is_template', true)->first(), null)['store'];
+        $ownerA = User::where('store_id', $a->id)->first();
+
+        $this->actingAs($ownerA)->get("/s/{$a->ref_code}/admin")->assertOk();
+        $this->actingAs($ownerA)->get("/s/{$b->ref_code}/admin")->assertForbidden();
+        $platform = User::factory()->create(['store_id' => null]);
+        $this->actingAs($platform)->get("/s/{$a->ref_code}/admin")->assertForbidden();
+    }
+
+    public function test_og_image_exists(): void
+    {
+        $this->assertFileExists(public_path('og-demo.png'));
+    }
 }

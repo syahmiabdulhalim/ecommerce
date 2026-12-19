@@ -16,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // The store must resolve (410 when expired) before auth can redirect guests; no login page exists until the admin task.
         $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\ResolveStore::class);
+        $middleware->alias(['store.member' => \App\Http\Middleware\EnsureUserBelongsToStore::class]);
+        // Behind a reverse proxy, trust it so $request->ip() (rate limit) is the real client. Comma list or '*'.
+        if ($proxies = env('TRUSTED_PROXIES')) {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
         $middleware->redirectGuestsTo(fn () => route('store.home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
