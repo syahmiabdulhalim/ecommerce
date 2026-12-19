@@ -11,6 +11,9 @@ const page = usePage();
 const filter = reactive({ q: props.filters.q ?? '', status: props.filters.status ?? '', low: props.filters.low });
 const loading = ref(false);
 const canEdit = page.props.can['manage-catalog'];
+// A lone "Default" variant is the product itself: no name to show.
+const single = (p) => p.variants.length === 1 && p.variants[0].name === 'Default';
+const categoryLine = (c) => c.slice(0, 2).join(', ') + (c.length > 2 ? ' ' + t('products.more_categories', { n: c.length - 2 }) : '');
 const destroy = (p) => askDelete(() => router.delete(p.destroyUrl, { preserveScroll: true }));
 
 const apply = () => router.get(props.urls.index, { ...filter, low: filter.low ? 1 : undefined }, {
@@ -42,7 +45,7 @@ const saveStock = () => {
 <template>
     <div class="adm-head">
         <h1>{{ t('products.title') }}</h1>
-        <Link v-if="page.props.can['manage-catalog']" :href="urls.create" class="btn">{{ t('products.add') }}</Link>
+        <Link v-if="canEdit" :href="urls.create" class="btn">{{ t('products.add') }}</Link>
     </div>
 
     <form class="adm-filters" @submit.prevent="apply">
@@ -57,28 +60,47 @@ const saveStock = () => {
 
     <p v-if="loading" class="meta">{{ t('common.loading') }}</p>
     <p v-else-if="!products.data.length" class="meta">{{ filters.q || filters.status || filters.low ? t('products.empty_filtered') : t('products.empty') }}</p>
-    <table v-else class="adm-table">
-        <thead><tr><th>{{ t('common.name') }}</th><th>{{ t('common.status') }}</th><th class="num">{{ t('common.price') }}</th><th>{{ t('common.stock') }}</th><th class="num">{{ t('common.actions') }}</th></tr></thead>
+    <table v-else class="adm-table adm-products">
+        <thead><tr><th>{{ t('common.name') }}</th><th class="w-28">{{ t('common.status') }}</th><th class="num w-36">{{ t('common.price') }}</th><th class="num w-32">{{ t('products.sold') }}</th><th class="w-60">{{ t('common.stock') }}</th><th class="num">{{ t('common.actions') }}</th></tr></thead>
         <tbody>
             <tr v-for="p in products.data" :key="p.id">
-                <td><span class="flex items-center gap-3"><img v-if="p.image" :src="p.image" alt="" class="h-12 w-12 shrink-0 rounded-control bg-paper-2 object-cover" /><span v-else class="h-12 w-12 shrink-0 rounded-control bg-paper-2"></span><Link :href="p.editUrl" class="font-medium underline-offset-4 hover:underline">{{ p.name }}</Link></span></td>
-                <td :data-label="t('common.status')" :class="{ 'text-muted': p.status !== 'active' }">{{ t('products.status_' + p.status) }}</td>
-                <td :data-label="t('common.price')" class="num">{{ p.price }}</td>
+                <td>
+                    <span class="flex items-center gap-3">
+                        <img v-if="p.image" :src="p.image" alt="" class="h-12 w-12 shrink-0 rounded-control bg-paper-2 object-cover" /><span v-else class="h-12 w-12 shrink-0 rounded-control bg-paper-2"></span>
+                        <span class="grid min-w-0 gap-0.5">
+                            <Link :href="p.editUrl" class="font-medium underline-offset-4 hover:underline">{{ p.name }}</Link>
+                            <span v-if="p.sku || p.categories.length" class="truncate text-xs text-muted">{{ [p.sku, categoryLine(p.categories)].filter(Boolean).join(' · ') }}</span>
+                        </span>
+                    </span>
+                </td>
+                <td :data-label="t('common.status')"><span class="adm-pill" :class="'is-' + p.status">{{ t('products.status_' + p.status) }}</span></td>
+                <td :data-label="t('common.price')" class="num">
+                    <span class="grid justify-items-end">
+                        <span :class="{ 'font-medium': p.regularPrice }">{{ p.price }}</span>
+                        <s v-if="p.regularPrice" class="text-xs text-muted"><span class="sr-only">{{ t('products.regular_price') }} </span>{{ p.regularPrice }}</s>
+                    </span>
+                </td>
+                <td :data-label="t('products.sold')" class="num" :class="{ 'text-muted': !p.sold }">{{ p.sold }}</td>
                 <td :data-label="t('common.stock')" class="max-sm:!grid max-sm:gap-1">
                     <div v-for="v in p.variants" :key="v.id" class="flex items-center gap-3 py-0.5">
-                        <span class="w-28 truncate text-left">{{ v.name }}</span>
-                        <input v-if="page.props.can['manage-catalog']" type="number" min="0" :value="v.stock" class="input min-h-10 w-20 py-1" :aria-label="v.name" @input="edited[v.id] = $event.target.value" />
-                        <span v-else>{{ v.stock }}</span>
+                        <input v-if="canEdit" type="number" min="0" :value="v.stock" class="input min-h-10 w-20 py-1" :aria-label="single(p) ? p.name : v.name" @input="edited[v.id] = $event.target.value" />
+                        <span v-else class="w-20 tabular-nums">{{ v.stock }}</span>
+                        <span v-if="!single(p)" class="max-w-28 truncate text-left text-ink-2">{{ v.name }}</span>
+                        <span v-if="v.out" class="adm-pill is-out">{{ t('products.out') }}</span>
+                        <span v-else-if="v.low" class="adm-pill is-low">{{ t('products.low') }}</span>
                         <span v-if="rowError(v.id)" class="error mt-0 text-xs">{{ rowError(v.id) }}</span>
-                        <span v-if="v.low" class="tag-out text-xs">{{ t('products.low') }}</span>
                     </div>
+                    <p v-if="p.variants.length > 1" class="pt-0.5 text-left text-xs text-muted">{{ t('products.stock_total', { n: p.variants.reduce((n, v) => n + v.stock, 0) }) }}</p>
                 </td>
                 <td class="adm-actions-cell"><RowActions :name="p.name" :view="p.viewUrl" external :edit="canEdit ? p.editUrl : null" :on-delete="canEdit ? () => destroy(p) : undefined" /></td>
             </tr>
         </tbody>
     </table>
-    <p v-if="stock.errors.stock" class="error mt-2">{{ stock.errors.stock }}</p>
-    <button v-if="Object.keys(edited).length" class="btn mt-4" :disabled="stock.processing" @click="saveStock">{{ stock.processing ? t('common.saving') : t('products.save_stock') }}</button>
+    <div v-if="Object.keys(edited).length" class="adm-savebar">
+        <span class="meta">{{ t('products.unsaved_stock', { n: Object.keys(edited).length }) }}</span>
+        <p v-if="stock.errors.stock" class="error mt-0">{{ stock.errors.stock }}</p>
+        <button class="btn ml-auto" :disabled="stock.processing" @click="saveStock">{{ stock.processing ? t('common.saving') : t('products.save_stock') }}</button>
+    </div>
 
     <Pager :page="products" :label="t('common.pages')" />
 </template>
