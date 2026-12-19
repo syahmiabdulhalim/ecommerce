@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\ChecklistController;
+use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
@@ -99,6 +100,10 @@ Route::middleware(['auth', 'store.member', 'admin.readonly', HandleInertiaReques
         Route::get('pages', [PageAdminController::class, 'index'])->name('pages.index');
         Route::get('pages/{key}', [PageAdminController::class, 'edit'])->where('key', $keys)->name('pages.edit');
         Route::put('pages/{key}', [PageAdminController::class, 'update'])->where('key', $keys)->name('pages.update');
+
+        Route::get('users', [UserController::class, 'index'])->name('users.index');
+        Route::post('users', [UserController::class, 'store'])->name('users.store');
+        Route::delete('users/{id}', [UserController::class, 'destroy'])->whereNumber('id')->name('users.destroy');
 
         Route::get('checklist', [ChecklistController::class, 'index'])->name('checklist.index');
         Route::post('checklist/{key}/waive', [ChecklistController::class, 'waive'])->name('checklist.waive');
