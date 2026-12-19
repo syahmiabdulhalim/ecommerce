@@ -18,8 +18,9 @@ class ImageStore
 {
     private const WIDTHS = ['sm' => 320, 'md' => 640, 'lg' => 1200];
 
+    /** @param $dir overrides the per-store folder (template images must outlive any store's deleteStoreFiles). */
     /** @return array{sm:string,md:string,lg:string} */
-    public function storeProductImage(UploadedFile $file, Store $store): array
+    public function storeProductImage(UploadedFile $file, Store $store, ?string $dir = null): array
     {
         // mimetypes sniffs file content, not the client extension.
         Validator::make(['image' => $file], [
@@ -43,7 +44,7 @@ class ImageStore
 
         try {
             foreach (['sm', 'md', 'lg'] as $key) {
-                $paths[$key] = "stores/{$store->id}/products/{$base}_{$key}.webp";
+                $paths[$key] = ($dir ?? "stores/{$store->id}/products")."/{$base}_{$key}.webp";
                 if (! $disk->put($paths[$key], $encoded[$key])) {
                     throw new RuntimeException("Could not write {$paths[$key]}");
                 }

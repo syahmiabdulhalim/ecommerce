@@ -92,7 +92,7 @@ class TemplateStoreSeeder extends Seeder
 
         // Idempotent: an existing template is deleted (DB cascade removes its rows) and recreated.
         if ($old = Store::where('ref_code', config('store.demo.template_ref'))->first()) {
-            app(ImageStore::class)->deleteStoreFiles($old);
+            // shortcut: old template image files are left on disk (live clones reference them); orphans accepted.
             $old->delete();
         }
 
@@ -188,7 +188,7 @@ class TemplateStoreSeeder extends Seeder
                 ]);
             }
 
-            $paths = $images->storeProductImage($this->placeholder($name, $i), $store);
+            $paths = $images->storeProductImage($this->placeholder($name, $i), $store, 'template/products');
             ProductImage::create([
                 'product_id' => $p->id, 'path_sm' => $paths['sm'], 'path_md' => $paths['md'], 'path_lg' => $paths['lg'],
                 'alt' => $name, 'is_primary' => true,

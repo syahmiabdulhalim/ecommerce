@@ -125,6 +125,19 @@ class DemoStoreClonerTest extends TestCase
         $this->assertEquals($before, Product::withoutGlobalScopes()->where('store_id', $t->id)->orderBy('slug')->pluck('price_minor', 'slug'));
     }
 
+    public function test_reseed_keeps_clone_image_files(): void
+    {
+        $t = $this->template();
+        $c = app(DemoStoreCloner::class)->clone($t, null)['store'];
+        $this->seedTemplate();
+
+        $paths = ProductImage::withoutGlobalScopes()->where('store_id', $c->id)->pluck('path_md');
+        $this->assertNotEmpty($paths);
+        foreach ($paths as $p) {
+            Storage::disk('public')->assertExists($p);
+        }
+    }
+
     public function test_ref_code_unique_and_unambiguous(): void
     {
         $t = $this->template();
