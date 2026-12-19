@@ -73,7 +73,10 @@ class TemplateStoreSeeder extends Seeder
         'baby' => ['Baby Care', null], // intentionally empty: shows the empty state
     ];
 
-    private const PALETTE = [[0x2E, 0x7D, 0x32], [0xC6, 0x6B, 0x1B], [0x1F, 0x6F, 0x8B], [0x8E, 0x44, 0x7A], [0x5D, 0x6D, 0x2F], [0xA8, 0x3A, 0x3A]];
+    /** Placeholder ground and ink: the storefront's paper-2 and ink (Grid), so sample pictures read as blanks, not products. */
+    private const GROUND = [0xEC, 0xEA, 0xE4];
+
+    private const INK = [0x14, 0x19, 0x2A];
 
     private int $imageSize = 1200;
 
@@ -196,15 +199,14 @@ class TemplateStoreSeeder extends Seeder
         }
     }
 
-    /** Solid colour + product name, 1200x1200 PNG (text is drawn small then scaled up). */
+    /** Paper ground + product name in ink, 1200x1200 PNG (text is drawn small then scaled up). */
     private function placeholder(string $text, int $i): UploadedFile
     {
-        [$r, $g, $b] = self::PALETTE[$i % count(self::PALETTE)];
         $small = imagecreatetruecolor(240, 240);
-        imagefill($small, 0, 0, imagecolorallocate($small, $r, $g, $b));
-        $white = imagecolorallocate($small, 255, 255, 255);
+        imagefill($small, 0, 0, imagecolorallocate($small, ...self::GROUND));
+        $ink = imagecolorallocate($small, ...self::INK);
         foreach (explode("\n", wordwrap($text, 22, "\n", true)) as $n => $line) {
-            imagestring($small, 5, (int) ((240 - strlen($line) * 9) / 2), 90 + $n * 18, $line, $white);
+            imagestring($small, 5, (int) ((240 - strlen($line) * 9) / 2), 90 + $n * 18, $line, $ink);
         }
         $big = imagecreatetruecolor($this->imageSize, $this->imageSize);
         imagecopyresized($big, $small, 0, 0, 0, 0, $this->imageSize, $this->imageSize, 240, 240);
