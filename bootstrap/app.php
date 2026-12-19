@@ -11,8 +11,12 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         health: '/up',
     )
+    ->withCommands([__DIR__.'/../app/Demo/Console'])
+    ->withSchedule(fn (\Illuminate\Console\Scheduling\Schedule $s) => $s->command('demo:prune')->hourly())
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // The store must resolve (410 when expired) before auth can redirect guests; no login page exists until the admin task.
+        $middleware->prependToPriorityList(\Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class, \App\Http\Middleware\ResolveStore::class);
+        $middleware->redirectGuestsTo(fn () => route('store.home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -1,0 +1,122 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Store;
+use App\Models\User;
+use Database\Seeders\TemplateStoreSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class DemoFlowTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function seedTemplateOnly(): void
+    {
+        config(['store.mode' => 'demo']);
+        $this->reloadRoutes();
+        Storage::fake('public');
+        app(TemplateStoreSeeder::class)->withImageSize(240)->run();
+    }
+
+    public function test_landing_does_not_create_store(): void
+    {
+        $this->seedTemplateOnly();
+        $this->get('/')->assertOk()->assertSee('og:title', false);
+        $this->assertSame(1, Store::count());
+    }
+
+    public function test_start_creates_store_logs_in_owner_and_keeps_tag(): void
+    {
+        $this->seedTemplateOnly();
+        $r = $this->post('/demo/start', ['p' => 'ali-banjul']);
+        $s = Store::where('is_demo', true)->first();
+        $r->assertRedirect("/s/{$s->ref_code}");
+        $this->assertSame('ali-banjul', $s->prospect_tag);
+        $this->assertAuthenticated();
+        $this->get("/s/{$s->ref_code}")->assertOk()->assertSee('owner@'.strtolower($s->ref_code).'.demo');
+    }
+
+    public function test_start_is_rate_limited_per_ip(): void
+    {
+        $this->seedTemplateOnly();
+        for ($i = 0; $i < 5; $i++) {
+            $this->post('/demo/start')->assertRedirect();
+        }
+        $this->post('/demo/start')->assertStatus(429);
+    }
+
+    public function test_template_not_reachable(): void
+    {
+        $this->seedTemplateOnly();
+        $this->get('/s/TEMPLATE')->assertNotFound();
+        $this->get('/s/NOPE1234')->assertNotFound();
+    }
+
+    public function test_expired_store_shows_expired_page_not_error(): void
+    {
+        $s = $this->inDemoStore();
+        $s->update(['last_activity_at' => now()->subHours(25)]);
+        $this->get("/s/{$s->ref_code}")->assertStatus(410)->assertSee(__('store.demo_expired_cta'));
+        $this->get("/s/{$s->ref_code}/admin")->assertStatus(410);
+        $this->get("/s/{$s->ref_code}/whatever")->assertStatus(410);
+        $this->post("/s/{$s->ref_code}/admin")->assertStatus(410);
+    }
+
+    public function test_activity_is_touched_at_most_every_five_minutes(): void
+    {
+        $s = $this->inDemoStore();
+        $s->update(['last_activity_at' => now()->subHours(2)]);
+        $this->get("/s/{$s->ref_code}")->assertOk();
+        $this->assertTrue($s->fresh()->last_activity_at->gt(now()->subMinute()));
+
+        $recent = now()->subMinutes(2)->startOfSecond();
+        $s->update(['last_activity_at' => $recent]);
+        $this->get("/s/{$s->ref_code}")->assertOk();
+        $this->assertTrue($s->fresh()->last_activity_at->equalTo($recent));
+    }
+
+    public function test_prune_deletes_rows_and_files_of_expired_stores_only(): void
+    {
+        $old = $this->inDemoStore();
+        $fresh = app(\App\Demo\DemoStoreCloner::class)->clone(Store::where('is_template', true)->first(), null)['store'];
+        $old->update(['last_activity_at' => now()->subHours(25)]);
+        Storage::disk('public')->put("stores/{$old->id}/x.txt", 'x');
+        Storage::disk('public')->put("stores/{$fresh->id}/x.txt", 'x');
+
+        Artisan::call('demo:prune');
+
+        $this->assertNull(Store::find($old->id));
+        $this->assertSame(0, Category::withoutGlobalScopes()->where('store_id', $old->id)->count());
+        $this->assertSame(0, User::where('store_id', $old->id)->count());
+        $this->assertSame(0, \App\Models\Product::withoutGlobalScopes()->where('store_id', $old->id)->count());
+        Storage::disk('public')->assertMissing("stores/{$old->id}/x.txt");
+        $this->assertNotNull(Store::find($fresh->id));
+        $this->assertGreaterThan(0, Category::withoutGlobalScopes()->where('store_id', $fresh->id)->count());
+        Storage::disk('public')->assertExists("stores/{$fresh->id}/x.txt");
+        $this->assertNotNull(Store::where('is_template', true)->first());
+    }
+
+    public function test_demo_pages_have_banner_and_noindex(): void
+    {
+        $s = $this->inDemoStore();
+        $this->get("/s/{$s->ref_code}")->assertSee('DEMO')->assertSee('noindex', false);
+        $this->actingAs(User::where('store_id', $s->id)->first())
+            ->get("/s/{$s->ref_code}/admin")->assertOk()->assertSee('DEMO')->assertSee('noindex', false);
+    }
+
+    public function test_client_mode_resolves_store_by_domain(): void
+    {
+        $store = Store::factory()->create(['domain' => 'shop.example.test', 'is_demo' => false]);
+        \App\Models\StoreSettings::factory()->create(['store_id' => $store->id]);
+        config(['store.mode' => 'client']);
+        $this->reloadRoutes();
+
+        $this->get('http://shop.example.test/')->assertOk()->assertDontSee('noindex', false);
+        $this->get('http://unknown.example.test/')->assertNotFound();
+    }
+}

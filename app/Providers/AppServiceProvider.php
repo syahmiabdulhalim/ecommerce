@@ -11,7 +11,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(\App\Support\CurrentStore::class);
+        $this->app->scoped(\App\Support\CurrentStore::class);
     }
 
     /**
