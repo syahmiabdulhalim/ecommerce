@@ -13,6 +13,7 @@ return [
     'track_eta' => 'Estimated delivery',
     'track_tracking' => 'Tracking',
     'track_items' => 'Items',
+    'wa_status' => 'Hello! Your order :number is now: :status. Track it here: :track',
     'status' => [
         'pending_payment' => 'Waiting for payment',
         'paid' => 'Payment received',

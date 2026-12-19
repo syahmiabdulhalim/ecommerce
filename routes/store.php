@@ -1,7 +1,21 @@
 <?php
 
-use App\Http\Controllers\Admin\{AuthController, CategoryController as AdminCategoryController, DashboardController, ProductController as AdminProductController};
-use App\Http\Controllers\Store\{CartController, CategoryController, CheckoutController, HomeController, PageController, ProductController, SearchController, SitemapController, TrackOrderController};
+use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
+use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Store\CartController;
+use App\Http\Controllers\Store\CategoryController;
+use App\Http\Controllers\Store\CheckoutController;
+use App\Http\Controllers\Store\HomeController;
+use App\Http\Controllers\Store\PageController;
+use App\Http\Controllers\Store\ProductController;
+use App\Http\Controllers\Store\SearchController;
+use App\Http\Controllers\Store\SitemapController;
+use App\Http\Controllers\Store\TrackOrderController;
+use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('store.home');
@@ -24,14 +38,14 @@ Route::get('contact', [PageController::class, 'contact'])->name('store.contact')
 Route::get('sitemap.xml', [SitemapController::class, 'sitemap'])->name('store.sitemap');
 
 // Login lives outside the admin group (guests must reach it) but still resolves the store; users only match their own store.
-Route::middleware(\App\Http\Middleware\HandleInertiaRequests::class)->group(function () {
+Route::middleware(HandleInertiaRequests::class)->group(function () {
     Route::get('admin/login', [AuthController::class, 'show'])->name('store.login');
     Route::post('admin/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 });
 Route::post('admin/logout', [AuthController::class, 'logout'])->name('store.logout');
 
 // Every admin route goes inside this group: it enforces login, store membership and viewer read-only.
-Route::middleware(['auth', 'store.member', 'admin.readonly', \App\Http\Middleware\HandleInertiaRequests::class])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'store.member', 'admin.readonly', HandleInertiaRequests::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('home');
 
     Route::get('products', [AdminProductController::class, 'index'])->name('products.index');
@@ -51,4 +65,17 @@ Route::middleware(['auth', 'store.member', 'admin.readonly', \App\Http\Middlewar
         Route::delete('categories/{id}', [AdminCategoryController::class, 'destroy'])->whereNumber('id')->name('categories.destroy');
     });
     Route::get('categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+
+    Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/{id}', [AdminOrderController::class, 'show'])->whereNumber('id')->name('orders.show');
+    Route::middleware('can:manage-orders')->where(['id' => '[0-9]+'])->group(function () {
+        Route::post('orders/{id}/confirm', [AdminOrderController::class, 'confirm'])->name('orders.confirm');
+        Route::post('orders/{id}/payment-received', [AdminOrderController::class, 'paymentReceived'])->name('orders.payment');
+        Route::patch('orders/{id}/status', [AdminOrderController::class, 'status'])->name('orders.status');
+        Route::put('orders/{id}/tracking', [AdminOrderController::class, 'tracking'])->name('orders.tracking');
+        Route::post('orders/{id}/cancel', [AdminOrderController::class, 'cancel'])->name('orders.cancel');
+        Route::put('orders/{id}/notes', [AdminOrderController::class, 'notes'])->name('orders.notes');
+    });
+    Route::get('customers', [AdminCustomerController::class, 'index'])->name('customers.index');
+    Route::get('customers/export', [AdminCustomerController::class, 'export'])->middleware('can:export')->name('customers.export');
 });
