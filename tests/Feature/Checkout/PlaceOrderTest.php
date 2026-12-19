@@ -45,8 +45,20 @@ class PlaceOrderTest extends CheckoutTestCase
         $lines = [['variant_id' => $v->id, 'qty' => 3, 'seen_unit_price_minor' => Pricing::unitPrice($v) - 500]];
         $this->place(['lines' => $lines])->assertStatus(422)->assertJsonPath('quote.has_price_changes', true);
         $this->assertSame(0, Order::count());
-        $this->place(['lines' => $lines, 'accept_price_changes' => true])->assertOk();
+        // Accepting = the client now reports the price it saw; an extra accept flag must not bypass the guard.
+        $this->place(['lines' => $lines, 'accept_price_changes' => true])->assertStatus(422);
+        $seen = [['variant_id' => $v->id, 'qty' => 3, 'seen_unit_price_minor' => Pricing::unitPrice($v)]];
+        $this->place(['lines' => $seen])->assertOk();
         $this->assertSame(1, Order::count());
+    }
+
+    public function test_price_change_after_accepting_is_rejected_again(): void
+    {
+        $v = $this->variant();
+        $seen = [['variant_id' => $v->id, 'qty' => 3, 'seen_unit_price_minor' => Pricing::unitPrice($v)]];
+        $v->product->update(['price_minor' => $v->product->price_minor + 700]);
+        $this->place(['lines' => $seen])->assertStatus(422)->assertJsonPath('quote.has_price_changes', true);
+        $this->assertSame(0, Order::count());
     }
 
     public function test_unavailable_line_is_rejected_with_quote(): void

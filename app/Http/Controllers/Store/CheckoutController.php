@@ -56,7 +56,6 @@ class CheckoutController extends Controller
             'recipient.landmark' => ['nullable', 'string', 'max:255'],
             'recipient.plus_code' => ['nullable', 'string', 'max:32'],
             'payment_method_key' => ['required', 'string', 'max:32'],
-            'accept_price_changes' => ['nullable', 'boolean'],
             'idempotency_key' => ['required', 'string', 'max:64'],
         ]);
         $data['buyer_phone'] = Phone::normalize($data['buyer_phone'], $cc);

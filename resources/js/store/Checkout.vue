@@ -1,6 +1,6 @@
 <script setup>
 import { ref, reactive, computed, onMounted, watch } from 'vue';
-import { cart, fetchQuote } from './cart.js';
+import { cart, fetchQuote, setSeenPrice, setZone } from './cart.js';
 
 const props = defineProps({ zones: Array, methods: Array, placeUrl: String, i18n: Object, cartUrl: String, homeUrl: String });
 const t = (k) => props.i18n[k] ?? k;
@@ -11,7 +11,6 @@ const step = ref('form'); // 'form' | 'confirm'
 const busy = ref(false);
 const networkError = ref(false);
 const errors = ref({});
-const acceptPrices = ref(false);
 const keyOf = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 let idempotencyKey = keyOf(); // kept across retries so a lost response cannot create a second order
 
@@ -20,6 +19,13 @@ const f = reactive({
     giftOn: false, r_name: '', r_phone: '', r_area: '', r_landmark: '', r_plus_code: '',
     payment_method_key: props.methods[0]?.key ?? '',
 });
+
+// Accepting records the prices now shown as the seen ones, so a later change is flagged again.
+async function acceptPrices() {
+    quote.value.lines.forEach((l) => setSeenPrice(l.variant_id, l.unit_price_minor));
+    errors.value = {};
+    await refresh();
+}
 
 async function refresh() {
     loadFailed.value = false;
@@ -37,7 +43,7 @@ const blocked = computed(() => !quote.value || !quote.value.can_checkout);
 
 function body() {
     return {
-        lines: cart.lines, zone_id: cart.zone, accept_price_changes: acceptPrices.value, idempotency_key: idempotencyKey,
+        lines: cart.lines, zone_id: cart.zone, idempotency_key: idempotencyKey,
         buyer_name: f.buyer_name, buyer_phone: f.buyer_phone, buyer_email: f.buyer_email || null,
         address: isDelivery.value ? f.address : null, landmark: f.landmark || null, plus_code: f.plus_code || null, notes: f.notes || null,
         recipient: f.giftOn ? { name: f.r_name, phone: f.r_phone, area: f.r_area, landmark: f.r_landmark || null, plus_code: f.r_plus_code || null } : null,
@@ -70,7 +76,7 @@ async function submit() {
     if (r.status === 422) {
         const d = await r.json();
         errors.value = d.errors ?? {};
-        if (d.quote) { quote.value = d.quote; acceptPrices.value = false; }
+        if (d.quote) quote.value = d.quote;
         step.value = 'form'; busy.value = false;
         return;
     }
@@ -99,9 +105,9 @@ const cls = (k) => `${input} ${err(k) ? 'border-red-600' : 'border-neutral-300'}
 
     <div v-else class="md:grid md:grid-cols-[1fr_20rem] md:gap-6">
         <div class="space-y-4">
-            <div v-if="err('lines') || (quote.has_price_changes && !acceptPrices)" class="rounded border border-amber-400 bg-amber-50 p-3" role="alert">
+            <div v-if="err('lines') || quote.has_price_changes" class="rounded border border-amber-400 bg-amber-50 p-3" role="alert">
                 <p>{{ quote.has_price_changes ? t('price_changed_notice') : (quote.can_checkout ? err('lines') : t('unavailable_notice')) }}</p>
-                <button v-if="quote.has_price_changes" type="button" class="mt-2 rounded bg-brand px-3 py-2 text-on-brand" @click="acceptPrices = true; errors = {}">{{ t('accept_changes') }}</button>
+                <button v-if="quote.has_price_changes" type="button" class="mt-2 rounded bg-brand px-3 py-2 text-on-brand" @click="acceptPrices">{{ t('accept_changes') }}</button>
                 <a v-else :href="cartUrl" class="mt-2 inline-block underline">{{ t('back_to_cart') }}</a>
             </div>
             <div v-else-if="!quote.can_checkout" class="rounded border border-amber-400 bg-amber-50 p-3" role="alert">
@@ -127,7 +133,7 @@ const cls = (k) => `${input} ${err(k) ? 'border-red-600' : 'border-neutral-300'}
                 <fieldset class="space-y-3">
                     <legend class="text-lg font-bold">{{ t('area') }}</legend>
                     <label class="block"><span class="font-medium">{{ t('area') }}</span>
-                        <select :class="cls('zone_id')" :value="cart.zone ?? ''" required @change="cart.zone = $event.target.value ? Number($event.target.value) : null">
+                        <select :class="cls('zone_id')" :value="cart.zone ?? ''" required @change="setZone($event.target.value ? Number($event.target.value) : null)">
                             <option value="">{{ t('area_placeholder') }}</option>
                             <option v-for="z in zones" :key="z.id" :value="z.id">{{ z.name }}</option>
                         </select>

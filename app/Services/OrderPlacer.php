@@ -19,7 +19,7 @@ class OrderPlacer
     /**
      * Prices, totals and shipping are always recomputed here; nothing money-related from the browser is used.
      *
-     * @param array{lines:list<array>,zone_id:int,buyer_name:string,buyer_phone:string,buyer_email?:?string,address?:?string,landmark?:?string,plus_code?:?string,notes?:?string,recipient?:?array,payment_method_key:string,accept_price_changes?:bool,idempotency_key:string} $v phones already normalized
+     * @param array{lines:list<array>,zone_id:int,buyer_name:string,buyer_phone:string,buyer_email?:?string,address?:?string,landmark?:?string,plus_code?:?string,notes?:?string,recipient?:?array,payment_method_key:string,idempotency_key:string} $v phones already normalized
      */
     public function place(array $v): Order
     {
@@ -35,7 +35,7 @@ class OrderPlacer
         if (! $quote->canCheckout) {
             throw $this->reject('lines', __('checkout.cannot_checkout'), $quote);
         }
-        if ($quote->hasPriceChanges && ! ($v['accept_price_changes'] ?? false)) {
+        if ($quote->hasPriceChanges) {
             throw $this->reject('lines', __('cart.price_changed'), $quote);
         }
         $method = collect($store->settings->payment_methods)->firstWhere('key', $v['payment_method_key']);
@@ -45,6 +45,10 @@ class OrderPlacer
 
         $zone = \App\Models\ShippingZone::active()->findOrFail($v['zone_id']);
         $products = ProductVariant::whereIn('id', array_column($quote->lines, 'variantId'))->pluck('product_id', 'id');
+        // A variant deleted after the quote was built must be a validation error, not an undefined-index 500.
+        if (count($products) !== count($quote->lines)) {
+            throw $this->reject('lines', __('checkout.cannot_checkout'), $quote);
+        }
         $recipient = $v['recipient'] ?? null;
 
         for ($attempt = 0; $attempt < 5; $attempt++) {
