@@ -1,6 +1,6 @@
 <script setup>
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref, watch } from 'vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ products: Object, filters: Object, urls: Object });
@@ -17,9 +17,18 @@ const apply = () => router.get(props.urls.index, { ...filter, low: filter.low ? 
 // Edited stock per variant id; only changed rows are sent.
 const stock = useForm({ stock: [] });
 const edited = reactive({});
-const loaded = Object.fromEntries(props.products.data.flatMap((p) => p.variants.map((v) => [v.id, v.stock])));
+// stock_loaded always mirrors the stock currently displayed; edits for rows no longer shown are dropped.
+const loaded = computed(() => Object.fromEntries(props.products.data.flatMap((p) => p.variants.map((v) => [v.id, v.stock]))));
+watch(() => props.products, () => Object.keys(edited).forEach((k) => delete edited[k]));
+const sent = ref([]);
+const rowError = (id) => {
+    const i = sent.value.indexOf(Number(id));
+    return i < 0 ? null : stock.errors[`stock.${i}.stock`] || stock.errors[`stock.${i}.variant_id`] || stock.errors[`stock.${i}.stock_loaded`];
+};
 const saveStock = () => {
-    stock.stock = Object.entries(edited).map(([variant_id, s]) => ({ variant_id: Number(variant_id), stock: Number(s), stock_loaded: loaded[variant_id] }));
+    stock.stock = Object.entries(edited).filter(([id]) => id in loaded.value)
+        .map(([variant_id, s]) => ({ variant_id: Number(variant_id), stock: Number(s), stock_loaded: loaded.value[variant_id] }));
+    sent.value = stock.stock.map((r) => r.variant_id);
     stock.patch(props.urls.stock, { preserveScroll: true, onSuccess: () => Object.keys(edited).forEach((k) => delete edited[k]) });
 };
 </script>
@@ -56,6 +65,7 @@ const saveStock = () => {
                             <span class="w-28 truncate">{{ v.name }}</span>
                             <input v-if="page.props.can['manage-catalog']" type="number" min="0" :value="v.stock" class="w-20 rounded border px-2 py-1" :aria-label="v.name" @input="edited[v.id] = $event.target.value" />
                             <span v-else>{{ v.stock }}</span>
+                            <span v-if="rowError(v.id)" class="text-xs text-red-700">{{ rowError(v.id) }}</span>
                             <span v-if="v.low" class="rounded bg-amber-100 px-1 text-xs text-amber-800">{{ t('products.low') }}</span>
                         </div>
                     </td>
@@ -63,7 +73,7 @@ const saveStock = () => {
             </tbody>
         </table>
     </div>
-    <p v-for="(m, k) in stock.errors" :key="k" class="mt-2 text-sm text-red-700">{{ m }}</p>
+    <p v-if="stock.errors.stock" class="mt-2 text-sm text-red-700">{{ stock.errors.stock }}</p>
     <button v-if="Object.keys(edited).length" class="mt-3 rounded bg-neutral-900 px-3 py-2 text-sm text-white disabled:opacity-50" :disabled="stock.processing" @click="saveStock">{{ stock.processing ? t('common.saving') : t('products.save_stock') }}</button>
 
     <nav v-if="products.last_page > 1" class="mt-4 flex gap-1 text-sm">
