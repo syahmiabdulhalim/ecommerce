@@ -1,0 +1,38 @@
+<?php
+
+namespace App\Models;
+
+use Database\Factories\StoreFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+
+#[UseFactory(StoreFactory::class)]
+class Store extends Model
+{
+    use HasFactory;
+
+    protected $guarded = [];
+
+    protected function casts(): array
+    {
+        return [
+            'is_template' => 'boolean',
+            'is_demo' => 'boolean',
+            'last_activity_at' => 'datetime',
+        ];
+    }
+
+    public function settings(): HasOne
+    {
+        return $this->hasOne(StoreSettings::class);
+    }
+
+    public function isExpired(): bool
+    {
+        return $this->is_demo
+            && $this->last_activity_at !== null
+            && $this->last_activity_at->lt(now()->subHours(config('store.demo.ttl_hours')));
+    }
+}
