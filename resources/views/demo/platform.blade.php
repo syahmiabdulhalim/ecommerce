@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    @include('demo._head')
     <meta name="robots" content="noindex">
     <title>{{ __('platform.title') }}</title>
 </head>
-<body>
+<body class="site">
+<main id="main" class="wrap page grid gap-8">
     <h1>{{ __('platform.title') }}</h1>
-    <form method="POST" action="{{ route('platform.logout') }}">@csrf<button type="submit">{{ __('platform.sign_out') }}</button></form>
+    <form method="POST" action="{{ route('platform.logout') }}">@csrf<button type="submit" class="btn btn-ink">{{ __('platform.sign_out') }}</button></form>
 
     <h2>{{ __('platform.tags_heading') }}</h2>
     <p>
@@ -17,7 +17,7 @@
         @endforeach
     </p>
 
-    <table border="1" cellpadding="4">
+    <div class="overflow-x-auto"><table class="plain-table">
         <thead>
             <tr>
                 <th>{{ __('platform.tag') }}</th><th>{{ __('platform.ref') }}</th><th>{{ __('platform.created') }}</th>
@@ -41,7 +41,8 @@
                 <tr><td colspan="7">{{ __('platform.empty') }}</td></tr>
             @endforelse
         </tbody>
-    </table>
+    </table></div>
     {{ $stores->links() }}
+</main>
 </body>
 </html>
