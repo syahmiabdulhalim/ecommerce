@@ -16,7 +16,7 @@ class PageAdminController extends Controller
 
         return Inertia::render('Pages/Index', ['pages' => collect(Page::KEYS)->map(fn ($k) => [
             'key' => $k, 'title' => $pages[$k]->title ?? $k, 'filled' => filled(trim($pages[$k]->body ?? '')), 'editUrl' => route('admin.pages.edit', $k),
-            'viewUrl' => $k === 'contact' ? route('store.contact') : route('store.page', $k),
+            'viewUrl' => route('admin.pages.show', $k),
         ])->all()]);
     }
 
@@ -24,7 +24,13 @@ class PageAdminController extends Controller
     {
         $p = Page::where('key', $key)->first();
 
-        return Inertia::render('Pages/Edit', ['pageKey' => $key, 'page' => ['title' => $p->title ?? '', 'body' => $p->body ?? ''], 'indexUrl' => route('admin.pages.index'), 'saveUrl' => route('admin.pages.update', $key)]);
+        return Inertia::render('Pages/Edit', ['pageKey' => $key, 'page' => ['title' => $p->title ?? '', 'body' => $p->body ?? ''], 'indexUrl' => route('admin.pages.index'), 'saveUrl' => route('admin.pages.update', $key),
+            'editUrl' => route('admin.pages.edit', $key), 'shopUrl' => $key === 'contact' ? route('store.contact') : route('store.page', $key)]);
+    }
+
+    public function show(string $key)
+    {
+        return $this->edit($key)->with('readonly', true);
     }
 
     public function update(Request $request, string $key)

@@ -3,17 +3,28 @@ import { Link, useForm } from '@inertiajs/vue3';
 import Field from '../../Components/Field.vue';
 import { t } from '../../i18n';
 
-const props = defineProps({ pageKey: String, page: Object, indexUrl: String, saveUrl: String });
+const props = defineProps({ pageKey: String, page: Object, indexUrl: String, saveUrl: String, editUrl: String, shopUrl: String, readonly: Boolean });
 const form = useForm({ title: props.page.title, body: props.page.body });
 const submit = () => form.put(props.saveUrl, { preserveScroll: true });
 </script>
 
 <template>
-    <h1 class="mb-8">{{ t('pages.names.' + pageKey) }}</h1>
-    <form class="adm-panel max-w-2xl" @submit.prevent="submit">
-        <Field :label="t('pages.page_title')" :error="form.errors.title"><input v-model="form.title" class="input" /></Field>
-        <Field :label="t('pages.body')" :error="form.errors.body"><textarea v-model="form.body" rows="14" class="input" /></Field>
+    <div class="adm-head max-w-2xl">
+        <h1>{{ readonly ? t('pages.view', { name: t('pages.names.' + pageKey) }) : t('pages.names.' + pageKey) }}</h1>
         <div class="adm-actions">
+            <a :href="shopUrl" target="_blank" rel="noopener" class="link">{{ t('common.view_store') }}</a>
+            <template v-if="readonly">
+                <Link :href="indexUrl" class="link">{{ t('common.back') }}</Link>
+                <Link :href="editUrl" class="btn">{{ t('common.edit') }}</Link>
+            </template>
+        </div>
+    </div>
+    <form class="adm-panel max-w-2xl" @submit.prevent="submit">
+        <fieldset :disabled="readonly" class="contents">
+            <Field :label="t('pages.page_title')" :error="form.errors.title"><input v-model="form.title" class="input" /></Field>
+            <Field :label="t('pages.body')" :error="form.errors.body"><textarea v-model="form.body" rows="14" class="input" /></Field>
+        </fieldset>
+        <div v-if="!readonly" class="adm-actions">
             <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
             <Link :href="indexUrl" class="link">{{ t('common.cancel') }}</Link>
         </div>

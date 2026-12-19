@@ -3,7 +3,7 @@ import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { t } from '../../i18n';
 import { askDelete } from '../../confirm';
 
-const props = defineProps({ category: Object, parents: Array, urls: Object });
+const props = defineProps({ category: Object, parents: Array, urls: Object, readonly: Boolean });
 const c = props.category;
 const canEdit = usePage().props.can['manage-catalog'];
 const form = useForm({ name: c?.name ?? '', description: c?.description ?? '', parent_id: c?.parent_id ?? null, sort: c?.sort ?? 0, is_active: c?.is_active ?? true });
@@ -12,8 +12,18 @@ const destroy = () => askDelete(() => router.delete(props.urls.destroy));
 </script>
 
 <template>
-    <h1 class="mb-8">{{ c ? t('categories.edit') : t('categories.new') }}</h1>
+    <div class="adm-head max-w-xl">
+        <h1>{{ readonly ? t('categories.view') : c ? t('categories.edit') : t('categories.new') }}</h1>
+        <div class="adm-actions">
+            <a v-if="urls.shop" :href="urls.shop" target="_blank" rel="noopener" class="link">{{ t('common.view_store') }}</a>
+            <template v-if="readonly">
+                <Link :href="urls.index" class="link">{{ t('common.back') }}</Link>
+                <Link v-if="canEdit" :href="urls.edit" class="btn">{{ t('common.edit') }}</Link>
+            </template>
+        </div>
+    </div>
     <form class="adm-panel max-w-xl gap-5" @submit.prevent="submit">
+    <fieldset :disabled="readonly" class="contents">
         <label class="adm-field">{{ t('common.name') }}
             <input v-model="form.name" required class="input" />
             <span v-if="form.errors.name" class="error">{{ form.errors.name }}</span>
@@ -34,7 +44,8 @@ const destroy = () => askDelete(() => router.delete(props.urls.destroy));
             <span v-if="form.errors.sort" class="error">{{ form.errors.sort }}</span>
         </label>
         <label class="adm-check"><input class="check" v-model="form.is_active" type="checkbox" /> {{ t('categories.active') }}</label>
-        <div class="adm-actions">
+    </fieldset>
+        <div v-if="!readonly" class="adm-actions">
             <button v-if="canEdit" class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
             <Link :href="urls.index" class="link">{{ t('common.cancel') }}</Link>
             <button v-if="c && canEdit" type="button" class="link ml-auto text-error" @click="destroy">{{ t('common.delete') }}</button>

@@ -55,6 +55,7 @@ Route::middleware(['auth', 'store.member', 'admin.readonly', HandleInertiaReques
     Route::get('/', DashboardController::class)->name('home');
 
     Route::get('products', [AdminProductController::class, 'index'])->name('products.index');
+    Route::get('products/{id}', [AdminProductController::class, 'show'])->whereNumber('id')->name('products.show');
     Route::middleware('can:manage-catalog')->group(function () {
         Route::get('products/create', [AdminProductController::class, 'create'])->name('products.create');
         Route::post('products', [AdminProductController::class, 'store'])->name('products.store');
@@ -71,6 +72,7 @@ Route::middleware(['auth', 'store.member', 'admin.readonly', HandleInertiaReques
         Route::delete('categories/{id}', [AdminCategoryController::class, 'destroy'])->whereNumber('id')->name('categories.destroy');
     });
     Route::get('categories', [AdminCategoryController::class, 'index'])->name('categories.index');
+    Route::get('categories/{id}', [AdminCategoryController::class, 'show'])->whereNumber('id')->name('categories.show');
 
     Route::get('orders', [AdminOrderController::class, 'index'])->name('orders.index');
     Route::get('orders/{id}', [AdminOrderController::class, 'show'])->whereNumber('id')->name('orders.show');
@@ -98,6 +100,7 @@ Route::middleware(['auth', 'store.member', 'admin.readonly', HandleInertiaReques
 
         $keys = implode('|', Page::KEYS);
         Route::get('pages', [PageAdminController::class, 'index'])->name('pages.index');
+        Route::get('pages/{key}/view', [PageAdminController::class, 'show'])->where('key', $keys)->name('pages.show');
         Route::get('pages/{key}', [PageAdminController::class, 'edit'])->where('key', $keys)->name('pages.edit');
         Route::put('pages/{key}', [PageAdminController::class, 'update'])->where('key', $keys)->name('pages.update');
 

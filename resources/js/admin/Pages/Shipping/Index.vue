@@ -12,8 +12,10 @@ const blank = { name: '', type: 'delivery', fee: '0', eta_text: '', pickup_addre
 const editing = ref(null);
 const form = useForm({ ...blank });
 const open = ref(false);
-const edit = (z) => { editing.value = z; form.clearErrors(); Object.assign(form, { ...blank, ...z }); open.value = true; };
-const reset = () => { editing.value = null; form.clearErrors(); Object.assign(form, blank); };
+const viewing = ref(false);
+const edit = (z) => { viewing.value = false; editing.value = z; form.clearErrors(); Object.assign(form, { ...blank, ...z }); open.value = true; };
+const view = (z) => { edit(z); viewing.value = true; };
+const reset = () => { viewing.value = false; editing.value = null; form.clearErrors(); Object.assign(form, blank); };
 const add = () => { reset(); open.value = true; };
 const opts = { preserveScroll: true, onSuccess: () => { open.value = false; reset(); } };
 // a full page load that carries this form's errors (no Inertia round trip) opens the dialog with them
@@ -33,11 +35,12 @@ const destroy = (z) => askDelete(() => router.delete(z.destroyUrl, { preserveScr
         <li v-for="z in zones" :key="z.id" class="adm-row">
             <span><span class="font-medium">{{ z.name }}</span> <span class="tabular-nums text-muted">· {{ t('shipping.' + z.type) }} · {{ z.fee }}<template v-if="z.eta_text"> · {{ z.eta_text }}</template></span>
                 <span v-if="!z.is_active" class="tag-out ml-2 text-xs">{{ t('shipping.inactive') }}</span></span>
-            <RowActions :name="z.name" :on-edit="() => edit(z)" :on-delete="() => destroy(z)" />
+            <RowActions :name="z.name" :on-view="() => view(z)" :on-edit="() => edit(z)" :on-delete="() => destroy(z)" />
         </li>
     </ul>
-    <Dialog :open="open" :title="editing ? `${t('shipping.edit')}: ${editing.name}` : t('shipping.add')" @close="open = false">
+    <Dialog :open="open" :title="editing ? `${t(viewing ? 'shipping.view' : 'shipping.edit')}: ${editing.name}` : t('shipping.add')" @close="open = false">
     <form class="grid gap-5" @submit.prevent="submit">
+        <fieldset :disabled="viewing" class="contents">
         <Field :label="t('common.name')" :error="form.errors.name"><input v-model="form.name" class="input" /></Field>
         <Field :label="t('shipping.type')" :error="form.errors.type">
             <select v-model="form.type" class="input"><option value="delivery">{{ t('shipping.delivery') }}</option><option value="pickup">{{ t('shipping.pickup') }}</option></select>
@@ -50,7 +53,12 @@ const destroy = (z) => askDelete(() => router.delete(z.destroyUrl, { preserveScr
         </template>
         <Field :label="t('common.sort')" :error="form.errors.sort"><input v-model="form.sort" type="number" class="input" /></Field>
         <label class="adm-check"><input class="check" v-model="form.is_active" type="checkbox" /> {{ t('shipping.active') }}</label>
-        <div class="adm-actions">
+        </fieldset>
+        <div v-if="viewing" class="adm-actions">
+            <button type="button" class="btn" @click="viewing = false">{{ t('common.edit') }}</button>
+            <button type="button" class="link" @click="open = false">{{ t('common.close') }}</button>
+        </div>
+        <div v-else class="adm-actions">
             <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('common.save') }}</button>
             <button type="button" class="link" @click="open = false">{{ t('common.cancel') }}</button>
         </div>

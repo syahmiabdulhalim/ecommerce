@@ -63,4 +63,26 @@ class CategoryAdminTest extends AdminTestCase
             ->assertSessionHasErrors(['name', 'sort', 'parent_id', 'description']);
         $this->actingAs($this->userWithRole('owner'))->post($this->url('/categories'), ['name' => str_repeat('n', 300), 'sort' => 0])->assertSessionHasErrors('name');
     }
+
+    public function test_view_renders_the_edit_form_read_only_for_every_role(): void
+    {
+        app(CurrentStore::class)->set($this->store);
+        $c = Category::factory()->create();
+        $owner = $this->userWithRole('owner');
+        $edit = $this->actingAs($owner)->get($this->url("/categories/{$c->id}/edit"))->viewData('page')['props'];
+        $show = $this->actingAs($owner)->get($this->url("/categories/{$c->id}"))->assertInertia(fn (Assert $a) => $a->component('Categories/Edit')->where('readonly', true))->viewData('page')['props'];
+        foreach (['category', 'parents', 'urls'] as $k) {
+            $this->assertSame($edit[$k], $show[$k], $k);
+        }
+
+        $viewer = $this->userWithRole('viewer');
+        $this->actingAs($viewer)->get($this->url("/categories/{$c->id}"))->assertOk();
+        $this->actingAs($viewer)->put($this->url("/categories/{$c->id}"), ['name' => 'X', 'sort' => 0])->assertForbidden();
+        $this->actingAs($viewer)->delete($this->url("/categories/{$c->id}"))->assertForbidden();
+
+        $this->actingAs($owner)->get($this->url('/categories/999999'))->assertNotFound();
+        app(CurrentStore::class)->set(Store::factory()->create());
+        $foreign = Category::factory()->create();
+        $this->actingAs($owner)->get($this->url("/categories/{$foreign->id}"))->assertNotFound();
+    }
 }

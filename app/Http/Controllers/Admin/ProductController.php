@@ -63,7 +63,7 @@ class ProductController extends Controller
                     'variants' => $p->variants->map(fn ($v) => ['id' => $v->id, 'name' => $v->name, 'stock' => $v->stock, 'low' => $v->stock <= $v->low_stock_threshold, 'out' => $v->stock <= 0])->all(),
                     'editUrl' => route('admin.products.edit', $p->id),
                     'destroyUrl' => route('admin.products.destroy', $p->id),
-                    'viewUrl' => $p->status === 'active' ? route('store.product', $p->slug) : null,
+                    'viewUrl' => route('admin.products.show', $p->id),
                 ];
             }),
         ]);
@@ -91,6 +91,12 @@ class ProductController extends Controller
             'categories' => $this->categoryOptions(),
             'urls' => $this->editUrls($p),
         ]);
+    }
+
+    // View = the edit form, read-only; open to every admin role
+    public function show(int $id)
+    {
+        return $this->edit($id)->with('readonly', true);
     }
 
     public function store(ProductRequest $request, ImageStore $images)
@@ -274,7 +280,8 @@ class ProductController extends Controller
 
     private function editUrls(?Product $p = null): array
     {
-        return ['index' => route('admin.products.index'), 'save' => $p ? route('admin.products.update', $p->id) : route('admin.products.store'), 'destroy' => $p ? route('admin.products.destroy', $p->id) : null];
+        return ['index' => route('admin.products.index'), 'save' => $p ? route('admin.products.update', $p->id) : route('admin.products.store'), 'destroy' => $p ? route('admin.products.destroy', $p->id) : null,
+            'edit' => $p ? route('admin.products.edit', $p->id) : null, 'shop' => $p?->status === 'active' ? route('store.product', $p->slug) : null];
     }
 
     private function categoryOptions(): array

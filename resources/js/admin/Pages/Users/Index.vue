@@ -10,6 +10,9 @@ import { t } from '../../i18n';
 const props = defineProps({ users: Array, me: Number, storeUrl: String, created: Object });
 const form = useForm({ name: '', email: '', role: 'staff' });
 const open = ref(false);
+const viewing = ref(false);
+const add = () => { form.reset(); form.clearErrors(); viewing.value = false; open.value = true; };
+const view = (u) => { form.clearErrors(); Object.assign(form, { name: u.name, email: u.email, role: u.role }); viewing.value = true; open.value = true; };
 const submit = () => form.post(props.storeUrl, { preserveScroll: true, onSuccess: () => { form.reset(); open.value = false; } });
 const destroy = (u) => askDelete(() => router.delete(u.destroyUrl, { preserveScroll: true }));
 // a full page load that carries this form's errors opens the dialog with them
@@ -20,7 +23,7 @@ if (Object.keys(loaded).length) { form.setError(loaded); open.value = true; }
 <template>
     <div class="adm-head">
         <h1>{{ t('users.title') }}</h1>
-        <button type="button" class="btn" @click="form.clearErrors(); open = true">{{ t('users.add') }}</button>
+        <button type="button" class="btn" @click="add">{{ t('users.add') }}</button>
     </div>
     <div v-if="created" class="notice mb-8 max-w-3xl" role="status">
         <p>{{ t('users.created_notice') }}</p>
@@ -29,17 +32,22 @@ if (Object.keys(loaded).length) { form.setError(loaded); open.value = true; }
     <ul class="rows mb-12 max-w-3xl">
         <li v-for="u in users" :key="u.id" class="adm-row">
             <span><span class="font-medium">{{ u.name }}</span> <span class="text-muted">· {{ u.email }} · {{ t('users.role_' + u.role) }}</span></span>
-            <RowActions :name="u.name" :on-delete="u.id !== me && u.role !== 'owner' ? () => destroy(u) : undefined" />
+            <RowActions :name="u.name" :on-view="() => view(u)" :on-delete="u.id !== me && u.role !== 'owner' ? () => destroy(u) : undefined" />
         </li>
     </ul>
-    <Dialog :open="open" :title="t('users.add')" @close="open = false">
+    <Dialog :open="open" :title="viewing ? `${t('users.view')}: ${form.name}` : t('users.add')" @close="open = false">
     <form class="grid gap-5" @submit.prevent="submit">
+        <fieldset :disabled="viewing" class="contents">
         <Field :label="t('common.name')" :error="form.errors.name"><input v-model="form.name" class="input" /></Field>
         <Field :label="t('email')" :error="form.errors.email"><input v-model="form.email" type="email" class="input" /></Field>
         <Field :label="t('users.role')" :error="form.errors.role">
-            <select v-model="form.role" class="input"><option value="staff">{{ t('users.role_staff') }}</option><option value="viewer">{{ t('users.role_viewer') }}</option></select>
+            <select v-model="form.role" class="input"><option v-if="form.role === 'owner'" value="owner">{{ t('users.role_owner') }}</option><option value="staff">{{ t('users.role_staff') }}</option><option value="viewer">{{ t('users.role_viewer') }}</option></select>
         </Field>
-        <div class="adm-actions">
+        </fieldset>
+        <div v-if="viewing" class="adm-actions">
+            <button type="button" class="link" @click="open = false">{{ t('common.close') }}</button>
+        </div>
+        <div v-else class="adm-actions">
             <button class="btn" :disabled="form.processing">{{ form.processing ? t('common.saving') : t('users.add') }}</button>
             <button type="button" class="link" @click="open = false">{{ t('common.cancel') }}</button>
         </div>

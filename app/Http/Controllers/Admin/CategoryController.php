@@ -19,7 +19,7 @@ class CategoryController extends Controller
             'sort' => $c->sort, 'is_active' => $c->is_active, 'products' => $c->products_count,
             'editUrl' => route('admin.categories.edit', $c->id),
             'destroyUrl' => route('admin.categories.destroy', $c->id),
-            'viewUrl' => $c->is_active ? route('store.category', $c->slug) : null,
+            'viewUrl' => route('admin.categories.show', $c->id),
         ])->values()]);
     }
 
@@ -37,6 +37,12 @@ class CategoryController extends Controller
             'parents' => $this->parents($c),
             'urls' => $this->urls($c),
         ]);
+    }
+
+    // View = the edit form, read-only; open to every admin role
+    public function show(int $id)
+    {
+        return $this->edit($id)->with('readonly', true);
     }
 
     public function store(Request $request)
@@ -63,7 +69,8 @@ class CategoryController extends Controller
 
     private function urls(?Category $c = null): array
     {
-        return ['index' => route('admin.categories.index'), 'save' => $c ? route('admin.categories.update', $c->id) : route('admin.categories.store'), 'destroy' => $c ? route('admin.categories.destroy', $c->id) : null];
+        return ['index' => route('admin.categories.index'), 'save' => $c ? route('admin.categories.update', $c->id) : route('admin.categories.store'), 'destroy' => $c ? route('admin.categories.destroy', $c->id) : null,
+            'edit' => $c ? route('admin.categories.edit', $c->id) : null, 'shop' => $c?->is_active ? route('store.category', $c->slug) : null];
     }
 
     private function validated(Request $request, ?Category $self = null): array

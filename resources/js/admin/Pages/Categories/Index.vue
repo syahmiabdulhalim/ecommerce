@@ -20,7 +20,7 @@ const destroy = (c) => askDelete(() => router.delete(c.destroyUrl, { preserveScr
         <li v-for="c in categories" :key="c.id" class="adm-row">
             <span class="adm-row__main"><span><Link :href="c.editUrl" class="font-medium underline underline-offset-4">{{ c.name }}</Link><span v-if="c.parent" class="text-muted"> · {{ c.parent }}</span></span>
             <span class="text-sm tabular-nums text-muted">{{ t('categories.products', { count: c.products }) }} · #{{ c.sort }}</span></span>
-            <RowActions :name="c.name" :view="c.viewUrl" external :edit="canEdit ? c.editUrl : null" :on-delete="canEdit ? () => destroy(c) : undefined" />
+            <RowActions :name="c.name" :view="c.viewUrl" :edit="canEdit ? c.editUrl : null" :on-delete="canEdit ? () => destroy(c) : undefined" />
         </li>
     </ul>
 </template>

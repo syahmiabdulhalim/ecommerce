@@ -92,7 +92,7 @@ const saveStock = () => {
                     </div>
                     <p v-if="p.variants.length > 1" class="pt-0.5 text-left text-xs text-muted">{{ t('products.stock_total', { n: p.variants.reduce((n, v) => n + v.stock, 0) }) }}</p>
                 </td>
-                <td class="adm-actions-cell"><RowActions :name="p.name" :view="p.viewUrl" external :edit="canEdit ? p.editUrl : null" :on-delete="canEdit ? () => destroy(p) : undefined" /></td>
+                <td class="adm-actions-cell"><RowActions :name="p.name" :view="p.viewUrl" :edit="canEdit ? p.editUrl : null" :on-delete="canEdit ? () => destroy(p) : undefined" /></td>
             </tr>
         </tbody>
     </table>
