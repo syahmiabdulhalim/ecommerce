@@ -21,7 +21,7 @@ class ImageStore
         // mimetypes sniffs file content, not the client extension.
         Validator::make(['image' => $file], [
             'image' => ['required', 'file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120'],
-        ], ['image.*' => __('The image must be a JPEG, PNG or WebP file of at most 5 MB.')])->validate();
+        ], ['image.*' => __('images.invalid')])->validate();
 
         $manager = ImageManager::usingDriver(Driver::class);
         $base = Str::uuid()->toString();
