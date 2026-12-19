@@ -8,7 +8,7 @@ const form = useForm({ email: '', password: '' });
 
 <template>
     <main class="adm-main">
-        <form class="mx-auto grid max-w-sm gap-6 pt-8 md:pt-16" @submit.prevent="form.post($page.url)">
+        <form class="adm-panel mx-auto mt-8 max-w-sm md:mt-16" @submit.prevent="form.post($page.url)">
             <div class="grid gap-2">
                 <p class="meta">{{ $page.props.store.name }}</p>
                 <h1>{{ t('login_title') }}</h1>

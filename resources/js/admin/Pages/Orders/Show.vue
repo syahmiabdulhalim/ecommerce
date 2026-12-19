@@ -1,6 +1,8 @@
 <script setup>
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
+import Dialog from '../../Components/Dialog.vue';
+import { ask } from '../../confirm';
 import { t } from '../../i18n';
 
 const props = defineProps({ order: Object, history: Array, whatsappUrl: String, canConfirm: Boolean, canCancel: Boolean, nextStatuses: Object, isCancelled: Boolean, urls: Object });
@@ -9,9 +11,17 @@ const canManage = page.props.can['manage-orders'];
 const o = props.order;
 const errors = computed(() => page.props.errors);
 const post = (url) => router.post(url, {}, { preserveScroll: true });
-const cancel = () => confirm(t('orders.confirm_cancel')) && post(props.urls.cancel);
+const askCancel = (run) => ask({ title: t('orders.cancel_order'), message: t('orders.confirm_cancel'), yes: t('orders.cancel_order'), no: t('orders.keep_order') }, run);
+const cancel = () => askCancel(() => post(props.urls.cancel));
 const status = useForm({ status: '' });
+const saveStatus = () => status.patch(props.urls.status, { preserveScroll: true });
+const changeStatus = () => (status.status === 'cancelled' ? askCancel(saveStatus) : saveStatus());
 const tracking = useForm({ tracking_company: o.tracking_company ?? '', tracking_number: o.tracking_number ?? '' });
+// tracking opens in a dialog; a full page load with its errors opens it with them
+const trackingOpen = ref(false);
+const trackingLoaded = Object.fromEntries(Object.entries(page.props.errors ?? {}).filter(([k]) => k in tracking.data()));
+if (Object.keys(trackingLoaded).length) { tracking.setError(trackingLoaded); trackingOpen.value = true; }
+const saveTracking = () => tracking.put(props.urls.tracking, { preserveScroll: true, onSuccess: () => (trackingOpen.value = false) });
 const note = useForm({ internal_notes: o.internal_notes ?? '' });
 </script>
 
@@ -66,7 +76,7 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
             </section>
         </div>
 
-        <section v-if="canManage" class="grid gap-8 border-t border-rule pt-8">
+        <section v-if="canManage" class="adm-panel">
             <h2>{{ t('orders.actions') }}</h2>
             <div class="adm-actions">
                 <button v-if="canConfirm" class="btn" @click="post(urls.confirm)">{{ t('orders.confirm') }}</button>
@@ -75,18 +85,20 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
                 <button v-if="canCancel" class="link text-error" @click="cancel">{{ t('orders.cancel_order') }}</button>
             </div>
 
-            <form v-if="Object.keys(nextStatuses).length" class="flex flex-wrap items-end gap-x-6 gap-y-2" @submit.prevent="status.patch(urls.status, { preserveScroll: true })">
+            <form v-if="Object.keys(nextStatuses).length" class="flex flex-wrap items-end gap-x-6 gap-y-2" @submit.prevent="changeStatus">
                 <label class="adm-field w-full sm:w-64">{{ t('orders.change_status') }}
                     <select v-model="status.status" class="input">
                         <option value="">{{ t('orders.choose_status') }}</option>
                         <option v-for="(l, k) in nextStatuses" :key="k" :value="k">{{ l }}</option>
                     </select>
                 </label>
-                <button class="link" :disabled="status.processing">{{ t('orders.update_status') }}</button>
+                <button class="btn btn-2" :disabled="status.processing">{{ t('orders.update_status') }}</button>
                 <span v-if="status.errors.status || errors.status" class="error w-full">{{ status.errors.status || errors.status }}</span>
             </form>
 
-            <form v-if="!isCancelled" class="grid items-end gap-x-6 gap-y-4 md:grid-cols-[1fr_1fr_auto]" @submit.prevent="tracking.put(urls.tracking, { preserveScroll: true })">
+            <div v-if="!isCancelled"><button type="button" class="btn btn-2" @click="tracking.clearErrors(); trackingOpen = true">{{ order.tracking_number ? t('orders.edit_tracking') : t('orders.add_tracking') }}</button></div>
+            <Dialog :open="trackingOpen" :title="t('orders.tracking')" @close="trackingOpen = false">
+            <form class="grid gap-5" @submit.prevent="saveTracking">
                 <label class="adm-field">{{ t('orders.tracking_company') }}
                     <input v-model="tracking.tracking_company" maxlength="60" class="input" />
                     <span v-if="tracking.errors.tracking_company" class="error">{{ tracking.errors.tracking_company }}</span>
@@ -95,8 +107,12 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
                     <input v-model="tracking.tracking_number" maxlength="60" class="input" />
                     <span v-if="tracking.errors.tracking_number" class="error">{{ tracking.errors.tracking_number }}</span>
                 </label>
-                <div><button class="link" :disabled="tracking.processing">{{ t('orders.save_tracking') }}</button></div>
+                <div class="adm-actions">
+                    <button class="btn" :disabled="tracking.processing">{{ tracking.processing ? t('common.saving') : t('orders.save_tracking') }}</button>
+                    <button type="button" class="link" @click="trackingOpen = false">{{ t('common.cancel') }}</button>
+                </div>
             </form>
+            </Dialog>
 
             <form class="grid gap-2" @submit.prevent="note.put(urls.notes, { preserveScroll: true })">
                 <label class="adm-field">

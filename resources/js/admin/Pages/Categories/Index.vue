@@ -1,9 +1,13 @@
 <script setup>
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link, router, usePage } from '@inertiajs/vue3';
+import RowActions from '../../Components/RowActions.vue';
+import { askDelete } from '../../confirm';
 import { t } from '../../i18n';
 
 defineProps({ categories: Array, urls: Object });
 const page = usePage();
+const canEdit = page.props.can['manage-catalog'];
+const destroy = (c) => askDelete(() => router.delete(c.destroyUrl, { preserveScroll: true }));
 </script>
 
 <template>
@@ -13,9 +17,10 @@ const page = usePage();
     </div>
     <p v-if="!categories.length" class="meta">{{ t('categories.empty') }}</p>
     <ul v-else class="rows max-w-3xl">
-        <li v-for="c in categories" :key="c.id" class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <span><Link :href="c.editUrl" class="font-medium underline underline-offset-4">{{ c.name }}</Link><span v-if="c.parent" class="text-muted"> · {{ c.parent }}</span></span>
-            <span class="text-sm tabular-nums text-muted">{{ t('categories.products', { count: c.products }) }} · #{{ c.sort }}</span>
+        <li v-for="c in categories" :key="c.id" class="adm-row">
+            <span class="adm-row__main"><span><Link :href="c.editUrl" class="font-medium underline underline-offset-4">{{ c.name }}</Link><span v-if="c.parent" class="text-muted"> · {{ c.parent }}</span></span>
+            <span class="text-sm tabular-nums text-muted">{{ t('categories.products', { count: c.products }) }} · #{{ c.sort }}</span></span>
+            <RowActions :name="c.name" :view="c.viewUrl" external :edit="canEdit ? c.editUrl : null" :on-delete="canEdit ? () => destroy(c) : undefined" />
         </li>
     </ul>
 </template>

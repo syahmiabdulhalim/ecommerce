@@ -17,7 +17,7 @@
         @endforeach
     </p>
 
-    <div class="overflow-x-auto"><table class="plain-table">
+    <div class="sheet overflow-x-auto"><table class="plain-table">
         <thead>
             <tr>
                 <th>{{ __('platform.tag') }}</th><th>{{ __('platform.ref') }}</th><th>{{ __('platform.created') }}</th>

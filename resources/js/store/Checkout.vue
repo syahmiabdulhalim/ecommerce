@@ -116,7 +116,7 @@ const cls = (k) => `${input} ${err(k) ? 'is-invalid' : ''}`;
             </div>
 
             <form v-show="step === 'form'" class="grid gap-12" novalidate @submit.prevent="review">
-                <fieldset class="grid gap-6">
+                <fieldset class="grid gap-5">
                     <legend class="text-2xl font-display font-bold mb-2">{{ t('your_details') }}</legend>
                     <label class="block"><span class="field-label">{{ t('buyer_name') }}</span>
                         <input v-model="f.buyer_name" :class="cls('buyer_name')" autocomplete="name" required :aria-invalid="!!err('buyer_name')">
@@ -130,7 +130,7 @@ const cls = (k) => `${input} ${err(k) ? 'is-invalid' : ''}`;
                         <span v-if="err('buyer_email')" class="error" role="alert">{{ err('buyer_email') }}</span></label>
                 </fieldset>
 
-                <fieldset class="grid gap-6">
+                <fieldset class="grid gap-5">
                     <legend class="text-2xl font-display font-bold mb-2">{{ t('area') }}</legend>
                     <label class="block"><span class="field-label">{{ t('area') }}</span>
                         <select :class="cls('zone_id')" :value="cart.zone ?? ''" required @change="setZone($event.target.value ? Number($event.target.value) : null)">
@@ -150,7 +150,7 @@ const cls = (k) => `${input} ${err(k) ? 'is-invalid' : ''}`;
                         <textarea v-model="f.notes" rows="2" :class="cls('notes')"></textarea></label>
                 </fieldset>
 
-                <fieldset class="grid gap-6">
+                <fieldset class="grid gap-5">
                     <label class="flex min-h-11 items-center gap-3"><input v-model="f.giftOn" type="checkbox" class="check"> <span class="field-label">{{ t('recipient_toggle') }}</span></label>
                     <template v-if="f.giftOn">
                         <label class="block"><span class="field-label">{{ t('recipient_name') }}</span>

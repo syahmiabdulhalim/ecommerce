@@ -11,6 +11,7 @@ use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Models\Store;
 use App\Support\CurrentStore;
+use App\Support\Money;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -321,5 +322,44 @@ class ProductAdminTest extends AdminTestCase
     public function test_array_search_term_does_not_crash_listing(): void
     {
         $this->actingAs($this->userWithRole('owner'))->get($this->url('/products?q[]=x'))->assertOk();
+    }
+
+    public function test_index_pages_by_eight(): void
+    {
+        $this->scope();
+        Product::factory()->count(11)->create();
+        $total = Product::count();
+        $last = (int) ceil($total / 8);
+        $owner = $this->userWithRole('owner');
+
+        $this->actingAs($owner)->get($this->url('/products'))->assertInertia(fn (Assert $a) => $a->has('products.data', 8)->where('products.total', $total)->where('products.per_page', 8));
+        $this->actingAs($owner)->get($this->url("/products?page=$last"))->assertInertia(fn (Assert $a) => $a->has('products.data', $total - 8 * ($last - 1)));
+    }
+
+    public function test_index_rows_carry_sale_price_categories_and_sold(): void
+    {
+        $this->scope();
+        $p = Product::factory()->create(['name' => 'Zest Rice', 'sku' => 'ZR-1', 'price_minor' => 100000, 'sale_price_minor' => 80000]);
+        $plain = Product::factory()->create(['name' => 'Zest Oil', 'price_minor' => 50000]);
+        $p->syncCategories([Category::factory()->create(['name' => 'B'])->id, Category::factory()->create(['name' => 'A'])->id, Category::factory()->create(['name' => 'C'])->id]);
+        $p->variants()->first()->update(['stock' => 0]);
+        $order = function (array $attrs, int $qty) use ($p) {
+            $o = Order::create($attrs + ['number' => 'ORD-'.Str::upper(Str::random(6)), 'status' => 'paid', 'buyer_name' => 'A', 'buyer_phone' => '+2207012345',
+                'shipping_snapshot' => [], 'subtotal_minor' => 100, 'shipping_minor' => 0, 'total_minor' => 100, 'currency_code' => 'GMD', 'payment_method_key' => 'wave', 'idempotency_key' => (string) Str::uuid()]);
+            $o->items()->create(['product_id' => $p->id, 'product_name' => 'x', 'variant_name' => 'D', 'unit_price_minor' => 100, 'qty' => $qty, 'line_total_minor' => 100 * $qty]);
+        };
+        $order(['confirmed_at' => now()->subDays(2)], 3);
+        $order(['confirmed_at' => now()->subDays(1)], 4);
+        $order(['confirmed_at' => now()->subDays(40)], 5);
+        $order(['confirmed_at' => now(), 'cancelled_at' => now(), 'status' => 'cancelled'], 9);
+        $order(['status' => 'pending_payment'], 2);
+        $settings = $this->store->settings;
+
+        $this->actingAs($this->userWithRole('viewer'))->get($this->url('/products?q=Zest'))->assertInertia(fn (Assert $a) => $a
+            ->where('products.data.0.id', $plain->id)->where('products.data.0.regularPrice', null)->where('products.data.0.sold', 0)
+            ->where('products.data.0.price', Money::format(50000, $settings))->where('products.data.0.categories', [])
+            ->where('products.data.1.price', Money::format(80000, $settings))->where('products.data.1.regularPrice', Money::format(100000, $settings))
+            ->where('products.data.1.sku', 'ZR-1')->where('products.data.1.categories', ['A', 'B', 'C'])
+            ->where('products.data.1.sold', 7)->where('products.data.1.variants.0.out', true));
     }
 }

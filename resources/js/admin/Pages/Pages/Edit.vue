@@ -10,7 +10,7 @@ const submit = () => form.put(props.saveUrl, { preserveScroll: true });
 
 <template>
     <h1 class="mb-8">{{ t('pages.names.' + pageKey) }}</h1>
-    <form class="grid max-w-2xl gap-6" @submit.prevent="submit">
+    <form class="adm-panel max-w-2xl" @submit.prevent="submit">
         <Field :label="t('pages.page_title')" :error="form.errors.title"><input v-model="form.title" class="input" /></Field>
         <Field :label="t('pages.body')" :error="form.errors.body"><textarea v-model="form.body" rows="14" class="input" /></Field>
         <div class="adm-actions">

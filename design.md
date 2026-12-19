@@ -18,7 +18,8 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
   --color-mark: var(--accent, oklch(57% 0.215 29));  --color-mark-ink: var(--on-brand, oklch(97.5% 0.005 90));
   --color-focus: oklch(19% 0.022 266);
   --font-display: "Radio Canada Big", ui-sans-serif, system-ui, sans-serif;  --font-body: "Radio Canada", ui-sans-serif, system-ui, sans-serif;
-  --radius-card: 0;  --radius-pill: 0;
+  --color-line: color-mix(in oklab, var(--color-ink) 22%, transparent);  --color-line-strong: color-mix(in oklab, var(--color-ink) 45%, transparent);
+  --radius-control: 10px;  --radius-card: 14px;  --radius-pill: 999px;
 }
 ```
 - **Field** is the shop owner's brand colour (`--brand`, set per shop in `store/layouts/app.blade.php`), **mark** the owner's accent. Off a shop (demo landing, platform) they fall back to Grid's ultramarine and red. Never a literal colour past the token block.
@@ -27,10 +28,15 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 - The spacing scale, type scale (`--text-price` for GMD prices), easings and durations live in `tokens.css`.
 
 ## Controls
-- Primary: `.btn`, a square block of the field colour with field-ink text, 52px, radius 0. On pages with no shop (`.btn-ink`): ink with paper text. One filled primary style a page.
-- Secondary: `.link`, text with a 1px underline that thickens in the mark colour on hover, 44px hit target.
-- Inputs: `.input`, square, no box, a 1px `--color-muted` line beneath, 52px, focus ring 2px `--color-focus`.
-- Surfaces: no borders round boxes; a well is `--color-paper-2`; hairlines only between rows (`.rows`, `.sum`).
+Owner's decision, 2026-12-19: everything is rounded, forms are boxed and surfaces are white sheets with one soft shadow, on the storefront and the admin alike. This replaces Grid's radius-0, underline-only inputs and no-shadow rules; faces, colours, the field/mark mapping, one primary style and sentence case stand.
+- Radii: `--radius-control` 10px (buttons, inputs, selects, pager and tab items, chips), `--radius-card` 14px (cards, tables, row lists, receipt, panels, the hero and sales fields), `--radius-pill` (badges, counts, the floating WhatsApp ask). Nested radius = outer less the padding, never below 4. Full-bleed bands (footer, how-to-order band, demo banner) and the admin sidebar stay square.
+- Primary: `.btn`, the field colour with field-ink text, 48px, radius 10. On pages with no shop (`.btn-ink`): ink with paper text. One filled primary style a page.
+- Secondary: `.btn btn-2`, a white control with a `--color-line` border (search beside its input, update status). Quiet: `.link`, text with a 1px underline that thickens in the mark colour on hover, 44px hit target. Destructive actions are `.link text-error` and always ask `confirm()` first.
+- Inputs: `.input`, a white box, 1px `--color-line` border, radius 10, 48px; label above (`.field-label`/`.adm-field`, 500, a step smaller, ink-2), `.hint` below in muted, `.error` below in the error colour with an error border. Focus: border in the field colour plus a 3px ring of it at 25% (`--ring`), at once. Selects draw their chevron in `--color-muted` with gradients; checkboxes and radios take `accent-color` = field; textareas resize vertically. Fields sit 20px apart.
+- Surfaces: one sheet: `--color-surface`, radius 14, `--shadow-surface` (product cards, cart lines, checkout summary and other `.well`s, admin sidebar, tables, row lists, tab bar, receipt, `.sheet`). Never a sheet inside a sheet; inner lists lose their background and shadow. `.notice` stays a paper-2 panel, rounded.
+- Admin panels: every field group that stays on the page (product details, categories, variants, images; category, page and every settings form; the order's actions; login; filter bars) is an `.adm-panel`, the same white sheet, padding 24 (16 on phones), heading inside. Long forms are stacked panels; the Save row closes the last panel under a hairline. The product form goes two-column from 1200px (`.adm-edit`): details and variants (the last panel, with the Save row) on the left, a sticky 340px side column (status, categories, images) on the right; below 1200px it is one stack capped at 48rem. Inputs inside keep their own bordered box, never a shadow.
+- Dialogs: short admin forms (add/edit zone, add team member, order tracking) and every destructive confirmation open in `Components/Dialog.vue` (native `<dialog>`), centred on every screen, max 32rem (phones: 16px from the edges), radius 14, `--shadow-dialog`; the head and the actions row stay visible while the content scrolls. Focus goes to the first field (the safe button in a confirmation) and back to the opener on close; Esc, Close, Cancel and the backdrop close it. A danger confirmation uses `.btn-danger`.
+- Tables: header row on paper-2 with muted 500 labels, rows about 50px, hover on paper, numbers right-aligned and tabular. Status and stock states are `.adm-pill`s (active in the field colour, out of stock in ink). Pending bulk edits sit in a sticky white `.adm-savebar` under the table. On phones each row becomes its own rounded white card.
 
 ## Type
 - Heads: Radio Canada Big 700, sentence case, tracking -0.035em; prices in the display face (`.price`), poster size on the product page.

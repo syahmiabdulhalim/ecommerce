@@ -67,4 +67,15 @@ class CustomerAdminTest extends AdminTestCase
         $csv = $this->actingAs($this->userWithRole('owner'))->get($this->url('/customers/export'))->streamedContent();
         $this->assertStringNotContainsString('Foreign', $csv);
     }
+
+    public function test_index_pages_by_eight(): void
+    {
+        app(CurrentStore::class)->set($this->store);
+        foreach (range(10, 20) as $i) {
+            $this->order("+22070000$i", "Buyer $i", 1000);
+        }
+        $staff = $this->userWithRole('staff');
+        $this->actingAs($staff)->get($this->url('/customers'))->assertInertia(fn (Assert $p) => $p->has('customers.data', 8)->where('customers.total', 11)->where('customers.last_page', 2));
+        $this->actingAs($staff)->get($this->url('/customers?page=2'))->assertInertia(fn (Assert $p) => $p->has('customers.data', 3));
+    }
 }

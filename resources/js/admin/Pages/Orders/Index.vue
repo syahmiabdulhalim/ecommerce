@@ -1,6 +1,8 @@
 <script setup>
 import { Link, router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
+import RowActions from '../../Components/RowActions.vue';
+import Pager from '../../Components/Pager.vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ orders: Object, filters: Object, statuses: Object, urls: Object });
@@ -16,11 +18,11 @@ const apply = () => router.get(props.urls.index, { q: filter.q || undefined, sta
             <option value="">{{ t('common.all') }}</option>
             <option v-for="(label, key) in statuses" :key="key" :value="key">{{ label }}</option>
         </select>
-        <button class="link">{{ t('common.search') }}</button>
+        <button class="btn btn-2">{{ t('common.search') }}</button>
     </form>
     <p v-if="!orders.data.length" class="meta">{{ filters.q || filters.status ? t('orders.empty_filtered') : t('orders.empty') }}</p>
     <table v-else class="adm-table">
-        <thead><tr><th>#</th><th>{{ t('orders.buyer') }}</th><th>{{ t('common.status') }}</th><th class="num">{{ t('orders.total') }}</th><th>{{ t('orders.placed') }}</th></tr></thead>
+        <thead><tr><th>#</th><th>{{ t('orders.buyer') }}</th><th>{{ t('common.status') }}</th><th class="num">{{ t('orders.total') }}</th><th>{{ t('orders.placed') }}</th><th class="num">{{ t('common.actions') }}</th></tr></thead>
         <tbody>
             <tr v-for="o in orders.data" :key="o.id">
                 <td><Link :href="o.url" class="font-medium underline underline-offset-4">{{ o.number }}</Link></td>
@@ -28,12 +30,9 @@ const apply = () => router.get(props.urls.index, { q: filter.q || undefined, sta
                 <td :data-label="t('common.status')" :class="{ 'font-medium': o.status === 'pending_payment' }">{{ statuses[o.status] }}</td>
                 <td :data-label="t('orders.total')" class="num">{{ o.total }}</td>
                 <td :data-label="t('orders.placed')" class="whitespace-nowrap text-muted">{{ o.created_at }}</td>
+                <td class="adm-actions-cell"><RowActions :name="o.number" :view="o.url" /></td>
             </tr>
         </tbody>
     </table>
-    <nav v-if="orders.last_page > 1" class="adm-pager">
-        <template v-for="(l, i) in orders.links" :key="i">
-            <Link v-if="l.url" :href="l.url" :class="{ 'is-active': l.active }" v-html="l.label" />
-        </template>
-    </nav>
+    <Pager :page="orders" :label="t('common.pages')" />
 </template>

@@ -11,9 +11,9 @@ const submit = () => form.post(props.saveUrl, { preserveScroll: true });
 
 <template>
     <SettingsTabs :tabs="tabs" :current="section" />
-    <form class="grid max-w-xl gap-6" @submit.prevent="submit">
+    <form class="adm-panel max-w-xl gap-5" @submit.prevent="submit">
         <Field v-for="k in ['primary', 'accent', 'background']" :key="k" :label="t('settings.' + k)" :error="form.errors[k]">
-            <span class="flex items-end gap-3"><input v-model="form[k]" type="color" class="h-12 w-14 shrink-0 cursor-pointer bg-transparent" /><input v-model="form[k]" maxlength="7" class="input w-32 tabular-nums" /></span>
+            <span class="flex items-end gap-3"><input v-model="form[k]" type="color" class="h-12 w-14 shrink-0 cursor-pointer rounded-control bg-transparent" /><input v-model="form[k]" maxlength="7" class="input w-32 tabular-nums" /></span>
         </Field>
         <Field :label="t('settings.button_text')" :error="form.errors.button_text">
             <select v-model="form.button_text" class="input"><option value="white">{{ t('settings.white') }}</option><option value="black">{{ t('settings.black') }}</option></select>

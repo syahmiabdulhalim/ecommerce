@@ -2,6 +2,8 @@
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { computed, onUnmounted, ref } from 'vue';
 import { t } from './i18n';
+import Dialog from './Components/Dialog.vue';
+import { asking } from './confirm';
 
 const page = usePage();
 const open = ref(false);
@@ -42,5 +44,12 @@ const current = (url, exact = false) => (exact ? here.value === path(url) : here
             <p v-if="page.props.flash.error" class="notice notice-error mb-6" role="alert">{{ page.props.flash.error }}</p>
             <slot />
         </main>
+        <Dialog :open="asking.open" :title="asking.title" @close="asking.open = false">
+            <p>{{ asking.message }}</p>
+            <div class="adm-actions">
+                <button type="button" class="btn btn-danger" @click="asking.open = false; asking.run()">{{ asking.yes }}</button>
+                <button type="button" class="btn btn-2" autofocus @click="asking.open = false">{{ asking.no || t('common.cancel') }}</button>
+            </div>
+        </Dialog>
     </div>
 </template>

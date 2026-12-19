@@ -8,7 +8,7 @@
     <p class="lead text-muted mt-6">{{ __('orders.track_intro') }}</p>
     </div>
     <div class="product__info">
-    <form method="post" action="{{ route('store.track.check') }}" class="grid gap-6">
+    <form method="post" action="{{ route('store.track.check') }}" class="grid gap-5">
         @csrf
         <div>
             <label for="t-number" class="field-label">{{ __('orders.track_number') }}</label>

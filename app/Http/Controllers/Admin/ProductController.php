@@ -12,6 +12,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\ProductVariant;
 use App\Services\ImageStore;
+use App\Services\Pricing;
 use App\Support\CurrentStore;
 use App\Support\Money;
 use Illuminate\Http\Request;
@@ -27,7 +28,7 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         $settings = app(CurrentStore::class)->get()->settings;
-        $q = Product::query()->with(['variants', 'images'])->orderBy('name');
+        $q = Product::query()->with(['variants', 'images', 'categories'])->orderBy('name');
         $term = is_string($request->q) ? $request->q : '';
         if (filled($term)) {
             $q->where(fn ($w) => $w->where('name', 'like', '%'.addcslashes($term, '%_\\').'%')->orWhere('sku', 'like', '%'.addcslashes($term, '%_\\').'%'));
@@ -39,16 +40,32 @@ class ProductController extends Controller
             $q->whereHas('variants', fn ($v) => $v->whereColumn('stock', '<=', 'low_stock_threshold'));
         }
 
+        $page = $q->paginate(config('store.admin.per_page'))->withQueryString();
+        // Units sold in the last 30 days, one grouped query for this page's products.
+        $sold = OrderItem::join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->whereNotNull('orders.confirmed_at')->whereNull('orders.cancelled_at')->where('orders.confirmed_at', '>=', now()->subDays(30))
+            ->whereIn('order_items.product_id', $page->pluck('id'))
+            ->groupBy('order_items.product_id')->selectRaw('order_items.product_id as id, sum(order_items.qty) as qty')->pluck('qty', 'id');
+
         return Inertia::render('Products/Index', [
             'urls' => ['index' => route('admin.products.index'), 'create' => route('admin.products.create'), 'stock' => route('admin.products.stock')],
             'filters' => ['q' => $term, 'status' => $request->status, 'low' => $request->boolean('low')],
-            'products' => $q->paginate(20)->withQueryString()->through(fn (Product $p) => [
-                'id' => $p->id, 'name' => $p->name, 'status' => $p->status,
-                'price' => Money::format($p->price_minor, $settings),
-                'image' => $p->images->first()?->url('sm'),
-                'variants' => $p->variants->map(fn ($v) => ['id' => $v->id, 'name' => $v->name, 'stock' => $v->stock, 'low' => $v->stock <= $v->low_stock_threshold])->all(),
-                'editUrl' => route('admin.products.edit', $p->id),
-            ]),
+            'products' => $page->through(function (Product $p) use ($settings, $sold) {
+                $v = $p->defaultVariant(); // the variant the storefront card prices
+
+                return [
+                    'id' => $p->id, 'name' => $p->name, 'status' => $p->status, 'sku' => $p->sku,
+                    'categories' => $p->categories->pluck('name')->sort()->values()->all(),
+                    'price' => Money::format($v ? Pricing::unitPrice($v) : $p->price_minor, $settings),
+                    'regularPrice' => $v && Pricing::isOnSale($v) ? Money::format(Pricing::regularPrice($v), $settings) : null,
+                    'sold' => (int) ($sold[$p->id] ?? 0),
+                    'image' => $p->images->first()?->url('sm'),
+                    'variants' => $p->variants->map(fn ($v) => ['id' => $v->id, 'name' => $v->name, 'stock' => $v->stock, 'low' => $v->stock <= $v->low_stock_threshold, 'out' => $v->stock <= 0])->all(),
+                    'editUrl' => route('admin.products.edit', $p->id),
+                    'destroyUrl' => route('admin.products.destroy', $p->id),
+                    'viewUrl' => $p->status === 'active' ? route('store.product', $p->slug) : null,
+                ];
+            }),
         ]);
     }
 

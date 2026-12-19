@@ -31,7 +31,7 @@ class CustomerController extends Controller
         return Inertia::render('Customers/Index', [
             'urls' => ['index' => route('admin.customers.index'), 'export' => route('admin.customers.export')],
             'filters' => ['q' => is_string($request->q) ? $request->q : ''],
-            'customers' => $this->grouped($request)->paginate(25)->withQueryString()->through(fn ($c) => [
+            'customers' => $this->grouped($request)->paginate(config('store.admin.per_page'))->withQueryString()->through(fn ($c) => [
                 'phone' => $c->buyer_phone, 'name' => $c->name, 'orders' => (int) $c->orders_count, 'total' => Money::format((int) $c->spent_minor, $s),
                 'ordersUrl' => route('admin.orders.index', ['q' => $c->buyer_phone]),
             ]),
