@@ -6,6 +6,7 @@ use App\Models\Concerns\BelongsToStore;
 use App\Models\Concerns\HasStoreSlug;
 use Database\Factories\ProductFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -52,5 +53,34 @@ class Product extends Model
             self::assertSameStore(Category::class, $id, $this->store_id, 'Category');
         }
         $this->categories()->sync($ids);
+    }
+
+    public function scopeActive(Builder $q): void
+    {
+        $q->where('status', 'active');
+    }
+
+    public function scopeInStock(Builder $q): void
+    {
+        $q->where(fn ($w) => $w->where('allow_preorder', true)->orWhereHas('variants', fn ($v) => $v->where('stock', '>', 0)));
+    }
+
+    /** List pages call this so cards need no extra queries. */
+    public function scopeForCards(Builder $q): void
+    {
+        $q->with(['variants', 'images']);
+    }
+
+    /** First buyable variant, else the first one; variants get this product set so isAvailable() does not query. */
+    public function defaultVariant(): ?ProductVariant
+    {
+        $this->variants->each->setRelation('product', $this);
+
+        return $this->variants->first(fn ($v) => $v->isAvailable()) ?? $this->variants->first();
+    }
+
+    public function isAvailable(): bool
+    {
+        return $this->defaultVariant()?->isAvailable() ?? false;
     }
 }

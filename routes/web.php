@@ -11,6 +11,8 @@ if ($demo) {
     require __DIR__.'/demo.php';
 }
 
+Route::get('robots.txt', [\App\Http\Controllers\Store\SitemapController::class, 'robots']);
+
 Route::middleware([ResolveStore::class, TouchDemoActivity::class])
     ->prefix($demo ? 's/{ref}' : '')
     ->group(function () {

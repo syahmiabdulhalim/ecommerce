@@ -48,8 +48,13 @@ class Pricing
         if ($p->unit_measure === null || (float) $p->unit_quantity <= 0) {
             return null;
         }
-        $perUnit = (int) round(self::unitPrice($v) / (float) $p->unit_quantity);
+        // g and ml are quoted per kg / L, otherwise the per-gram price rounds to 0.
+        [$qty, $measure] = match ($p->unit_measure) {
+            'g' => [(float) $p->unit_quantity / 1000, 'kg'],
+            'ml' => [(float) $p->unit_quantity / 1000, 'L'],
+            default => [(float) $p->unit_quantity, $p->unit_measure],
+        };
 
-        return Money::format($perUnit, $s).' / '.$p->unit_measure;
+        return Money::format((int) round(self::unitPrice($v) / $qty), $s).' / '.$measure;
     }
 }

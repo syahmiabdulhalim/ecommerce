@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\Storage;
 
 #[UseFactory(ProductImageFactory::class)]
 class ProductImage extends Model
@@ -35,5 +36,11 @@ class ProductImage extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    /** Absolute URL of the 'sm' | 'md' | 'lg' file (og:image needs absolute). */
+    public function url(string $size): string
+    {
+        return url(Storage::disk('public')->url($this->{"path_$size"}));
     }
 }
