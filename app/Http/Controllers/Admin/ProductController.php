@@ -28,8 +28,9 @@ class ProductController extends Controller
     {
         $settings = app(CurrentStore::class)->get()->settings;
         $q = Product::query()->with(['variants', 'images'])->orderBy('name');
-        if (filled($request->q)) {
-            $q->where(fn ($w) => $w->where('name', 'like', '%'.addcslashes($request->q, '%_\\').'%')->orWhere('sku', 'like', '%'.addcslashes($request->q, '%_\\').'%'));
+        $term = is_string($request->q) ? $request->q : '';
+        if (filled($term)) {
+            $q->where(fn ($w) => $w->where('name', 'like', '%'.addcslashes($term, '%_\\').'%')->orWhere('sku', 'like', '%'.addcslashes($term, '%_\\').'%'));
         }
         if (in_array($request->status, ['active', 'draft', 'archived'], true)) {
             $q->where('status', $request->status);
@@ -40,7 +41,7 @@ class ProductController extends Controller
 
         return Inertia::render('Products/Index', [
             'urls' => ['index' => route('admin.products.index'), 'create' => route('admin.products.create'), 'stock' => route('admin.products.stock')],
-            'filters' => ['q' => $request->q, 'status' => $request->status, 'low' => $request->boolean('low')],
+            'filters' => ['q' => $term, 'status' => $request->status, 'low' => $request->boolean('low')],
             'products' => $q->paginate(20)->withQueryString()->through(fn (Product $p) => [
                 'id' => $p->id, 'name' => $p->name, 'status' => $p->status,
                 'price' => Money::format($p->price_minor, $settings),

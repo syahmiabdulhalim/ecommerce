@@ -60,7 +60,13 @@ class ProductRequest extends FormRequest
             'variants.*.stock_loaded' => ['required_with:variants.*.id', 'nullable', 'integer', 'min:0'],
             'variants.*.low_stock_threshold' => ['required', 'integer', 'min:0', 'max:1000000'],
             'images' => ['array', 'max:10'],
-            'images.*' => ['file'], // ImageStore does the real type/size/dimension check
+            // Same limits as ImageStore, checked here so a bad file rejects before the product is saved.
+            'images.*' => ['file', 'mimetypes:image/jpeg,image/png,image/webp', 'max:5120', 'dimensions:max_width=8000,max_height=8000'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['images.*' => __('images.invalid')];
     }
 }

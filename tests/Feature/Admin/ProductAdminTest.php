@@ -289,8 +289,16 @@ class ProductAdminTest extends AdminTestCase
 
     public function test_invalid_image_upload_is_rejected(): void
     {
-        $this->actingAs($this->userWithRole('owner'))->post($this->url('/products'), $this->payload(['images' => [UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')]]))
-            ->assertSessionHasErrors('image');
+        $before = Product::withoutGlobalScopes()->count();
+        $owner = $this->userWithRole('owner');
+        $this->actingAs($owner)->post($this->url('/products'), $this->payload(['images' => [UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')]]))
+            ->assertSessionHasErrors('images.0');
+        $this->assertSame($before, Product::withoutGlobalScopes()->count());
+
+        $p = Product::first();
+        $this->actingAs($owner)->put($this->url("/products/{$p->id}"), $this->payload(['name' => 'Renamed', 'images' => [UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')]]))
+            ->assertSessionHasErrors('images.0');
+        $this->assertNotSame('Renamed', $p->fresh()->name);
     }
 
     public function test_image_delete_requires_matching_product_and_store(): void
@@ -308,5 +316,10 @@ class ProductAdminTest extends AdminTestCase
         $owner = $this->userWithRole('owner');
         $this->actingAs($owner)->patch($this->url('/products/stock'), [])->assertSessionHasErrors('stock');
         $this->actingAs($owner)->patch($this->url('/products/stock'), ['stock' => [['variant_id' => 'x', 'stock' => 'y']]])->assertSessionHasErrors(['stock.0.variant_id', 'stock.0.stock', 'stock.0.stock_loaded']);
+    }
+
+    public function test_array_search_term_does_not_crash_listing(): void
+    {
+        $this->actingAs($this->userWithRole('owner'))->get($this->url('/products?q[]=x'))->assertOk();
     }
 }
