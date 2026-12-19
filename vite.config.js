@@ -8,8 +8,6 @@ export default defineConfig({
         laravel({
             input: ['resources/js/store/main.js', 'resources/js/admin/app.js'],
             refresh: true,
-                }),
-            ],
         }),
         vue(),
         tailwindcss(),
