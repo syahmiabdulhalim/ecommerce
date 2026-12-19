@@ -56,4 +56,11 @@ class CategoryAdminTest extends AdminTestCase
         $this->actingAs($this->userWithRole('staff'))->delete($this->url("/categories/{$c->id}"))->assertRedirect();
         $this->assertNull(Category::find($c->id));
     }
+
+    public function test_invalid_category_input_is_rejected(): void
+    {
+        $this->actingAs($this->userWithRole('owner'))->post($this->url('/categories'), ['name' => '', 'sort' => 'x', 'parent_id' => 'abc', 'description' => str_repeat('d', 6000)])
+            ->assertSessionHasErrors(['name', 'sort', 'parent_id', 'description']);
+        $this->actingAs($this->userWithRole('owner'))->post($this->url('/categories'), ['name' => str_repeat('n', 300), 'sort' => 0])->assertSessionHasErrors('name');
+    }
 }

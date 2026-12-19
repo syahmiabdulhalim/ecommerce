@@ -17,8 +17,9 @@ const apply = () => router.get(props.urls.index, { ...filter, low: filter.low ? 
 // Edited stock per variant id; only changed rows are sent.
 const stock = useForm({ stock: [] });
 const edited = reactive({});
+const loaded = Object.fromEntries(props.products.data.flatMap((p) => p.variants.map((v) => [v.id, v.stock])));
 const saveStock = () => {
-    stock.stock = Object.entries(edited).map(([variant_id, s]) => ({ variant_id: Number(variant_id), stock: Number(s) }));
+    stock.stock = Object.entries(edited).map(([variant_id, s]) => ({ variant_id: Number(variant_id), stock: Number(s), stock_loaded: loaded[variant_id] }));
     stock.patch(props.urls.stock, { preserveScroll: true, onSuccess: () => Object.keys(edited).forEach((k) => delete edited[k]) });
 };
 </script>

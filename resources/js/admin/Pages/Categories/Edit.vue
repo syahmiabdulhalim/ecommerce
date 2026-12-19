@@ -19,6 +19,7 @@ const destroy = () => confirm(t('common.confirm_delete')) && router.delete(props
         </label>
         <label class="block text-sm">{{ t('common.description') }}
             <textarea v-model="form.description" rows="3" class="mt-1 w-full rounded border px-3 py-2" />
+            <span v-if="form.errors.description" class="text-red-700">{{ form.errors.description }}</span>
         </label>
         <label class="block text-sm">{{ t('categories.parent') }}
             <select v-model="form.parent_id" class="mt-1 w-full rounded border px-3 py-2">

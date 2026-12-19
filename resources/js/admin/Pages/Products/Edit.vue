@@ -5,14 +5,14 @@ import { t } from '../../i18n';
 const props = defineProps({ product: Object, categories: Array, urls: Object });
 const page = usePage();
 const p = props.product;
-const blankVariant = () => ({ id: null, name: '', sku: '', price: '', stock: 0, low_stock_threshold: 5 });
+const blankVariant = () => ({ id: null, name: '', sku: '', price: '', stock: 0, stock_loaded: 0, low_stock_threshold: 5 });
 
 const form = useForm({
     name: p?.name ?? '', short_description: p?.short_description ?? '', description: p?.description ?? '', sku: p?.sku ?? '',
     unit_label: p?.unit_label ?? '', weight_grams: p?.weight_grams ?? 0, price: p?.price ?? '', sale_price: p?.sale_price ?? '',
     sale_starts_at: p?.sale_starts_at ?? '', sale_ends_at: p?.sale_ends_at ?? '', status: p?.status ?? 'draft',
     is_featured: p?.is_featured ?? false, allow_preorder: p?.allow_preorder ?? false, preorder_note: p?.preorder_note ?? '',
-    categories: p?.categories ?? [], variants: p?.variants?.length ? p.variants.map((v) => ({ ...v })) : [blankVariant()], images: [],
+    categories: p?.categories ?? [], variants: p?.variants?.length ? p.variants.map((v) => ({ ...v, stock_loaded: v.stock })) : [blankVariant()], images: [],
 });
 
 // Files need multipart; Inertia spoofs PUT for us.
@@ -70,9 +70,11 @@ const canEdit = page.props.can['manage-catalog'];
             </label>
             <label class="block text-sm">{{ t('products.sku') }}
                 <input v-model="form.sku" class="mt-1 w-full rounded border px-3 py-2" />
+                <span v-if="err('sku')" class="text-red-700">{{ err('sku') }}</span>
             </label>
             <label class="block text-sm">{{ t('products.unit_label') }}
                 <input v-model="form.unit_label" class="mt-1 w-full rounded border px-3 py-2" />
+                <span v-if="err('unit_label')" class="text-red-700">{{ err('unit_label') }}</span>
             </label>
         </div>
 
@@ -82,6 +84,7 @@ const canEdit = page.props.can['manage-catalog'];
         </div>
         <label v-if="form.allow_preorder" class="block text-sm">{{ t('products.preorder_note') }}
             <input v-model="form.preorder_note" class="mt-1 w-full rounded border px-3 py-2" />
+            <span v-if="err('preorder_note')" class="text-red-700">{{ err('preorder_note') }}</span>
         </label>
 
         <fieldset v-if="categories.length" class="text-sm">
@@ -97,7 +100,7 @@ const canEdit = page.props.can['manage-catalog'];
                 <label>{{ t('products.variant_name') }}<input v-model="v.name" required class="mt-1 w-full rounded border px-2 py-1" /><span v-if="err(`variants.${n}.name`)" class="text-red-700">{{ err(`variants.${n}.name`) }}</span></label>
                 <label>{{ t('products.variant_price') }}<input v-model="v.price" inputmode="decimal" class="mt-1 w-full rounded border px-2 py-1" /><span v-if="err(`variants.${n}.price`)" class="text-red-700">{{ err(`variants.${n}.price`) }}</span></label>
                 <label>{{ t('common.stock') }}<input v-model="v.stock" type="number" min="0" required class="mt-1 w-full rounded border px-2 py-1" /><span v-if="err(`variants.${n}.stock`)" class="text-red-700">{{ err(`variants.${n}.stock`) }}</span></label>
-                <label>{{ t('products.low_threshold') }}<input v-model="v.low_stock_threshold" type="number" min="0" required class="mt-1 w-full rounded border px-2 py-1" /></label>
+                <label>{{ t('products.low_threshold') }}<input v-model="v.low_stock_threshold" type="number" min="0" required class="mt-1 w-full rounded border px-2 py-1" /><span v-if="err(`variants.${n}.low_stock_threshold`)" class="text-red-700">{{ err(`variants.${n}.low_stock_threshold`) }}</span><span v-if="err(`variants.${n}.sku`) || err(`variants.${n}.id`) || err(`variants.${n}.stock_loaded`)" class="text-red-700">{{ err(`variants.${n}.sku`) || err(`variants.${n}.id`) || err(`variants.${n}.stock_loaded`) }}</span></label>
                 <button v-if="form.variants.length > 1" type="button" class="self-end underline" @click="form.variants.splice(n, 1)">{{ t('products.remove_variant') }}</button>
             </div>
             <button type="button" class="underline" @click="form.variants.push(blankVariant())">{{ t('products.add_variant') }}</button>

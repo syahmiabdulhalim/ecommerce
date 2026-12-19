@@ -145,6 +145,7 @@ class ProductController extends Controller
             'stock' => ['required', 'array', 'min:1', 'max:200'],
             'stock.*.variant_id' => ['required', 'integer'],
             'stock.*.stock' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'stock.*.stock_loaded' => ['required', 'integer', 'min:0'],
         ]);
 
         DB::transaction(function () use ($data) {
@@ -153,7 +154,7 @@ class ProductController extends Controller
                 // Store-scoped query: another store's variant id is simply not found.
                 $variant = ProductVariant::whereKey($row['variant_id'])->lockForUpdate()->first()
                     ?? throw ValidationException::withMessages(["stock.$i.variant_id" => __('admin.products.unknown_variant')]);
-                $delta = $row['stock'] - $variant->stock;
+                $delta = $this->stockDelta($variant, $row['stock'], $row['stock_loaded'], "stock.$i.stock");
                 if ($delta !== 0) {
                     $changes[$variant->id] = ['old' => $variant->stock, 'new' => $row['stock']];
                     $variant->update(['stock' => $row['stock']]);
@@ -189,15 +190,15 @@ class ProductController extends Controller
     /** Rows with an id update that variant (stock changes leave a manual movement); rows without are created; omitted ones are removed. */
     private function syncVariants(Product $product, array $rows): void
     {
-        $existing = $product->variants()->get()->keyBy('id');
+        $existing = $product->variants()->lockForUpdate()->get()->keyBy('id');
         $keep = [];
         foreach ($rows as $n => $row) {
             $values = ['name' => $row['name'], 'sku' => $row['sku'] ?? null, 'price_minor' => filled($row['price'] ?? null) ? Money::toMinor($row['price']) : null,
                 'low_stock_threshold' => $row['low_stock_threshold'], 'sort' => $n];
             if (filled($row['id'] ?? null)) {
                 $variant = $existing[$row['id']] ?? throw ValidationException::withMessages(["variants.$n.id" => __('admin.products.unknown_variant')]);
-                $delta = $row['stock'] - $variant->stock;
-                $variant->update($values + ['stock' => $row['stock']]);
+                $delta = $this->stockDelta($variant, $row['stock'], $row['stock_loaded'], "variants.$n.stock");
+                $variant->update($delta === 0 ? $values : $values + ['stock' => $row['stock']]);
             } else {
                 $variant = $product->variants()->create($values + ['stock' => $row['stock']]);
                 $delta = $row['stock'];
@@ -208,7 +209,28 @@ class ProductController extends Controller
             }
             $keep[] = $variant->id;
         }
-        $product->variants()->whereNotIn('id', $keep)->delete();
+        // Ordered variants are history (pending orders still confirm against them, movements feed restocks): never removable.
+        $gone = $existing->keys()->diff($keep)->all();
+        if ($gone && OrderItem::whereIn('variant_id', $gone)->exists()) {
+            throw ValidationException::withMessages(['variants' => __('admin.products.variant_in_orders')]);
+        }
+        $product->variants()->whereIn('id', $gone)->delete();
+    }
+
+    /**
+     * Optimistic stock check against a locked row. Unchanged field -> 0 (never clobbers concurrent order decrements);
+     * changed while stock moved since the form loaded -> error; else the delta to apply.
+     */
+    private function stockDelta(ProductVariant $variant, int $submitted, int $loaded, string $errKey): int
+    {
+        if ($submitted === $loaded) {
+            return 0;
+        }
+        if ($variant->stock !== $loaded) {
+            throw ValidationException::withMessages([$errKey => __('admin.products.stock_changed')]);
+        }
+
+        return $submitted - $variant->stock;
     }
 
     private function storeImages(Product $product, ProductRequest $r, ImageStore $store): void

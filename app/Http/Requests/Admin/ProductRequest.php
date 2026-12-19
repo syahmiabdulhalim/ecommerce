@@ -57,6 +57,7 @@ class ProductRequest extends FormRequest
             'variants.*.sku' => ['nullable', 'string', 'max:100'],
             'variants.*.price' => ['nullable', ...$money],
             'variants.*.stock' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'variants.*.stock_loaded' => ['required_with:variants.*.id', 'nullable', 'integer', 'min:0'],
             'variants.*.low_stock_threshold' => ['required', 'integer', 'min:0', 'max:1000000'],
             'images' => ['array', 'max:10'],
             'images.*' => ['file'], // ImageStore does the real type/size/dimension check

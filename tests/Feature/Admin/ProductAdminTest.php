@@ -82,7 +82,7 @@ class ProductAdminTest extends AdminTestCase
         $b->update(['stock' => 4]);
 
         $this->actingAs($this->userWithRole('staff'))->patch($this->url('/products/stock'), ['stock' => [
-            ['variant_id' => $a->id, 'stock' => 15], ['variant_id' => $b->id, 'stock' => 4],
+            ['variant_id' => $a->id, 'stock' => 15, 'stock_loaded' => 10], ['variant_id' => $b->id, 'stock' => 4, 'stock_loaded' => 4],
         ]])->assertRedirect();
 
         $this->assertSame(15, $a->fresh()->stock);
@@ -103,8 +103,8 @@ class ProductAdminTest extends AdminTestCase
         $mine = ProductVariant::first();
         $owner = $this->userWithRole('owner');
 
-        $this->actingAs($owner)->patch($this->url('/products/stock'), ['stock' => [['variant_id' => $fv->id, 'stock' => 99]]])->assertSessionHasErrors('stock.0.variant_id');
-        $this->actingAs($owner)->patch($this->url('/products/stock'), ['stock' => [['variant_id' => $mine->id, 'stock' => -1]]])->assertSessionHasErrors('stock.0.stock');
+        $this->actingAs($owner)->patch($this->url('/products/stock'), ['stock' => [['variant_id' => $fv->id, 'stock' => 99, 'stock_loaded' => 10]]])->assertSessionHasErrors('stock.0.variant_id');
+        $this->actingAs($owner)->patch($this->url('/products/stock'), ['stock' => [['variant_id' => $mine->id, 'stock' => -1, 'stock_loaded' => $mine->stock]]])->assertSessionHasErrors('stock.0.stock');
         $this->assertSame(10, $fv->fresh()->stock);
     }
 
@@ -114,7 +114,7 @@ class ProductAdminTest extends AdminTestCase
         $p = Product::active()->first();
         $this->get('/s/'.$this->store->ref_code.'/p/'.$p->slug)->assertOk();
         $this->actingAs($this->userWithRole('owner'))->put($this->url("/products/{$p->id}"), $this->payload([
-            'name' => $p->name, 'price' => '10', 'status' => 'archived', 'variants' => [['id' => $p->variants[0]->id, 'name' => 'D', 'stock' => 1, 'low_stock_threshold' => 1]],
+            'name' => $p->name, 'price' => '10', 'status' => 'archived', 'variants' => [['id' => $p->variants[0]->id, 'name' => 'D', 'stock' => $p->variants[0]->stock, 'stock_loaded' => $p->variants[0]->stock, 'low_stock_threshold' => 1]],
         ]))->assertSessionHasNoErrors();
         auth()->logout();
         $this->get('/s/'.$this->store->ref_code.'/p/'.$p->slug)->assertNotFound();
@@ -171,7 +171,7 @@ class ProductAdminTest extends AdminTestCase
         $p = Product::first();
         $v = $p->variants[0];
         $this->actingAs($this->userWithRole('owner'))->put($this->url("/products/{$p->id}"), $this->payload([
-            'name' => $p->name, 'price' => '99', 'status' => 'active', 'variants' => [['id' => $v->id, 'name' => 'D', 'stock' => $v->stock, 'low_stock_threshold' => 5]],
+            'name' => $p->name, 'price' => '99', 'status' => 'active', 'variants' => [['id' => $v->id, 'name' => 'D', 'stock' => $v->stock, 'stock_loaded' => $v->stock, 'low_stock_threshold' => 5]],
         ]))->assertSessionHasNoErrors();
 
         $log = AuditLog::where('action', 'product.updated')->firstOrFail();
@@ -205,7 +205,7 @@ class ProductAdminTest extends AdminTestCase
         $this->scope();
         $p = Product::first();
         $this->actingAs($this->userWithRole('owner'))->put($this->url("/products/{$p->id}"), $this->payload([
-            'name' => $p->name, 'variants' => [['id' => $p->variants[0]->id, 'name' => 'D', 'stock' => 1, 'low_stock_threshold' => 1]],
+            'name' => $p->name, 'variants' => [['id' => $p->variants[0]->id, 'name' => 'D', 'stock' => $p->variants[0]->stock, 'stock_loaded' => $p->variants[0]->stock, 'low_stock_threshold' => 1]],
             'images' => [UploadedFile::fake()->image('n.png', 400, 400)],
         ]))->assertSessionHasNoErrors();
         $img = $p->images()->reorder('id', 'desc')->first();
@@ -214,5 +214,99 @@ class ProductAdminTest extends AdminTestCase
         $this->actingAs($this->userWithRole('owner'))->delete($this->url("/products/{$p->id}/images/{$img->id}"))->assertRedirect();
         $this->assertNull(ProductImage::find($img->id));
         Storage::disk('public')->assertMissing($img->path_md);
+    }
+
+    private function putVariants(Product $p, array $variants)
+    {
+        return $this->actingAs($this->userWithRole('owner'))->put($this->url("/products/{$p->id}"), $this->payload(['name' => $p->name, 'variants' => $variants]));
+    }
+
+    private function orderVariant(ProductVariant $v): void
+    {
+        $o = Order::create(['number' => 'ORD-'.Str::upper(Str::random(6)), 'status' => 'pending_payment', 'buyer_name' => 'A', 'buyer_phone' => '+2207012345',
+            'shipping_snapshot' => [], 'subtotal_minor' => 100, 'shipping_minor' => 0, 'total_minor' => 100, 'currency_code' => 'GMD', 'payment_method_key' => 'wave', 'idempotency_key' => (string) Str::uuid()]);
+        $o->items()->create(['product_id' => $v->product_id, 'variant_id' => $v->id, 'product_name' => 'x', 'variant_name' => 'D', 'unit_price_minor' => 100, 'qty' => 1, 'line_total_minor' => 100]);
+    }
+
+    public function test_ordered_variant_cannot_be_removed_unordered_can(): void
+    {
+        $this->scope();
+        $p = Product::first();
+        $keep = $p->variants[0];
+        $extra = $p->variants()->create(['name' => 'Extra', 'stock' => 3]);
+        $row = fn ($v) => ['id' => $v->id, 'name' => $v->name, 'stock' => $v->stock, 'stock_loaded' => $v->stock, 'low_stock_threshold' => 1];
+        $this->orderVariant($extra);
+
+        $this->putVariants($p, [$row($keep)])->assertSessionHasErrors('variants');
+        $this->assertNotNull(ProductVariant::find($extra->id));
+
+        $free = $p->variants()->create(['name' => 'Free', 'stock' => 3]);
+        $this->putVariants($p, [$row($keep), $row($extra)])->assertSessionHasNoErrors();
+        $this->assertNull(ProductVariant::find($free->id));
+    }
+
+    public function test_unrelated_edit_does_not_overwrite_stock_decremented_meanwhile(): void
+    {
+        $this->scope();
+        $p = Product::first();
+        $v = $p->variants[0];
+        $v->update(['stock' => 10]);
+        $v->update(['stock' => 8]); // order confirmed after the form loaded stock 10
+
+        $this->putVariants($p, [['id' => $v->id, 'name' => 'Renamed', 'stock' => 10, 'stock_loaded' => 10, 'low_stock_threshold' => 1]])->assertSessionHasNoErrors();
+        $this->assertSame(8, $v->fresh()->stock);
+        $this->assertSame('Renamed', $v->fresh()->name);
+        $this->assertSame(0, InventoryMovement::where('variant_id', $v->id)->count());
+    }
+
+    public function test_stock_change_when_it_moved_underneath_errors_in_form_and_bulk(): void
+    {
+        $this->scope();
+        $p = Product::first();
+        $v = $p->variants[0];
+        $v->update(['stock' => 8]);
+
+        $this->putVariants($p, [['id' => $v->id, 'name' => 'Renamed', 'stock' => 20, 'stock_loaded' => 10, 'low_stock_threshold' => 1]])->assertSessionHasErrors('variants.0.stock');
+        $this->actingAs($this->userWithRole('owner'))->patch($this->url('/products/stock'), ['stock' => [['variant_id' => $v->id, 'stock' => 20, 'stock_loaded' => 10]]])->assertSessionHasErrors('stock.0.stock');
+        $this->assertSame(8, $v->fresh()->stock);
+        $this->assertNotSame('Renamed', $v->fresh()->name); // nothing written
+    }
+
+    public function test_invalid_product_input_is_rejected_per_field(): void
+    {
+        $owner = $this->userWithRole('owner');
+        $bad = $this->payload([
+            'name' => str_repeat('x', 300), 'status' => 'bogus', 'weight_grams' => -1, 'sale_starts_at' => 'nope',
+            'categories' => ['abc'], 'variants' => [['name' => '', 'stock' => -2, 'low_stock_threshold' => 'x', 'price' => '1.234']],
+        ]);
+        $this->actingAs($owner)->post($this->url('/products'), $bad)->assertSessionHasErrors([
+            'name', 'status', 'weight_grams', 'sale_starts_at', 'categories.0', 'variants.0.name', 'variants.0.stock', 'variants.0.low_stock_threshold', 'variants.0.price',
+        ]);
+        $this->actingAs($owner)->post($this->url('/products'), $this->payload(['variants' => []]))->assertSessionHasErrors('variants');
+        $this->scope();
+        $this->assertSame(0, Product::where('name', 'Test Rice')->count());
+    }
+
+    public function test_invalid_image_upload_is_rejected(): void
+    {
+        $this->actingAs($this->userWithRole('owner'))->post($this->url('/products'), $this->payload(['images' => [UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')]]))
+            ->assertSessionHasErrors('image');
+    }
+
+    public function test_image_delete_requires_matching_product_and_store(): void
+    {
+        $this->scope();
+        [$a, $b] = Product::take(2)->get();
+        $img = $a->images()->first();
+        $this->actingAs($this->userWithRole('owner'))->delete($this->url("/products/{$b->id}/images/{$img->id}"))->assertNotFound();
+        $this->actingAs($this->userWithRole('owner'))->delete($this->url('/products/999999/images/1'))->assertNotFound();
+        $this->assertNotNull(ProductImage::find($img->id));
+    }
+
+    public function test_bulk_stock_requires_well_formed_payload(): void
+    {
+        $owner = $this->userWithRole('owner');
+        $this->actingAs($owner)->patch($this->url('/products/stock'), [])->assertSessionHasErrors('stock');
+        $this->actingAs($owner)->patch($this->url('/products/stock'), ['stock' => [['variant_id' => 'x', 'stock' => 'y']]])->assertSessionHasErrors(['stock.0.variant_id', 'stock.0.stock', 'stock.0.stock_loaded']);
     }
 }

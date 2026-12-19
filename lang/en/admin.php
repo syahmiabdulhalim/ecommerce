@@ -67,6 +67,8 @@ return [
         'deleted' => 'Product deleted.',
         'image_removed' => 'Image removed.',
         'stock_saved' => 'Stock updated.',
+        'variant_in_orders' => 'A variant that appears in orders cannot be removed.',
+        'stock_changed' => 'Stock changed since you opened this page — reload.',
         'unknown_variant' => 'This variant does not exist.',
         'unknown_category' => 'This category does not exist.',
         'status_active' => 'Active',
