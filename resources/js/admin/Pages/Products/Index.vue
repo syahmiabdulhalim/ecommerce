@@ -1,6 +1,7 @@
 <script setup>
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
+import Pager from '../../Components/Pager.vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ products: Object, filters: Object, urls: Object });
@@ -74,7 +75,5 @@ const saveStock = () => {
     <p v-if="stock.errors.stock" class="error mt-2">{{ stock.errors.stock }}</p>
     <button v-if="Object.keys(edited).length" class="btn mt-4" :disabled="stock.processing" @click="saveStock">{{ stock.processing ? t('common.saving') : t('products.save_stock') }}</button>
 
-    <nav v-if="products.last_page > 1" class="adm-pager">
-        <Link v-for="l in products.links" :key="l.label" :href="l.url ?? ''" :class="{ 'is-active': l.active, 'is-off': !l.url }"><span v-html="l.label" /></Link>
-    </nav>
+    <Pager :page="products" :label="t('common.pages')" />
 </template>

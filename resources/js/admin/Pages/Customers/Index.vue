@@ -1,6 +1,7 @@
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { reactive } from 'vue';
+import Pager from '../../Components/Pager.vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ customers: Object, filters: Object, urls: Object });
@@ -30,9 +31,5 @@ const apply = () => router.get(props.urls.index, { q: filter.q || undefined }, {
             </tr>
         </tbody>
     </table>
-    <nav v-if="customers.last_page > 1" class="adm-pager">
-        <template v-for="(l, i) in customers.links" :key="i">
-            <Link v-if="l.url" :href="l.url" :class="{ 'is-active': l.active }" v-html="l.label" />
-        </template>
-    </nav>
+    <Pager :page="customers" :label="t('common.pages')" />
 </template>

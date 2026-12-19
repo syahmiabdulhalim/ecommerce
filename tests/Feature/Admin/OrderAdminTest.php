@@ -184,4 +184,13 @@ class OrderAdminTest extends AdminTestCase
                 && str_contains(urldecode($u), $o->number) && str_contains(urldecode($u), '/track'));
         });
     }
+
+    public function test_index_pages_by_eight(): void
+    {
+        foreach (range(1, 11) as $i) {
+            $this->order();
+        }
+        $this->owner()->get($this->url('/orders'))->assertInertia(fn (Assert $p) => $p->has('orders.data', 8)->where('orders.total', 11)->where('orders.last_page', 2));
+        $this->owner()->get($this->url('/orders?page=2'))->assertInertia(fn (Assert $p) => $p->has('orders.data', 3));
+    }
 }

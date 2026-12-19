@@ -322,4 +322,16 @@ class ProductAdminTest extends AdminTestCase
     {
         $this->actingAs($this->userWithRole('owner'))->get($this->url('/products?q[]=x'))->assertOk();
     }
+
+    public function test_index_pages_by_eight(): void
+    {
+        $this->scope();
+        Product::factory()->count(11)->create();
+        $total = Product::count();
+        $last = (int) ceil($total / 8);
+        $owner = $this->userWithRole('owner');
+
+        $this->actingAs($owner)->get($this->url('/products'))->assertInertia(fn (Assert $a) => $a->has('products.data', 8)->where('products.total', $total)->where('products.per_page', 8));
+        $this->actingAs($owner)->get($this->url("/products?page=$last"))->assertInertia(fn (Assert $a) => $a->has('products.data', $total - 8 * ($last - 1)));
+    }
 }

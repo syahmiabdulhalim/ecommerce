@@ -335,16 +335,16 @@
     .adm-tabs a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-control); color: var(--color-muted); font-weight: 500; text-decoration: none; white-space: nowrap; transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out); }
     .adm-tabs a:hover { color: var(--color-ink); background: var(--color-paper-2); }
     .adm-tabs a[aria-current="page"] { color: var(--color-paper); background: var(--color-ink); }
-    .adm-pager { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin-top: var(--space-lg); }
-    .adm-pager a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 var(--space-sm); border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface); font-size: var(--text-sm); text-decoration: none; }
+    .adm-pager { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2xs); margin-top: var(--space-lg); }
+    .adm-pager > .meta { margin-right: auto; padding-right: var(--space-sm); }
+    @media (max-width: 40rem) { .adm-pager > .meta { flex-basis: 100%; } }
+    .adm-pager :is(a, .is-off) { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 var(--space-sm); border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface); font-size: var(--text-sm); text-decoration: none; }
     .adm-pager a:hover { background: var(--color-paper-2); }
     .adm-pager a.is-active { border-color: var(--color-ink); background: var(--color-ink); color: var(--color-paper); }
-    .adm-pager a.is-off { opacity: 0.4; pointer-events: none; }
+    .adm-pager .is-off { opacity: 0.4; }
     /* proportional figures: Radio Canada Big's tabular digits open wide gaps inside a single GMD amount (Hallmark F6) */
     .adm-figure { font: 700 clamp(2.75rem, 3.5vw + 1rem, 4.5rem)/0.95 var(--font-display); letter-spacing: -0.035em; overflow-wrap: anywhere; }
     .adm-sales { display: grid; gap: var(--space-xs); align-content: start; padding: var(--space-lg); border-radius: var(--radius-card); box-shadow: var(--shadow-surface); }
-    .adm-receipt { padding: var(--space-lg); font-variant-numeric: tabular-nums; }
-    .adm-receipt .sum__total dd { font-variant-numeric: normal; }
     .adm-sales__change { opacity: 0.85; }
     .adm-period { margin: 0; }
     @media (max-width: 40rem) { .adm-period { width: 100%; } .adm-period a { flex: 1 1 0; justify-content: center; padding: 0 var(--space-2xs); font-size: var(--text-sm); } }
@@ -361,6 +361,8 @@
     .adm-chart__bar { align-self: end; min-height: 0; border-radius: 4px 4px 0 0; background: var(--color-field); }
     .adm-chart__label { display: flex; justify-content: center; height: 1.5rem; padding-top: 6px; font-size: var(--text-xs); color: var(--color-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
     @media (max-width: 40rem) { .adm-chart { gap: 2px; height: 160px; } .adm-chart__label.is-wide { visibility: hidden; } }
+    .adm-receipt { padding: var(--space-lg); font-variant-numeric: tabular-nums; }
+    .adm-receipt .sum__total dd { font-variant-numeric: normal; }
     .adm-receipt .sum { margin-top: var(--space-md); padding-top: var(--space-xs); border-top: 1px dashed var(--color-muted); }
     .adm-tick { display: inline-block; width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; box-shadow: inset 0 0 0 1px var(--color-ink-2); }
     .adm-tick.is-done { background: var(--color-ink); box-shadow: none; }

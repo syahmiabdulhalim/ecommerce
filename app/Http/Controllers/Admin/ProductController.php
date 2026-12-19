@@ -42,7 +42,7 @@ class ProductController extends Controller
         return Inertia::render('Products/Index', [
             'urls' => ['index' => route('admin.products.index'), 'create' => route('admin.products.create'), 'stock' => route('admin.products.stock')],
             'filters' => ['q' => $term, 'status' => $request->status, 'low' => $request->boolean('low')],
-            'products' => $q->paginate(20)->withQueryString()->through(fn (Product $p) => [
+            'products' => $q->paginate(config('store.admin.per_page'))->withQueryString()->through(fn (Product $p) => [
                 'id' => $p->id, 'name' => $p->name, 'status' => $p->status,
                 'price' => Money::format($p->price_minor, $settings),
                 'image' => $p->images->first()?->url('sm'),

@@ -36,7 +36,7 @@ class OrderController extends Controller
             'urls' => ['index' => route('admin.orders.index')],
             'filters' => ['q' => is_string($request->q) ? $request->q : '', 'status' => $status],
             'statuses' => $this->statusLabels(),
-            'orders' => $q->paginate(25)->withQueryString()->through(fn (Order $o) => [
+            'orders' => $q->paginate(config('store.admin.per_page'))->withQueryString()->through(fn (Order $o) => [
                 'id' => $o->id, 'number' => $o->number, 'status' => $o->status, 'buyer_name' => $o->buyer_name, 'buyer_phone' => $o->buyer_phone,
                 'total' => Money::format($o->total_minor, $s), 'created_at' => $o->created_at->format('Y-m-d H:i'),
                 'url' => route('admin.orders.show', $o->id),

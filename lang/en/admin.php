@@ -102,6 +102,8 @@ return [
         'stock' => 'Stock',
         'sort' => 'Sort order',
         'description' => 'Description',
+        'range' => ':from–:to of :total',
+        'pages' => 'Pages',
     ],
     'products' => [
         'details' => 'Details',
