@@ -1,6 +1,8 @@
 <script setup>
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, reactive, ref } from 'vue';
+import { askDelete } from '../../confirm';
+import RowActions from '../../Components/RowActions.vue';
 import Pager from '../../Components/Pager.vue';
 import { t } from '../../i18n';
 
@@ -8,6 +10,8 @@ const props = defineProps({ products: Object, filters: Object, urls: Object });
 const page = usePage();
 const filter = reactive({ q: props.filters.q ?? '', status: props.filters.status ?? '', low: props.filters.low });
 const loading = ref(false);
+const canEdit = page.props.can['manage-catalog'];
+const destroy = (p) => askDelete(() => router.delete(p.destroyUrl, { preserveScroll: true }));
 
 const apply = () => router.get(props.urls.index, { ...filter, low: filter.low ? 1 : undefined }, {
     preserveState: true,
@@ -54,7 +58,7 @@ const saveStock = () => {
     <p v-if="loading" class="meta">{{ t('common.loading') }}</p>
     <p v-else-if="!products.data.length" class="meta">{{ filters.q || filters.status || filters.low ? t('products.empty_filtered') : t('products.empty') }}</p>
     <table v-else class="adm-table">
-        <thead><tr><th>{{ t('common.name') }}</th><th>{{ t('common.status') }}</th><th class="num">{{ t('common.price') }}</th><th>{{ t('common.stock') }}</th></tr></thead>
+        <thead><tr><th>{{ t('common.name') }}</th><th>{{ t('common.status') }}</th><th class="num">{{ t('common.price') }}</th><th>{{ t('common.stock') }}</th><th class="num">{{ t('common.actions') }}</th></tr></thead>
         <tbody>
             <tr v-for="p in products.data" :key="p.id">
                 <td><span class="flex items-center gap-3"><img v-if="p.image" :src="p.image" alt="" class="h-12 w-12 shrink-0 rounded-control bg-paper-2 object-cover" /><span v-else class="h-12 w-12 shrink-0 rounded-control bg-paper-2"></span><Link :href="p.editUrl" class="font-medium underline-offset-4 hover:underline">{{ p.name }}</Link></span></td>
@@ -69,6 +73,7 @@ const saveStock = () => {
                         <span v-if="v.low" class="tag-out text-xs">{{ t('products.low') }}</span>
                     </div>
                 </td>
+                <td class="adm-actions-cell"><RowActions :name="p.name" :view="p.viewUrl" external :edit="canEdit ? p.editUrl : null" :on-delete="canEdit ? () => destroy(p) : undefined" /></td>
             </tr>
         </tbody>
     </table>

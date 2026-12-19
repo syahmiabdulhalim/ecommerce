@@ -1,6 +1,7 @@
 <script setup>
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { reactive } from 'vue';
+import RowActions from '../../Components/RowActions.vue';
 import Pager from '../../Components/Pager.vue';
 import { t } from '../../i18n';
 
@@ -21,13 +22,14 @@ const apply = () => router.get(props.urls.index, { q: filter.q || undefined }, {
     </form>
     <p v-if="!customers.data.length" class="meta">{{ filters.q ? t('customers.empty_filtered') : t('customers.empty') }}</p>
     <table v-else class="adm-table">
-        <thead><tr><th>{{ t('common.name') }}</th><th>{{ t('customers.phone') }}</th><th class="num">{{ t('customers.orders') }}</th><th class="num">{{ t('customers.total') }}</th></tr></thead>
+        <thead><tr><th>{{ t('common.name') }}</th><th>{{ t('customers.phone') }}</th><th class="num">{{ t('customers.orders') }}</th><th class="num">{{ t('customers.total') }}</th><th class="num">{{ t('common.actions') }}</th></tr></thead>
         <tbody>
             <tr v-for="c in customers.data" :key="c.phone">
                 <td class="font-medium">{{ c.name }}</td>
                 <td :data-label="t('customers.phone')">{{ c.phone }}</td>
                 <td :data-label="t('customers.orders')" class="num"><Link :href="c.ordersUrl" class="underline underline-offset-4">{{ c.orders }}</Link></td>
                 <td :data-label="t('customers.total')" class="num">{{ c.total }}</td>
+                <td class="adm-actions-cell"><RowActions :name="c.name" :view="c.ordersUrl" :view-label="t('common.view_orders')" /></td>
             </tr>
         </tbody>
     </table>

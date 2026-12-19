@@ -2,6 +2,7 @@
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import Dialog from '../../Components/Dialog.vue';
+import RowActions from '../../Components/RowActions.vue';
 import Field from '../../Components/Field.vue';
 import { askDelete } from '../../confirm';
 import { t } from '../../i18n';
@@ -29,10 +30,10 @@ const destroy = (z) => askDelete(() => router.delete(z.destroyUrl, { preserveScr
     </div>
     <p v-if="!zones.length" class="meta mb-10">{{ t('shipping.empty') }}</p>
     <ul v-else class="rows mb-12 max-w-3xl">
-        <li v-for="z in zones" :key="z.id" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <li v-for="z in zones" :key="z.id" class="adm-row">
             <span><span class="font-medium">{{ z.name }}</span> <span class="tabular-nums text-muted">· {{ t('shipping.' + z.type) }} · {{ z.fee }}<template v-if="z.eta_text"> · {{ z.eta_text }}</template></span>
                 <span v-if="!z.is_active" class="tag-out ml-2 text-xs">{{ t('shipping.inactive') }}</span></span>
-            <span class="flex gap-6"><button class="link" @click="edit(z)">{{ t('shipping.edit') }}</button><button class="link text-error" @click="destroy(z)">{{ t('common.delete') }}</button></span>
+            <RowActions :name="z.name" :on-edit="() => edit(z)" :on-delete="() => destroy(z)" />
         </li>
     </ul>
     <Dialog :open="open" :title="editing ? `${t('shipping.edit')}: ${editing.name}` : t('shipping.add')" @close="open = false">

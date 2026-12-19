@@ -18,6 +18,8 @@ class CategoryController extends Controller
             'id' => $c->id, 'name' => $c->name, 'parent' => $all->firstWhere('id', $c->parent_id)?->name,
             'sort' => $c->sort, 'is_active' => $c->is_active, 'products' => $c->products_count,
             'editUrl' => route('admin.categories.edit', $c->id),
+            'destroyUrl' => route('admin.categories.destroy', $c->id),
+            'viewUrl' => $c->is_active ? route('store.category', $c->slug) : null,
         ])->values()]);
     }
 

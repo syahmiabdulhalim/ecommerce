@@ -48,6 +48,8 @@ class ProductController extends Controller
                 'image' => $p->images->first()?->url('sm'),
                 'variants' => $p->variants->map(fn ($v) => ['id' => $v->id, 'name' => $v->name, 'stock' => $v->stock, 'low' => $v->stock <= $v->low_stock_threshold])->all(),
                 'editUrl' => route('admin.products.edit', $p->id),
+                'destroyUrl' => route('admin.products.destroy', $p->id),
+                'viewUrl' => $p->status === 'active' ? route('store.product', $p->slug) : null,
             ]),
         ]);
     }

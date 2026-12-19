@@ -16,6 +16,7 @@ class PageAdminController extends Controller
 
         return Inertia::render('Pages/Index', ['pages' => collect(Page::KEYS)->map(fn ($k) => [
             'key' => $k, 'title' => $pages[$k]->title ?? $k, 'filled' => filled(trim($pages[$k]->body ?? '')), 'editUrl' => route('admin.pages.edit', $k),
+            'viewUrl' => $k === 'contact' ? route('store.contact') : route('store.page', $k),
         ])->all()]);
     }
 

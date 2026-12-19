@@ -2,6 +2,7 @@
 import { router, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import Dialog from '../../Components/Dialog.vue';
+import RowActions from '../../Components/RowActions.vue';
 import Field from '../../Components/Field.vue';
 import { askDelete } from '../../confirm';
 import { t } from '../../i18n';
@@ -26,9 +27,9 @@ if (Object.keys(loaded).length) { form.setError(loaded); open.value = true; }
         <p class="mt-1 font-normal tabular-nums select-all">{{ created.email }} / {{ created.password }}</p>
     </div>
     <ul class="rows mb-12 max-w-3xl">
-        <li v-for="u in users" :key="u.id" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+        <li v-for="u in users" :key="u.id" class="adm-row">
             <span><span class="font-medium">{{ u.name }}</span> <span class="text-muted">· {{ u.email }} · {{ t('users.role_' + u.role) }}</span></span>
-            <button v-if="u.id !== me && u.role !== 'owner'" class="link text-error" @click="destroy(u)">{{ t('common.delete') }}</button>
+            <RowActions :name="u.name" :on-delete="u.id !== me && u.role !== 'owner' ? () => destroy(u) : undefined" />
         </li>
     </ul>
     <Dialog :open="open" :title="t('users.add')" @close="open = false">

@@ -1,6 +1,7 @@
 <script setup>
 import { Link, router } from '@inertiajs/vue3';
 import { reactive } from 'vue';
+import RowActions from '../../Components/RowActions.vue';
 import Pager from '../../Components/Pager.vue';
 import { t } from '../../i18n';
 
@@ -21,7 +22,7 @@ const apply = () => router.get(props.urls.index, { q: filter.q || undefined, sta
     </form>
     <p v-if="!orders.data.length" class="meta">{{ filters.q || filters.status ? t('orders.empty_filtered') : t('orders.empty') }}</p>
     <table v-else class="adm-table">
-        <thead><tr><th>#</th><th>{{ t('orders.buyer') }}</th><th>{{ t('common.status') }}</th><th class="num">{{ t('orders.total') }}</th><th>{{ t('orders.placed') }}</th></tr></thead>
+        <thead><tr><th>#</th><th>{{ t('orders.buyer') }}</th><th>{{ t('common.status') }}</th><th class="num">{{ t('orders.total') }}</th><th>{{ t('orders.placed') }}</th><th class="num">{{ t('common.actions') }}</th></tr></thead>
         <tbody>
             <tr v-for="o in orders.data" :key="o.id">
                 <td><Link :href="o.url" class="font-medium underline underline-offset-4">{{ o.number }}</Link></td>
@@ -29,6 +30,7 @@ const apply = () => router.get(props.urls.index, { q: filter.q || undefined, sta
                 <td :data-label="t('common.status')" :class="{ 'font-medium': o.status === 'pending_payment' }">{{ statuses[o.status] }}</td>
                 <td :data-label="t('orders.total')" class="num">{{ o.total }}</td>
                 <td :data-label="t('orders.placed')" class="whitespace-nowrap text-muted">{{ o.created_at }}</td>
+                <td class="adm-actions-cell"><RowActions :name="o.number" :view="o.url" /></td>
             </tr>
         </tbody>
     </table>

@@ -103,6 +103,10 @@ return [
         'sort' => 'Sort order',
         'description' => 'Description',
         'range' => ':from–:to of :total',
+        'actions' => 'Actions',
+        'view' => 'View',
+        'view_store' => 'View in shop',
+        'view_orders' => 'View orders',
         'pages' => 'Pages',
     ],
     'products' => [

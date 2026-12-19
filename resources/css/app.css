@@ -372,6 +372,18 @@
     .adm-main .rows { padding-inline: var(--space-md); }
     .adm-main .rows > * { padding-block: 14px; }
     .adm-main .adm-receipt .rows { background: none; border-radius: 0; box-shadow: none; padding-inline: 0; }
+    /* Row actions: 44px icon targets, muted until hovered; delete in the error colour */
+    .adm-row-actions { display: inline-flex; justify-content: flex-end; gap: 2px; }
+    .adm-row-actions :is(a, button) { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: var(--radius-control); color: var(--color-ink-2); background: none; border: 0; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+    .adm-row-actions :is(a, button):hover { background: var(--color-paper-2); color: var(--color-ink); }
+    .adm-row-actions :is(a, button):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 0; }
+    .adm-row-actions .is-danger, .adm-row-actions .is-danger:hover { color: var(--color-error); }
+    .adm-row-actions svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+    .adm-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); }
+    .adm-main .rows > .adm-row { padding-block: 6px; }
+    .adm-row > :first-child { flex: 1; min-width: 0; }
+    .adm-row__main { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px var(--space-md); }
+    :is(.plain-table, .adm-table) td.adm-actions-cell { width: 1%; padding-block: 4px; text-align: right; white-space: nowrap; }
     /* Phones: the sheet goes; each row is its own white card, each cell under its own label */
     @media (max-width: 40rem) {
         .adm-main .adm-table, .adm-table tbody { display: grid; gap: var(--space-sm); background: none; box-shadow: none; }
@@ -380,6 +392,7 @@
         .adm-table td, .adm-table tbody tr:hover td { display: flex; justify-content: space-between; gap: var(--space-md); padding: 0; border: 0; border-radius: 0; background: none; text-align: right; }
         .adm-table td[data-label]::before { content: attr(data-label); color: var(--color-muted); text-align: left; }
         .adm-table td:not([data-label]) { display: block; text-align: left; }
+        .adm-table td.adm-actions-cell { display: flex; justify-content: flex-end; width: auto; margin-top: var(--space-2xs); padding-top: var(--space-2xs); border-top: 1px solid var(--color-rule); }
     }
     @media (min-width: 48rem) {
         .adm-shell { display: grid; grid-template-columns: 16rem minmax(0, 1fr); min-height: 100vh; }
