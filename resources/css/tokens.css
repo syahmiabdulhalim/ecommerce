@@ -29,5 +29,8 @@
   --rule-hair: 1px; --ring: 0 0 0 3px color-mix(in oklab, var(--color-field) 25%, transparent); --ring-error: 0 0 0 3px color-mix(in oklab, var(--color-error) 25%, transparent); --shadow-card: none; --shadow-dialog: 0 2px 6px oklch(19% 0.022 266 / 0.08), 0 24px 56px oklch(19% 0.022 266 / 0.22); --shadow-surface: 0 1px 2px oklch(19% 0.022 266 / 0.06), 0 6px 16px oklch(19% 0.022 266 / 0.08); --shadow-raised: 0 2px 4px oklch(19% 0.022 266 / 0.07), 0 12px 28px oklch(19% 0.022 266 / 0.12);
   --tracking-display: -0.035em; --display-weight: 700;
 }
+/* GaMaWorks, the platform layer (landing, expired demo, platform pages): blue field, orange mark, sampled from
+   resources/brand/gamaworks-original.png. Set on :root (via :has) so every token derived from them follows; shops never carry body.platform. */
+:root:has(> body.platform) { --brand: #2057D3; --accent: #F29C0C; --on-brand: #FFFFFF; }
 @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
 @media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }

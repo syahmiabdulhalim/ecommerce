@@ -2,19 +2,23 @@
 <html lang="en">
 <head>
     @include('demo._head')
-    <title>{{ __('store.demo_landing_title') }}</title>
+    <title>{{ __('store.demo_landing_title') }} · GaMaWorks</title>
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="32x32">
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
     <meta name="description" content="{{ __('store.demo_landing_description') }}">
     <meta property="og:title" content="{{ __('store.demo_landing_title') }}">
     <meta property="og:description" content="{{ __('store.demo_landing_description') }}">
     <meta property="og:image" content="{{ url('/og-demo.png') }}">
     <meta property="og:type" content="website">
+    <meta property="og:site_name" content="GaMaWorks">
     <script src="{{ asset('hairline/kernel.js') }}" defer></script>
     <script src="{{ asset('hairline/landing.js') }}" defer></script>
     <script src="{{ asset('hairline/sendorder.js') }}" type="module"></script>
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @vite(['resources/js/demo/landing.js'])
 </head>
-<body class="site">
+<body class="site platform">
+    @include('demo._brand')
     <main id="main">
         <section class="hero hero--land">
             <div class="wrap hero__grid">

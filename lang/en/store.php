@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'demo_by' => 'Demo by GaMaWorks',
     'demo_banner' => 'DEMO: sample shop. Nothing here is real and no orders are fulfilled.',
     'demo_landing_title' => 'Try your own online shop in 30 seconds',
     'demo_landing_description' => 'A private demo shop with sample products, checkout and an admin panel. Free to try, no sign-up.',

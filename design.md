@@ -8,6 +8,10 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 - Theme: Grid (dealt 3/3, draw ecb40c): white poster stock, blue-black ink, Radio Canada Big 700 over Radio Canada, flat fields, no strokes
 - Axes: light/grotesk-sans/cool · posture: full-palette
 
+## Brand layers
+- Platform: GaMaWorks (the agency's product), on the demo landing, the expired-demo page and the platform pages only (`body.platform`, header `demo/_brand`). Mark `public/brand/gamaworks-mark.png` (rings, transparent; source `resources/brand/gamaworks-original.png`, cut with `resources/brand/cut.py`), the name set in the display face beside it (never the PNG wordmark on screen), favicon and apple-touch-icon, OG image `public/og-demo.png` (from `resources/brand/og.html`). Palette sampled from the ring centres: field = brand blue `#2057D3` (white on it 6.1:1, it carries text both ways), mark = brand orange `#F29C0C` (accent only, never text on white). Set in `tokens.css` as `:root:has(> body.platform)`.
+- Shop: every shop keeps its own name, logo and colours (`--brand`/`--accent` from its settings). The only GaMaWorks trace in a demo shop is the quiet "Demo by GaMaWorks" link in the demo banner, demo mode only.
+
 ## Tokens
 `resources/css/tokens.css` is the source of truth (colours and faces are Tailwind theme names: `bg-paper-2`, `text-muted`, `font-display`; the type scale stays in `:root` so Tailwind's own `text-*` sizes do not move).
 ```css

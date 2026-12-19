@@ -680,3 +680,13 @@
     }
     @media (prefers-reduced-motion: reduce) { .faq__item summary::after { transition: none; } }
 }
+
+/* GaMaWorks platform header (demo/_brand) and the quiet credit in a demo shop's banner */
+@layer components {
+    .plat-head { display: flex; align-items: center; min-height: 72px; }
+    .plat-brand { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--color-ink); font: 700 var(--text-lg)/1 var(--font-display); letter-spacing: -0.02em; text-decoration: none; }
+    .plat-brand img { width: 40px; height: 40px; }
+    .plat-brand:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 4px; }
+    .demo-banner__by { margin-left: var(--space-xs); color: inherit; text-decoration: underline var(--rule-hair); text-underline-offset: 0.2em; opacity: 0.85; }
+    .demo-banner__by:hover { opacity: 1; }
+}
