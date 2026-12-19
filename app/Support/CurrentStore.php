@@ -14,6 +14,11 @@ class CurrentStore
         $this->store = $store;
     }
 
+    public function clear(): void
+    {
+        $this->store = null;
+    }
+
     public function get(): Store
     {
         return $this->store ?? throw new RuntimeException('No current store set.');
