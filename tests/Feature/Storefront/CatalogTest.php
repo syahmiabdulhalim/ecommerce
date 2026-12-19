@@ -80,4 +80,35 @@ class CatalogTest extends TestCase
         $this->get("/s/{$store->ref_code}/c/baby-care")->assertOk()->assertSee(__('store.category_empty_ask_whatsapp'));
         $this->get("/s/{$store->ref_code}/c/nope")->assertNotFound()->assertSee(__('store.back_home'));
     }
+
+    public function test_null_description_name_match_outranks_description_only_match(): void
+    {
+        $store = $this->inDemoStore();
+        app(CurrentStore::class)->set($store);
+        Product::where('name', 'Rice 5kg (Sample)')->update(['short_description' => null]);
+        Product::where('name', 'Salt 1kg (Sample)')->update(['short_description' => 'Great with rice']);
+        $html = $this->search($store, 'q=rice')->getContent();
+        $this->assertLessThan(strpos($html, 'Salt 1kg (Sample)'), strpos($html, 'Rice 5kg (Sample)'));
+    }
+
+    public function test_price_filter_and_sort_use_displayed_price(): void
+    {
+        $store = $this->inDemoStore();
+        app(CurrentStore::class)->set($store);
+        // Sale: base 60 shown as 45. Variant-priced: Sunflower Oil shows its 1L price 140 (base 140).
+        Product::where('name', 'Salt 1kg (Sample)')->update(['price_minor' => 6000, 'sale_price_minor' => 4500]);
+        $this->search($store, 'min=44&max=46')->assertSee('Salt 1kg (Sample)');
+        $this->search($store, 'min=47&max=60')->assertDontSee('Salt 1kg (Sample)');
+        $html = $this->search($store, 'min=44&max=50&sort=price_asc')->getContent();
+        $this->assertLessThan(strpos($html, 'Onions 1kg (Sample)'), strpos($html, 'Salt 1kg (Sample)'));
+        $variant = \App\Models\ProductVariant::whereHas('product', fn ($p) => $p->where('name', 'Rice 25kg (Sample)'))->first();
+        $variant->update(['price_minor' => 10000]);
+        $this->search($store, 'q=rice&max=150')->assertSee('Rice 25kg (Sample)')->assertDontSee('Rice 5kg (Sample)');
+    }
+
+    public function test_array_query_params_do_not_error(): void
+    {
+        $store = $this->inDemoStore();
+        $this->search($store, 'q[]=x&category[]=y')->assertOk();
+    }
 }
