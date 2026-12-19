@@ -24,6 +24,19 @@ class AuthTest extends AdminTestCase
         $this->assertNotSame($before, session()->getId());
     }
 
+    public function test_login_requires_email_and_password(): void
+    {
+        $this->post($this->url('/login'), [])->assertSessionHasErrors(['email', 'password']);
+        $this->post($this->url('/login'), ['email' => ['a'], 'password' => ['b']])->assertSessionHasErrors(['email', 'password']);
+        $this->assertGuest();
+    }
+
+    public function test_demo_login_page_shows_owner_email_but_no_password(): void
+    {
+        $owner = User::where('store_id', $this->store->id)->where('role', 'owner')->first();
+        $this->get($this->url('/login'))->assertInertia(fn ($p) => $p->where('demo.email', $owner->email)->has('demo.startUrl'));
+    }
+
     public function test_wrong_password_and_unknown_email_give_same_error(): void
     {
         $owner = User::where('store_id', $this->store->id)->first();

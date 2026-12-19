@@ -7,6 +7,8 @@ return [
     'password' => 'Password',
     'login' => 'Log in',
     'logout' => 'Log out',
+    'demo_login_hint' => 'Demo store: log in as :email with the password shown when you started.',
+    'demo_start_new' => 'Start a new demo',
     'login_failed' => 'The email or password is incorrect.',
     'toggle_menu' => 'Menu',
     'nav' => [
@@ -19,6 +21,17 @@ return [
         'shipping' => 'Shipping',
         'pages' => 'Pages',
         'checklist' => 'Checklist',
+        'users' => 'Team',
+    ],
+    'users' => [
+        'title' => 'Team',
+        'add' => 'Add team member',
+        'role' => 'Role',
+        'role_owner' => 'Owner',
+        'role_staff' => 'Staff (manage catalog and orders)',
+        'role_viewer' => 'Viewer (read only)',
+        'created_notice' => 'Account created. Copy the password now; it is shown only once.',
+        'deleted' => 'Team member removed.',
     ],
     'dashboard' => [
         'title' => 'Dashboard',

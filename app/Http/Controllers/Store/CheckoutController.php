@@ -88,6 +88,7 @@ class CheckoutController extends Controller
         $store = app(CurrentStore::class)->get();
         abort_unless($store->is_demo, 404);
         $order = Order::where('number', $number)->with('items')->firstOrFail();
+        $request->validate(['whatsapp_number' => ['required', 'string', 'max:30']]);
         $e164 = Phone::normalize((string) $request->input('whatsapp_number'), $store->settings->phone_country_code);
         if ($e164 === null) {
             return back()->withErrors(['whatsapp_number' => __('checkout.phone_invalid', ['example' => '701 2345'])]);

@@ -13,7 +13,7 @@ class PlatformController
 {
     public function showLogin()
     {
-        return Auth::check() ? redirect()->route('platform.index') : view('demo.platform-login');
+        return Auth::user()?->role === 'platform' ? redirect()->route('platform.index') : view('demo.platform-login');
     }
 
     public function login(Request $request)

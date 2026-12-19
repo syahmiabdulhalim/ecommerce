@@ -14,7 +14,7 @@ class PruneDemoStores extends Command
 
     public function handle(ImageStore $images): int
     {
-        $stores = Store::where('is_demo', true)
+        $stores = Store::where('is_demo', true)->where('is_template', false)
             ->where('last_activity_at', '<', now()->subHours(config('store.demo.ttl_hours')))->get();
 
         foreach ($stores as $store) {

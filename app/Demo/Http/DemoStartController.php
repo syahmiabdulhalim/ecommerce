@@ -21,7 +21,7 @@ class DemoStartController
         $template = Store::where('ref_code', config('store.demo.template_ref'))->where('is_template', true)->firstOrFail();
         $made = $cloner->clone($template, $data['p'] ?? null);
 
-        Auth::login($made['owner']);
+        Auth::login($made['owner'], remember: true); // the demo outlives the 2h session; prospects return the next day
         $request->session()->regenerate();
 
         return redirect()->route('store.home', ['ref' => $made['store']->ref_code])

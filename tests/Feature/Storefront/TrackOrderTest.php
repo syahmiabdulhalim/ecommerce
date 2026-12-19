@@ -81,4 +81,12 @@ class TrackOrderTest extends TestCase
         $other = $this->inDemoStore('other');
         $this->post("/s/{$other->ref_code}/track", ['number' => $o->number, 'phone' => '7012345'])->assertOk()->assertSee(__('orders.track_not_found'));
     }
+
+    public function test_track_validates_input(): void
+    {
+        [, $url] = $this->setup_();
+        $this->post($url, [])->assertSessionHasErrors(['number', 'phone']);
+        $this->post($url, ['number' => str_repeat('A', 21), 'phone' => str_repeat('7', 31)])->assertSessionHasErrors(['number', 'phone']);
+        $this->post($url, ['number' => ['x'], 'phone' => ['y']])->assertSessionHasErrors(['number', 'phone']);
+    }
 }

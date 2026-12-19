@@ -15,7 +15,17 @@ class AuthController extends Controller
 {
     public function show()
     {
-        return Auth::check() ? redirect()->route('admin.home') : Inertia::render('Login');
+        if (Auth::check()) {
+            return redirect()->route('admin.home');
+        }
+        $store = app(CurrentStore::class)->get();
+        // Demo stores: remind a returning prospect which account to use (never the password).
+        $demo = $store->is_demo ? [
+            'email' => User::where('store_id', $store->id)->where('role', 'owner')->value('email'),
+            'startUrl' => route('demo.landing'),
+        ] : null;
+
+        return Inertia::render('Login', ['demo' => $demo]);
     }
 
     public function login(Request $request)

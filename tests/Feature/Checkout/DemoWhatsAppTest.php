@@ -33,6 +33,9 @@ class DemoWhatsAppTest extends CheckoutTestCase
         $this->post($this->url("orders/{$o->number}/whatsapp"), ['whatsapp_number' => '7012345'])->assertForbidden();
         $signed = URL::signedRoute('store.demo.whatsapp', ['number' => $o->number, 'ref' => $this->store->ref_code]);
         $this->post($signed, ['whatsapp_number' => '12'])->assertSessionHasErrors('whatsapp_number');
+        $this->post($signed, [])->assertSessionHasErrors('whatsapp_number');
+        $this->post($signed, ['whatsapp_number' => str_repeat('7', 31)])->assertSessionHasErrors('whatsapp_number');
+        $this->post($signed, ['whatsapp_number' => ['7012345']])->assertSessionHasErrors('whatsapp_number');
         $this->assertNull($this->store->settings->fresh()->whatsapp_number);
     }
 

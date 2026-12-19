@@ -38,7 +38,19 @@ class DemoFlowTest extends TestCase
         $r->assertRedirect("/s/{$s->ref_code}");
         $this->assertSame('ali-banjul', $s->prospect_tag);
         $this->assertAuthenticated();
+        $this->assertNotNull(User::where('email', 'owner@'.strtolower($s->ref_code).'.demo')->value('remember_token'));
+        $r->assertCookie(\Auth::guard()->getRecallerName());
         $this->get("/s/{$s->ref_code}")->assertOk()->assertSee('owner@'.strtolower($s->ref_code).'.demo');
+    }
+
+    public function test_start_with_bad_tag_never_errors(): void
+    {
+        $this->seedTemplateOnly();
+        $this->post('/demo/start', ['p' => str_repeat('a', 65)])->assertSessionHasErrors('p');
+        $this->post('/demo/start', ['p' => ['x']])->assertSessionHasErrors('p');
+        $this->assertSame(1, Store::count());
+        $this->get('/?p[]=x')->assertOk();
+        $this->get('/?p='.str_repeat('a', 100))->assertOk()->assertDontSee(str_repeat('a', 65));
     }
 
     public function test_start_is_rate_limited_per_ip(): void
@@ -85,6 +97,7 @@ class DemoFlowTest extends TestCase
         $old = $this->inDemoStore();
         $fresh = app(\App\Demo\DemoStoreCloner::class)->clone(Store::where('is_template', true)->first(), null)['store'];
         $old->update(['last_activity_at' => now()->subHours(25)]);
+        Store::where('is_template', true)->update(['last_activity_at' => now()->subDays(30)]);
         Storage::disk('public')->put("stores/{$old->id}/x.txt", 'x');
         Storage::disk('public')->put("stores/{$fresh->id}/x.txt", 'x');
 

@@ -45,6 +45,13 @@ class PlatformTest extends TestCase
         $this->actingAs($owner)->get('/platform')->assertForbidden();
     }
 
+    public function test_store_owner_visiting_platform_login_is_not_redirected_to_forbidden(): void
+    {
+        $s = $this->inDemoStore();
+        $owner = User::where('store_id', $s->id)->where('role', 'owner')->firstOrFail();
+        $this->actingAs($owner)->get('/platform/login')->assertOk();
+    }
+
     public function test_not_available_in_client_mode(): void
     {
         config(['store.mode' => 'client']);
