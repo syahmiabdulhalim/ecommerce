@@ -59,7 +59,7 @@ class DemoFlowTest extends TestCase
         for ($i = 0; $i < 5; $i++) {
             $this->post('/demo/start')->assertRedirect();
         }
-        $this->post('/demo/start')->assertStatus(429);
+        $this->post('/demo/start')->assertStatus(429)->assertSee('Too many demos were started from this connection', false);
     }
 
     public function test_template_not_reachable(): void

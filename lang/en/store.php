@@ -5,6 +5,7 @@ return [
     'demo_landing_title' => 'Try your own online shop in 30 seconds',
     'demo_landing_description' => 'A private demo shop with sample products, checkout and an admin panel. Free to try, no sign-up.',
     'demo_start' => 'Start demo',
+    'demo_limit_reached' => 'Too many demos were started from this connection. Try again in :minutes minutes.',
     'demo_expired_title' => 'This demo has expired',
     'demo_expired_text' => 'Demo shops are removed after 24 hours without activity.',
     'demo_expired_cta' => 'Start a new demo',

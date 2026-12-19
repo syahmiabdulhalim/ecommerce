@@ -22,6 +22,7 @@
                 </div>
                 <div class="hero__text grid gap-6 justify-items-start">
                     <p class="lead hero__lead">{{ __('store.demo_landing_description') }}</p>
+                    @isset($limitMinutes)<p role="alert" class="lead">{{ __('store.demo_limit_reached', ['minutes' => $limitMinutes]) }}</p>@endisset
                     <form method="POST" action="{{ route('demo.start') }}">
                         @csrf
                         @if ($prospect)<input type="hidden" name="p" value="{{ $prospect }}">@endif

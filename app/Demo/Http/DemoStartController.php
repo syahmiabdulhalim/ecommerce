@@ -15,7 +15,13 @@ class DemoStartController
         $data = $request->validate(['p' => ['nullable', 'string', 'max:64']]);
 
         $key = 'demo-start:'.$request->ip();
-        abort_if(RateLimiter::tooManyAttempts($key, config('store.demo.create_limit_per_ip_per_hour')), 429);
+        if (RateLimiter::tooManyAttempts($key, config('store.demo.create_limit_per_ip_per_hour'))) {
+            // Show the landing again with a reason, not a blank 429 page.
+            return response()->view('demo.landing', [
+                'prospect' => $data['p'] ?? null,
+                'limitMinutes' => max(1, (int) ceil(RateLimiter::availableIn($key) / 60)),
+            ], 429);
+        }
         RateLimiter::hit($key, 3600);
 
         $template = Store::where('ref_code', config('store.demo.template_ref'))->where('is_template', true)->firstOrFail();
