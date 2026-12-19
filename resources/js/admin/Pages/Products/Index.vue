@@ -1,6 +1,6 @@
 <script setup>
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ products: Object, filters: Object, urls: Object });
@@ -11,6 +11,7 @@ const loading = ref(false);
 const apply = () => router.get(props.urls.index, { ...filter, low: filter.low ? 1 : undefined }, {
     preserveState: true,
     onStart: () => (loading.value = true),
+    onSuccess: () => Object.keys(edited).forEach((k) => delete edited[k]),
     onFinish: () => (loading.value = false),
 });
 
@@ -19,7 +20,7 @@ const stock = useForm({ stock: [] });
 const edited = reactive({});
 // stock_loaded always mirrors the stock currently displayed; edits for rows no longer shown are dropped.
 const loaded = computed(() => Object.fromEntries(props.products.data.flatMap((p) => p.variants.map((v) => [v.id, v.stock]))));
-watch(() => props.products, () => Object.keys(edited).forEach((k) => delete edited[k]));
+// Edits are cleared on a successful save or filter navigation only, so a 422 keeps them (and the Save button).
 const sent = ref([]);
 const rowError = (id) => {
     const i = sent.value.indexOf(Number(id));

@@ -57,6 +57,8 @@ export async function fetchQuote() {
         },
         body: JSON.stringify({ lines: cart.lines, zone_id: cart.zone }),
     });
+    // Expired session: reload for a fresh CSRF token instead of looping on Retry.
+    if (r.status === 419) { location.reload(); return new Promise(() => {}); }
     if (!r.ok) throw new Error(r.status);
     return r.json();
 }
