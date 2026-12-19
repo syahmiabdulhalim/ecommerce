@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\Admin\{AuthController, DashboardController};
+use App\Http\Controllers\Admin\{AuthController, CategoryController as AdminCategoryController, DashboardController, ProductController as AdminProductController};
 use App\Http\Controllers\Store\{CartController, CategoryController, CheckoutController, HomeController, PageController, ProductController, SearchController, SitemapController, TrackOrderController};
 use Illuminate\Support\Facades\Route;
 
@@ -33,4 +33,22 @@ Route::post('admin/logout', [AuthController::class, 'logout'])->name('store.logo
 // Every admin route goes inside this group: it enforces login, store membership and viewer read-only.
 Route::middleware(['auth', 'store.member', 'admin.readonly', \App\Http\Middleware\HandleInertiaRequests::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('home');
+
+    Route::get('products', [AdminProductController::class, 'index'])->name('products.index');
+    Route::middleware('can:manage-catalog')->group(function () {
+        Route::get('products/create', [AdminProductController::class, 'create'])->name('products.create');
+        Route::post('products', [AdminProductController::class, 'store'])->name('products.store');
+        Route::patch('products/stock', [AdminProductController::class, 'stock'])->name('products.stock');
+        Route::get('products/{id}/edit', [AdminProductController::class, 'edit'])->whereNumber('id')->name('products.edit');
+        Route::put('products/{id}', [AdminProductController::class, 'update'])->whereNumber('id')->name('products.update');
+        Route::delete('products/{id}', [AdminProductController::class, 'destroy'])->whereNumber('id')->name('products.destroy');
+        Route::delete('products/{id}/images/{image}', [AdminProductController::class, 'destroyImage'])->whereNumber(['id', 'image'])->name('products.images.destroy');
+
+        Route::get('categories/create', [AdminCategoryController::class, 'create'])->name('categories.create');
+        Route::post('categories', [AdminCategoryController::class, 'store'])->name('categories.store');
+        Route::get('categories/{id}/edit', [AdminCategoryController::class, 'edit'])->whereNumber('id')->name('categories.edit');
+        Route::put('categories/{id}', [AdminCategoryController::class, 'update'])->whereNumber('id')->name('categories.update');
+        Route::delete('categories/{id}', [AdminCategoryController::class, 'destroy'])->whereNumber('id')->name('categories.destroy');
+    });
+    Route::get('categories', [AdminCategoryController::class, 'index'])->name('categories.index');
 });
