@@ -351,6 +351,8 @@ return [
         'preview_product' => 'Fresh tomatoes, 1 kg',
         'preview_sale' => 'Sale -15%',
         'preview_add' => 'Add to cart',
+        'preview_in_shop' => 'Preview in shop',
+        'preview_in_shop_label' => 'Preview in shop with these unsaved colours (opens in a new tab)',
         'white' => 'White',
         'black' => 'Black',
         'enabled' => 'Accept this method',
@@ -372,6 +374,8 @@ return [
         'open_label' => 'Open this page in a new tab',
         'frame' => 'Your shop: :page, at :width pixels wide',
         'loading' => 'Loading your shop',
+        'draft_on' => 'Showing your unsaved colours. Only you see them, nothing is saved, and this preview link works for :minutes minutes.',
+        'draft_invalid' => 'These colours could not be previewed (not a colour code, or text would be hard to read), so your saved colours are shown.',
     ],
     'shipping' => [
         'title' => 'Shipping zones',

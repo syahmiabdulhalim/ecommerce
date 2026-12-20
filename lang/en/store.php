@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'preview_bar' => 'Preview: unsaved colours',
     'demo_by' => 'Demo by GaMaWorks',
     'demo_banner' => 'DEMO: sample shop. Nothing here is real and no orders are fulfilled.',
     'demo_landing_title' => 'Try your own online shop',

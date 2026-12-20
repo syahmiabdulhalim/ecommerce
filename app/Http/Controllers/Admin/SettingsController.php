@@ -27,7 +27,7 @@ class SettingsController extends Controller
         $data = match ($section) {
             'general' => ['values' => $s->only(['business_name', 'tagline', 'email', 'phone', 'whatsapp_number', 'address', 'plus_code', 'opening_hours', 'hero_text', 'currency_code', 'currency_symbol', 'currency_format', 'currency_display_decimals']),
                 'logo' => $s->logo_path ? url(Storage::disk('public')->url($s->logo_path)) : null],
-            'theme' => ['values' => $this->themeValues($s->theme), 'presets' => Theme::PRESETS, 'ink' => Theme::INK, 'min' => Theme::MIN, 'shopName' => $store->name, 'prices' => [Money::format(8500, $s), Money::format(10000, $s)]],
+            'theme' => ['values' => $this->themeValues($s->theme), 'presets' => Theme::PRESETS, 'ink' => Theme::INK, 'min' => Theme::MIN, 'shopName' => $store->name, 'previewUrl' => route('admin.preview.index'), 'prices' => [Money::format(8500, $s), Money::format(10000, $s)]],
             'payments' => ['values' => collect($s->payment_methods ?? [])->map(fn ($m) => ['key' => $m['key'], 'label' => $m['label'], 'enabled' => (bool) $m['enabled'], 'holder_name' => $m['holder_name'] ?? '', 'account_number' => $m['account_number'] ?? ''])->all()],
             'checkout' => ['values' => ['min_order' => $s->min_order_minor === null ? '' : Money::toMajor($s->min_order_minor),
                 'free_delivery_threshold' => $s->free_delivery_threshold_minor === null ? '' : Money::toMajor($s->free_delivery_threshold_minor),
@@ -116,31 +116,7 @@ class SettingsController extends Controller
 
     private function validateTheme(Request $request): array
     {
-        $colours = array_keys(Theme::DEFAULTS);
-        // '2e7d32', '#2e7' and ' #2E7D32 ' are all the same colour: normalise before the rules see them.
-        $request->merge(collect($colours)->mapWithKeys(fn ($k) => [$k => Theme::hex($request->input($k)) ?? $request->input($k)])->all());
-        $hex = ['required', 'string', 'regex:/^#[0-9A-F]{6}$/'];
-        $text = ['nullable', Rule::in(['white', 'black'])];
-        $d = $request->validate(
-            ['primary' => $hex, 'accent' => $hex, 'background' => $hex, 'primary_text' => $text, 'accent_text' => $text],
-            collect($colours)->mapWithKeys(fn ($k) => ["$k.regex" => __('admin.settings.hex_invalid')])->all(),
-        );
-        foreach (['primary', 'accent'] as $k) {
-            $d[$k.'_text'] = ($d[$k.'_text'] ?? null) ?: Theme::textFor($d[$k]);
-        }
-        $errors = [];
-        foreach (Theme::failures($d) as $k => $ratio) {
-            $errors[$k] = __("admin.settings.contrast_$k", [
-                'ratio' => number_format(floor($ratio * 10) / 10, 1),
-                'min' => Theme::MIN[$k],
-                'text' => mb_strtolower(__('admin.settings.'.($d[$k.'_text'] ?? 'white'))),
-            ]);
-        }
-        if ($errors) {
-            throw ValidationException::withMessages($errors);
-        }
-
-        return ['theme' => array_intersect_key($d, array_flip([...$colours, 'primary_text', 'accent_text']))];
+        return ['theme' => Theme::validate($request->all())];
     }
 
     private function validatePayments(Request $request): array

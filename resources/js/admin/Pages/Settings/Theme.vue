@@ -9,7 +9,7 @@ import ErrorSummary from '../../Components/ErrorSummary.vue';
 import { t } from '../../i18n';
 import { TEXT, normHex, ratio, bestText, shown, fix } from '../../contrast';
 
-const props = defineProps({ values: Object, presets: Object, ink: String, min: Object, shopName: String, prices: Array, tabs: Array, section: String, saveUrl: String });
+const props = defineProps({ values: Object, presets: Object, ink: String, min: Object, shopName: String, previewUrl: String, prices: Array, tabs: Array, section: String, saveUrl: String });
 const form = useForm({ ...props.values });
 const submit = () => form.post(props.saveUrl, { preserveScroll: true });
 const COLOURS = ['primary', 'accent', 'background'];
@@ -36,6 +36,8 @@ const previewStyle = computed(() => ({
     '--color-mark-ink': TEXT[checks.value.accent.text ?? 'white'],
 }));
 
+// The real shop with the unsaved colours, in a new tab so this form keeps its changes; the server re-checks them.
+const shopPreview = computed(() => props.previewUrl + '?' + new URLSearchParams(Object.fromEntries([...COLOURS, 'primary_text', 'accent_text'].map((k) => [k, form[k] ?? '']))));
 const pick = (k, e) => (form[k] = e.target.value.toUpperCase());
 const tidy = (k) => (form[k] = normHex(form[k]) ?? form[k]);
 const fixIt = (k) => (form[k] = fix(checks.value[k].hex, checks.value[k].against, props.min[k]));
@@ -104,6 +106,7 @@ const usePreset = (p) => Object.assign(form, p, { primary_text: '', accent_text:
                     <span class="btn btn-wide"><Icon name="cart-plus" />{{ t('settings.preview_add') }}</span>
                 </article>
             </div>
+            <a :href="shopPreview" target="_blank" rel="noopener" class="btn btn-2 btn-wide mt-4" :aria-label="t('settings.preview_in_shop_label')"><Icon name="external" />{{ t('settings.preview_in_shop') }}</a>
         </aside>
     </form>
 </template>

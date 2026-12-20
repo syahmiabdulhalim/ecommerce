@@ -108,6 +108,7 @@
     .badge { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; margin-left: var(--space-2xs); padding: 0 var(--space-xs); border-radius: var(--radius-pill); background: var(--color-field); color: var(--color-field-ink); font-size: var(--text-sm); font-weight: 500; line-height: 1; }
 
     /* Chrome */
+    .preview-bar { background: var(--color-field); color: var(--color-field-ink); padding: var(--space-3xs) var(--gutter); font-size: var(--text-sm); font-weight: 700; text-align: center; }
     .demo-banner { background: var(--color-ink); color: var(--color-paper); padding: var(--space-xs) var(--gutter); font-size: var(--text-sm); text-align: center; }
     .site-head__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "mark cart" "search search"; align-items: center; column-gap: var(--space-lg); row-gap: var(--space-xs); padding-block: var(--space-md); }
     .site-head__mark { grid-area: mark; justify-self: start; text-decoration: none; }

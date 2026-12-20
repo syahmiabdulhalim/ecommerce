@@ -36,6 +36,9 @@ class ResolveStore
         // The admin's Preview frames the shop; only the shop's own origin may frame it (clickjacking).
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('Content-Security-Policy', "frame-ancestors 'self'");
+        if ($request->query->has('draft')) {
+            $response->headers->set('Cache-Control', 'no-store, private'); // a theme preview is one admin's, never cached
+        }
 
         return $response;
     }

@@ -1,5 +1,7 @@
 @php
-    $theme = \App\Support\Theme::resolve($settings->theme);
+    // Settings › Theme's "Preview in shop": unsaved colours for the signed-in admin who asked, never saved.
+    $draft = \App\Support\ThemePreview::fromRequest(request(), $store);
+    $theme = $draft ?? \App\Support\Theme::resolve($settings->theme);
     $pageTitle = trim($__env->yieldContent('title')) ?: $store->name;
     $pageDesc = trim($__env->yieldContent('description')) ?: $settings->tagline;
     $bg = $theme['background'];
@@ -25,6 +27,7 @@
     data-quote-url="{{ route('store.cart.quote') }}"
     data-cart-url="{{ route('store.cart') }}"
     data-i18n="{{ json_encode(__('cart')) }}">
+    @if ($draft)<div class="preview-bar" role="status">{{ __('store.preview_bar') }}</div>@endif
     @if ($store->is_demo)@include('store.partials.demo-banner')@endif
     @include('store.partials.header')
     <main id="main">@yield('content')</main>

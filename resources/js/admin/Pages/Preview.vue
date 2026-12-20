@@ -3,7 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import Icon from '../../Icon.vue';
 import { t } from '../i18n';
 
-const props = defineProps({ devices: Object, device: String, pages: Array, page: String });
+const props = defineProps({ devices: Object, device: String, pages: Array, page: String, draft: Boolean, draftInvalid: Boolean, minutes: Number });
 
 // Phones start on Phone, larger screens on Desktop, unless the URL asked for a size.
 const device = ref(props.device ?? (matchMedia('(max-width: 40rem)').matches ? 'phone' : 'desktop'));
@@ -34,6 +34,8 @@ watch(() => current.value.src, () => (loading.value = true));
         </div>
         <a :href="current.src" target="_blank" rel="noopener" class="link" :aria-label="t('preview.open_label')"><Icon name="external" />{{ t('preview.open') }}</a>
     </div>
+    <p v-if="draftInvalid" class="notice adm-note mb-6" role="alert"><Icon name="alert" />{{ t('preview.draft_invalid') }}</p>
+    <p v-else-if="draft" class="notice adm-note mb-6" role="status"><Icon name="view" />{{ t('preview.draft_on', { minutes }) }}</p>
     <section class="adm-panel adm-preview-bar">
         <div class="adm-field">
             <span id="preview-device">{{ t('preview.device') }}</span>

@@ -2,6 +2,10 @@
 
 namespace App\Support;
 
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
 /** A shop's colours: defaults, hex normalisation, the automatic text colour on each, and the starter palettes. */
 class Theme
 {
@@ -71,5 +75,41 @@ class Theme
         ];
 
         return array_filter($ratios, fn ($r, $k) => $r < self::MIN[$k], ARRAY_FILTER_USE_BOTH);
+    }
+
+    /**
+     * The theme rules, shared by Settings › Theme (save) and the shop preview (draft): hex normalised first,
+     * then format, then contrast. Returns the theme to store; throws ValidationException.
+     */
+    public static function validate(array $in): array
+    {
+        $colours = array_keys(self::DEFAULTS);
+        // '2e7d32', '#2e7' and ' #2E7D32 ' are all the same colour: normalise before the rules see them.
+        foreach ($colours as $k) {
+            $in[$k] = self::hex($in[$k] ?? null) ?? ($in[$k] ?? null);
+        }
+        $hex = ['required', 'string', 'regex:/^#[0-9A-F]{6}$/'];
+        $text = ['nullable', Rule::in(['white', 'black'])];
+        $d = Validator::make(
+            $in,
+            ['primary' => $hex, 'accent' => $hex, 'background' => $hex, 'primary_text' => $text, 'accent_text' => $text],
+            collect($colours)->mapWithKeys(fn ($k) => ["$k.regex" => __('admin.settings.hex_invalid')])->all(),
+        )->validate();
+        foreach (['primary', 'accent'] as $k) {
+            $d[$k.'_text'] = ($d[$k.'_text'] ?? null) ?: self::textFor($d[$k]);
+        }
+        $errors = [];
+        foreach (self::failures($d) as $k => $ratio) {
+            $errors[$k] = __("admin.settings.contrast_$k", [
+                'ratio' => number_format(floor($ratio * 10) / 10, 1),
+                'min' => self::MIN[$k],
+                'text' => mb_strtolower(__('admin.settings.'.($d[$k.'_text'] ?? 'white'))),
+            ]);
+        }
+        if ($errors) {
+            throw ValidationException::withMessages($errors);
+        }
+
+        return array_intersect_key($d, array_flip([...$colours, 'primary_text', 'accent_text']));
     }
 }
