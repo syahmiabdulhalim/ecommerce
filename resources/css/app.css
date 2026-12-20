@@ -194,7 +194,7 @@
     .card--compact .card__price { font-size: var(--text-lg); }
     .card--compact .card__price s { font-size: var(--text-xs); }
     .card--compact .card__actions .btn { min-height: 44px; padding-inline: var(--space-xs); font-size: var(--text-sm); white-space: normal; text-align: center; }
-    .card--compact .tag-sale { font-size: var(--text-sm); }
+    .card--compact .tag-sale { font-size: var(--text-sm); background: var(--color-ink); color: var(--color-paper); } /* too small for the accent's 3:1 */
     .card { display: flex; flex-direction: column; gap: var(--space-xs); min-width: 0; padding: var(--space-sm); background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-surface); }
     .card__media { position: relative; display: block; overflow: hidden; border-radius: var(--radius-control); background: var(--color-paper-2); }
     .card__media img { width: 100%; aspect-ratio: 1; object-fit: cover; }
@@ -434,6 +434,31 @@
     .adm-swatch::-webkit-color-swatch-wrapper { padding: 0; }
     .adm-swatch::-webkit-color-swatch { border: 0; border-radius: var(--radius-check); }
     .adm-swatch::-moz-color-swatch { border: 0; border-radius: var(--radius-check); }
+    /* Settings › Theme: form and a live preview side by side from 1200px. The preview overrides the colour tokens inline. */
+    .adm-theme { display: grid; gap: var(--space-lg); max-width: 48rem; }
+    @media (min-width: 75rem) { .adm-theme { max-width: none; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; } .adm-theme__side { position: sticky; top: var(--space-lg); } }
+    .adm-presets { display: grid; grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); gap: var(--space-xs); }
+    .adm-preset { display: flex; align-items: center; gap: var(--space-xs); min-height: 48px; padding: 0 var(--space-sm); border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-surface); font-weight: 500; text-align: left; cursor: pointer; transition: background-color var(--dur-micro) var(--ease-out); }
+    .adm-preset:hover { background: var(--color-paper-2); }
+    .adm-preset:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+    .adm-preset__dots { display: inline-flex; flex-shrink: 0; }
+    .adm-preset__dots i { width: 16px; height: 16px; margin-left: -4px; border-radius: 50%; box-shadow: 0 0 0 2px var(--color-surface), inset 0 0 0 1px var(--color-line); }
+    .adm-preset__dots i:first-child { margin-left: 0; }
+    .adm-contrast { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs); }
+    .adm-chip { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 1.75rem; padding: 0 var(--space-xs); border-radius: var(--radius-control); font-size: var(--text-sm); font-weight: 500; font-variant-numeric: tabular-nums; }
+    .adm-chip .icon { width: 16px; height: 16px; }
+    .adm-chip.is-ok { background: color-mix(in oklab, var(--color-success) 12%, var(--color-surface)); color: var(--color-success); }
+    .adm-chip.is-bad { background: color-mix(in oklab, var(--color-error) 12%, var(--color-surface)); color: var(--color-error); }
+    .adm-advanced > summary { display: inline-flex; align-items: center; gap: var(--space-2xs); min-height: 44px; font-weight: 500; cursor: pointer; list-style: none; }
+    .adm-advanced > summary::-webkit-details-marker { display: none; }
+    .adm-advanced[open] > summary .icon { transform: rotate(90deg); }
+    .adm-advanced[open] > summary { margin-bottom: var(--space-sm); }
+    .adm-preview { display: grid; gap: var(--space-md); padding: var(--space-md); border: 1px solid var(--color-line); border-radius: var(--radius-control); background: var(--color-paper); color: var(--color-ink); }
+    .adm-preview__head { display: flex; align-items: center; gap: var(--space-sm); padding-bottom: var(--space-sm); border-bottom: 1px solid var(--color-rule); font: 700 var(--text-lg)/1.1 var(--font-display); letter-spacing: -0.02em; }
+    .adm-preview__logo { width: 32px; height: 32px; flex-shrink: 0; border-radius: var(--radius-check); background: var(--color-field); }
+    .adm-preview .card__media { display: grid; aspect-ratio: 4 / 3; padding: var(--space-xs); background: var(--color-paper-2); }
+    .adm-preview .card__media > .tag-sale { align-self: start; justify-self: start; }
+    @media (prefers-reduced-motion: no-preference) { .adm-preview, .adm-preview :is(.btn, .tag-sale, .adm-preview__logo) { transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out); } }
     .adm-cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-md); }
     .adm-file { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); min-width: 0; }
     .adm-file .btn { font-weight: 500; }

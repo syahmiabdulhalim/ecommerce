@@ -1,5 +1,5 @@
 /* Colours and faces are Tailwind theme names (bg-paper-2, text-muted, font-display). Field and mark follow the
-   shop owner's own colours, set per shop in the layout (--brand, --accent, --on-brand); off a shop page (the demo
+   shop owner's own colours, set per shop in the layout (--brand, --accent, --on-brand, --on-accent); off a shop page (the demo
    landing) they fall back to Grid's ultramarine and red. The type scale and easings stay in :root so the admin's
    Tailwind text-* and ease-* utilities do not move. */
 @theme static {
@@ -7,7 +7,7 @@
   --color-ink: oklch(19% 0.022 266); --color-ink-2: oklch(31% 0.02 266); --color-muted: oklch(47% 0.016 266);
   --color-rule: oklch(87.5% 0.008 90);
   --color-field: var(--brand, oklch(44% 0.2 266)); --color-field-ink: var(--on-brand, oklch(97.5% 0.005 90));
-  --color-mark: var(--accent, oklch(57% 0.215 29)); --color-mark-ink: var(--on-brand, oklch(97.5% 0.005 90));
+  --color-mark: var(--accent, oklch(57% 0.215 29)); --color-mark-ink: var(--on-accent, oklch(97.5% 0.005 90));
   --color-focus: oklch(19% 0.022 266);
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --font-display: "Radio Canada Big", ui-sans-serif, system-ui, sans-serif; --font-body: "Radio Canada", ui-sans-serif, system-ui, "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -31,6 +31,6 @@
 }
 /* GaMaWorks, the platform layer (landing, expired demo, platform pages): blue field, orange mark, sampled from
    resources/brand/gamaworks-original.png. Set on :root (via :has) so every token derived from them follows; shops never carry body.platform. */
-:root:has(> body.platform) { --brand: #2057D3; --accent: #F29C0C; --on-brand: #FFFFFF; }
+:root:has(> body.platform) { --brand: #2057D3; --accent: #F29C0C; --on-brand: #FFFFFF; --on-accent: #000000; }
 @media (max-width: 60rem) { :root { --gutter: 24px; --section-gap-s: 80px; --section-gap: 96px; --section-gap-l: 120px; } }
 @media (max-width: 40rem) { :root { --gutter: 16px; --section-gap-s: 56px; --section-gap: 72px; --section-gap-l: 96px; --gap-columns: 16px; } }

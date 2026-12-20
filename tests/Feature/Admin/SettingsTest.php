@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\AuditLog;
 use App\Support\Contrast;
+use App\Support\Theme;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
@@ -28,19 +29,61 @@ class SettingsTest extends AdminTestCase
 
     public function test_theme_low_contrast_rejected_and_good_theme_saved(): void
     {
-        $bad = ['primary' => '#FFFF00', 'accent' => '#C66B1B', 'background' => '#FFFFFF', 'button_text' => 'white'];
-        $this->owner()->post($this->url('/settings/theme'), $bad)->assertSessionHasErrors('primary');
-        $this->assertSame('#2E7D32', $this->store->settings->fresh()->theme['primary']);
+        // Yellow can carry black text but not white: an override to white fails with a message naming the text.
+        $bad = ['primary' => '#FFFF00', 'accent' => '#C66B1B', 'background' => '#FFFFFF', 'primary_text' => 'white'];
+        $this->owner()->post($this->url('/settings/theme'), $bad)->assertSessionHasErrors(['primary' => __('admin.settings.contrast_primary', ['text' => 'white', 'ratio' => '1.0', 'min' => 4.5])]);
+        $this->assertNull($this->store->settings->fresh()->theme['primary_text'] ?? null);
 
-        $this->owner()->post($this->url('/settings/theme'), ['button_text' => 'black'] + $bad)->assertSessionHasNoErrors();
+        $this->owner()->post($this->url('/settings/theme'), ['primary_text' => ''] + $bad)->assertSessionHasNoErrors();
         $this->assertSame('#FFFF00', $this->store->settings->fresh()->theme['primary']);
+        $this->assertSame('black', $this->store->settings->fresh()->theme['primary_text']);
         $this->assertTrue(AuditLog::where('action', 'settings.theme_updated')->exists());
     }
 
     public function test_theme_invalid_input(): void
     {
-        $this->owner()->post($this->url('/settings/theme'), ['primary' => 'red', 'accent' => '#12', 'background' => '', 'button_text' => 'pink'])
-            ->assertSessionHasErrors(['primary', 'accent', 'background', 'button_text']);
+        $this->owner()->post($this->url('/settings/theme'), ['primary' => 'red', 'accent' => '#12', 'background' => '', 'primary_text' => 'pink', 'accent_text' => 'grey'])
+            ->assertSessionHasErrors(['primary' => __('admin.settings.hex_invalid'), 'accent', 'background', 'primary_text', 'accent_text']);
+    }
+
+    public function test_theme_hex_normalised_before_saving(): void
+    {
+        $this->owner()->post($this->url('/settings/theme'), ['primary' => '2e7d32', 'accent' => '#f29', 'background' => ' fff '])->assertSessionHasNoErrors();
+        $theme = $this->store->settings->fresh()->theme;
+        $this->assertSame(['#2E7D32', '#FF2299', '#FFFFFF'], [$theme['primary'], $theme['accent'], $theme['background']]);
+    }
+
+    public function test_mid_tone_accent_passes_with_automatic_black_text(): void
+    {
+        $this->owner()->post($this->url('/settings/theme'), ['primary' => '#2E7D32', 'accent' => '#F29C0C', 'background' => '#FFFFFF'])->assertSessionHasNoErrors();
+        $theme = $this->store->settings->fresh()->theme;
+        $this->assertSame(['white', 'black'], [$theme['primary_text'], $theme['accent_text']]);
+        $this->assertStringContainsString('--on-accent:#000000', $this->get('/s/'.$this->store->ref_code)->getContent());
+        // The form shows an automatic choice as Auto, an override as itself.
+        $this->owner()->get($this->url('/settings/theme'))->assertInertia(fn ($p) => $p->where('values.accent_text', '')->has('presets', 6));
+    }
+
+    public function test_dark_background_rejected(): void
+    {
+        $this->owner()->post($this->url('/settings/theme'), ['primary' => '#2E7D32', 'accent' => '#F29C0C', 'background' => '#333333'])->assertSessionHasErrors('background');
+    }
+
+    public function test_every_preset_saves(): void
+    {
+        foreach (Theme::PRESETS as $key => $preset) {
+            $this->owner()->post($this->url('/settings/theme'), $preset)->assertSessionHasNoErrors();
+            $this->assertSame($preset['primary'], $this->store->settings->fresh()->theme['primary'], $key);
+            $this->assertNotNull(__("admin.settings.preset_names.$key"));
+        }
+    }
+
+    public function test_old_theme_with_one_button_text_still_renders(): void
+    {
+        $this->store->settings->update(['theme' => ['primary' => '#FFFF00', 'accent' => '#FFEE00', 'background' => '#FFFFFF', 'button_text' => 'black']]);
+        $html = $this->get('/s/'.$this->store->ref_code)->assertOk()->getContent();
+        $this->assertStringContainsString('--on-brand:#000000;--on-accent:#000000', $html);
+        $this->store->settings->update(['theme' => ['primary' => '#2E7D32']]);
+        $this->assertStringContainsString('--on-brand:#FFFFFF', $this->get('/s/'.$this->store->ref_code)->getContent());
     }
 
     public function test_general_saved_normalized_and_visible_on_storefront_immediately(): void
@@ -126,8 +169,8 @@ class SettingsTest extends AdminTestCase
 
     public function test_black_button_text_and_accent_contrast_reach_storefront(): void
     {
-        $theme = ['primary' => '#FFFF00', 'accent' => '#FFEE00', 'background' => '#FFFFFF', 'button_text' => 'black'];
-        $this->owner()->post($this->url('/settings/theme'), array_merge($theme, ['accent' => '#222222']))->assertSessionHasErrors('accent');
+        $theme = ['primary' => '#FFFF00', 'accent' => '#FFEE00', 'background' => '#FFFFFF'];
+        $this->owner()->post($this->url('/settings/theme'), array_merge($theme, ['accent' => '#222222', 'accent_text' => 'black']))->assertSessionHasErrors('accent');
         $this->owner()->post($this->url('/settings/theme'), $theme)->assertSessionHasNoErrors();
         $html = $this->get('/s/'.$this->store->ref_code)->assertOk()->getContent();
         $this->assertStringContainsString('--on-brand:#000000', $html);
