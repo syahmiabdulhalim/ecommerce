@@ -12,7 +12,7 @@ defineProps({ pages: Array });
         <li v-for="p in pages" :key="p.key" class="adm-row">
             <span class="adm-row__main"><Link :href="p.editUrl" class="font-medium underline underline-offset-4">{{ t('pages.names.' + p.key) }}</Link>
             <span v-if="!p.filled" class="tag-out text-xs">{{ t('pages.empty') }}</span></span>
-            <RowActions :name="t('pages.names.' + p.key)" :view="p.viewUrl" external :edit="p.editUrl" />
+            <RowActions :name="t('pages.names.' + p.key)" :view="p.viewUrl" :edit="p.editUrl" />
         </li>
     </ul>
 </template>

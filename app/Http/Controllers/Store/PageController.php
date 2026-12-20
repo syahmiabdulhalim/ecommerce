@@ -17,4 +17,10 @@ class PageController extends Controller
     {
         return view('store.contact', ['page' => Page::where('key', 'contact')->first(), 'settings' => app(CurrentStore::class)->get()->settings]);
     }
+
+    /** Sample photo credits (CC BY / BY-SA need them shown where the photos are). */
+    public function credits()
+    {
+        return view('store.credits', ['credits' => json_decode(file_get_contents(database_path('seeders/images/CREDITS.json')), true)]);
+    }
 }

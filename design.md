@@ -8,6 +8,10 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 - Theme: Grid (dealt 3/3, draw ecb40c): white poster stock, blue-black ink, Radio Canada Big 700 over Radio Canada, flat fields, no strokes
 - Axes: light/grotesk-sans/cool · posture: full-palette
 
+## Brand layers
+- Platform: GaMaWorks (the agency's product), on the demo landing, the expired-demo page and the platform pages only (`body.platform`, header `demo/_brand`). Mark `public/brand/gamaworks-mark.png` (rings, transparent; source `resources/brand/gamaworks-original.png`, cut with `resources/brand/cut.py`), the name set in the display face beside it (never the PNG wordmark on screen), favicon and apple-touch-icon, OG image `public/og-demo.png` (from `resources/brand/og.html`). Palette sampled from the ring centres: field = brand blue `#2057D3` (white on it 6.1:1, it carries text both ways), mark = brand orange `#F29C0C` (accent only, never text on white). Set in `tokens.css` as `:root:has(> body.platform)`.
+- Shop: every shop keeps its own name, logo and colours (`--brand`/`--accent` from its settings). The only GaMaWorks trace in a demo shop is the quiet "Demo by GaMaWorks" link in the demo banner, demo mode only.
+
 ## Tokens
 `resources/css/tokens.css` is the source of truth (colours and faces are Tailwind theme names: `bg-paper-2`, `text-muted`, `font-display`; the type scale stays in `:root` so Tailwind's own `text-*` sizes do not move).
 ```css
@@ -43,7 +47,25 @@ Owner's decision, 2026-12-19: everything is rounded, forms are boxed and surface
 - Body 17px Radio Canada 400; labels Radio Canada 500 a step smaller, sentence case, `--color-muted`. No capitals, no mono.
 
 ## Motion
-- Character: still. State changes only (hover colours, a 1px press), `--dur-short` on `--ease-out`; no reveals. Reduced motion ends everything at once.
+Owner's decision, 2026-12-20 ("add pictures and motions"): this replaces the earlier "still" character on the landing, the shop and the admin.
+- Character: small and once. Animate only `transform` and `opacity`, never `transition: all`, nothing loops. One easing, `--ease-out`; durations `--dur-short` (hover, press, toast, dialog, page fade), `--dur-long` (reveals, chart bars, picture fade) and `--dur-settle` (the landing photo only); `--dur-micro` stays for the 1px press.
+- Shop: product cards lift 2px with `--shadow-raised` and their picture scales to 1.03 inside its clip (hover devices only); the cart count bumps when it grows; the added-to-cart toast rises in and out; sections below the first screen fade and rise once on entering the viewport; pictures still loading fade in.
+- Landing: the headline, sentence and actions rise in turn; the market photo settles from 1.04 to 1 once. In Try an order a product's picture flies into the WhatsApp bubble on +, the total counts to its new figure (the server's text lands last); tabs and the FAQ do not animate beyond the + turning to ×.
+- Admin: dashboard figures count up (the exact value stays in the DOM, the counting copy is `aria-hidden`), chart bars grow from the baseline, dialogs fade and rise, flash messages slide in, a new screen fades in after navigation (filters and tabs on the same screen do not).
+- Every motion rule sits inside `prefers-reduced-motion: no-preference`, and every hidden start state is added by JS, so reduced motion and JS-off both get the whole, still page.
+
+## States
+Owner's request, 2026-12-20 ("7 screens you never designed"). One shared piece per state, the same look in the shop and the admin.
+- Empty: `Components/EmptyState.vue` / `store/partials/empty-state` — a round paper-2 icon, a one-line title, a one-line hint, at most one action (Add product; Clear filters when filters emptied the list). Admin lists show it as a white sheet; inside a dashboard panel it is a quiet line (`compact`).
+- Loading: every admin save is `Components/SubmitButton.vue` (spinner + "Saving...", disabled while busy); Blade forms get the same spinner from `store/main.js` (`data-busy-label` for the text). Inertia visits show a thin top bar in the field colour after 150ms.
+- Error: field errors under the field plus a summary at the top of the form (`ErrorSummary.vue`, `store/partials/error-summary`, role=alert, each line focuses its field). Server or network failures in the admin become an error toast with Try again. 403/404/419/429/500/503 are branded pages (`errors/page.blade.php`, `Pages/Error.vue` for Inertia visits) with one way back; an expired admin form goes back with a message.
+- Success: flash messages become toasts (`Components/Toasts.vue`): bottom right, role=status, 4s, dismissable; errors stay until dismissed. The shop's added-to-cart toast is the same ink sheet.
+- Disabled: 0.55 opacity, not-allowed cursor, no hover. Say why when it is not obvious: a visible line beside the button (No changes to save, You're offline) wired with aria-describedby; viewers see a view-only note; out of stock says so on the button.
+- Offline: navigator.onLine + events (`resources/js/online.js`). A sticky ink bar ("You're offline..."), submit buttons off, the cart cannot go to checkout; back online, a "Back online" toast. Nothing is queued.
+- Skeleton: tone blocks in paper-2 where content is on its way: the cart and checkout islands, pictures still loading, admin tables, stats and chart while the same screen reloads (filters, paging, period). The pulse is the one loop in the system, only while loading, and static under reduced motion.
+
+## Pictures
+- Template products and categories carry licensed sample photos from Wikimedia Commons (`database/seeders/images/`, credits in `CREDITS.json`, shown on the shop's Photo credits page); an owner's own photos replace them. Rules: `docs/media-brief.md`.
 
 ## Exports
 `resources/css/tokens.css` (Tailwind v4 `@theme static` + `:root`), imported by `resources/css/app.css`, which the storefront, the demo pages and the admin all load.

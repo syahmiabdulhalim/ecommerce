@@ -76,4 +76,16 @@ class ShippingZoneAdminTest extends AdminTestCase
         $this->actingAs($this->userWithRole('viewer'))->put($this->url('/shipping/1'), $this->body())->assertForbidden();
         $this->actingAs($this->userWithRole('viewer'))->put($this->url('/pages/faq'), ['title' => 'x', 'body' => 'y'])->assertForbidden();
     }
+
+    public function test_page_view_renders_the_edit_form_read_only(): void
+    {
+        $owner = $this->userWithRole('owner');
+        $edit = $this->actingAs($owner)->get($this->url('/pages/faq'))->viewData('page')['props'];
+        $show = $this->actingAs($owner)->get($this->url('/pages/faq/view'))->assertInertia(fn (\Inertia\Testing\AssertableInertia $a) => $a->component('Pages/Edit')->where('readonly', true))->viewData('page')['props'];
+        foreach (['pageKey', 'page', 'saveUrl', 'editUrl', 'shopUrl'] as $k) {
+            $this->assertSame($edit[$k], $show[$k], $k);
+        }
+        $this->actingAs($owner)->get($this->url('/pages/nope/view'))->assertNotFound();
+        $this->actingAs($this->userWithRole('viewer'))->get($this->url('/pages/faq/view'))->assertForbidden();
+    }
 }

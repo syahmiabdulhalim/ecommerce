@@ -9,7 +9,7 @@
                 <input type="search" name="q" placeholder="{{ __('store.search_placeholder') }}" aria-label="{{ __('store.search') }}" class="input">
                 <button class="btn">{{ __('store.search') }}</button>
             </form>
-            <p><a href="{{ route('store.home') }}" class="link">{{ __('store.back_home') }}</a></p>
+            <p><a href="{{ route('store.home') }}" class="link"><x-icon name="chevron-left" />{{ __('store.back_home') }}</a></p>
         </div>
     </div>
 @endsection

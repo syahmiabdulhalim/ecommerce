@@ -1,5 +1,6 @@
 <script setup>
 import { router, usePage } from '@inertiajs/vue3';
+import Icon from '../../Icon.vue';
 import { t } from '../i18n';
 
 defineProps({ items: Array });
@@ -11,10 +12,11 @@ const toggle = (i) => (i.waived ? router.delete(i.waiveUrl, { preserveScroll: tr
     <h1 class="mb-2">{{ t('checklist.title') }}</h1>
     <p class="meta mb-8">{{ t('checklist.intro') }}</p>
     <p v-if="errors.key" class="error mb-4">{{ errors.key }}</p>
-    <ul class="rows max-w-3xl">
+    <ul class="rows adm-checklist max-w-3xl">
         <li v-for="i in items" :key="i.key" class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
             <span class="flex items-center gap-3">
-                <span class="adm-tick" :class="{ 'is-done': i.done, 'is-waived': !i.done && i.waived }" aria-hidden="true"></span>
+                <Icon v-if="i.done" name="check" class="adm-tick-done" aria-hidden="true" />
+                <span v-else class="adm-tick" :class="{ 'is-waived': i.waived }" aria-hidden="true"></span>
                 <span :class="{ 'text-muted': i.done || i.waived }">{{ i.label }}</span>
             </span>
             <span class="flex items-center gap-4 pl-6 text-sm">

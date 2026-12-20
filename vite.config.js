@@ -6,7 +6,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/js/store/main.js', 'resources/js/admin/app.js', 'resources/css/app.css'],
+            input: ['resources/js/store/main.js', 'resources/js/admin/app.js', 'resources/js/demo/landing.js', 'resources/css/app.css'],
             refresh: true,
         }),
         vue(),

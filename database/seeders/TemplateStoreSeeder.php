@@ -14,6 +14,7 @@ use App\Services\ImageStore;
 use App\Support\CurrentStore;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Str;
 
 class TemplateStoreSeeder extends Seeder
 {
@@ -31,30 +32,30 @@ class TemplateStoreSeeder extends Seeder
         ['Tomato Paste', '400g', 55, 'pantry', []],
         ['Seasoning Cubes', '100 pcs', 120, 'pantry', []],
         ['Salt', '1kg', 25, 'pantry', []],
-        ['Sugar', '1kg', 60, 'pantry', ['sale' => 50]],
+        ['Sugar', '1kg', 60, 'pantry', ['sale' => 50, 'featured' => true]],
         ['Onions', '1kg', 50, 'produce', []],
         ['Potatoes', '1kg', 60, 'produce', []],
-        ['Tomatoes', '1kg', 70, 'produce', []],
-        ['Bananas', '1kg', 80, 'fruit', []],
+        ['Tomatoes', '1kg', 70, 'produce', ['featured' => true]],
+        ['Bananas', '1kg', 80, 'fruit', ['featured' => true]],
         ['Oranges', '1kg', 65, 'fruit', []],
-        ['Mangoes', '1kg', 90, 'fruit', ['sale' => 70, 'sale_days' => 30]],
-        ['Fresh Bonga Fish', '1kg', 180, 'meat', []],
+        ['Mangoes', '1kg', 90, 'fruit', ['sale' => 70, 'sale_days' => 30, 'featured' => true]],
+        ['Fresh Bonga Fish', '1kg', 180, 'meat', ['featured' => true]],
         ['Chicken', '1kg', 220, 'meat', ['featured' => true]],
         ['Beef', '1kg', 320, 'meat', []],
         ['Dried Fish', '500g', 150, 'meat', ['preorder' => true]],
         ['Evaporated Milk', '410g', 48, 'dairy', []],
         ['Powdered Milk', '400g', 210, 'dairy', []],
-        ['Eggs Tray', '30 pcs', 280, 'dairy', []],
+        ['Eggs Tray', '30 pcs', 280, 'dairy', ['featured' => true]],
         ['Butter', '250g', 95, 'dairy', []],
         ['Bottled Water', '1.5L', 20, 'drinks', []],
-        ['Orange Juice', '1L', 85, 'drinks', []],
+        ['Orange Juice', '1L', 85, 'drinks', ['featured' => true]],
         ['Tea Bags', '100 pcs', 130, 'drinks', []],
         ['Instant Coffee', '200g', 190, 'drinks', []],
         ['Laundry Detergent', '1kg', 110, 'home', []],
         ['Dish Soap', '500ml', 60, 'home', []],
         ['Shower Gel', '500ml', 130, 'home', []],
         ['Toilet Paper', '10 rolls', 150, 'home', []],
-        ['Bread Loaf', '700g', 35, 'snacks', []],
+        ['Bread Loaf', '700g', 35, 'snacks', ['featured' => true]],
         ['Biscuits', '200g', 30, 'snacks', []],
         ['Groundnuts', '500g', 70, 'snacks', []],
     ];
@@ -80,12 +81,45 @@ class TemplateStoreSeeder extends Seeder
 
     private int $imageSize = 1200;
 
-    /** Tests use small placeholders to keep seeding fast. */
+    private bool $photos = true;
+
+    /** Tests use small placeholders instead of the photos to keep seeding fast. */
     public function withImageSize(int $px): static
     {
         $this->imageSize = $px;
+        $this->photos = false;
 
         return $this;
+    }
+
+    /** The licensed sample photo for a product (by its PRODUCTS index) or a category key; credits in images/CREDITS.json. */
+    public static function photoPath(string $kind, string $key): ?string
+    {
+        $path = __DIR__."/images/$kind/$key.webp";
+
+        return is_file($path) ? $path : null;
+    }
+
+    /** Photo key of the product at PRODUCTS[$i]: its slugged base name, the unit too where two share a name (Rice). */
+    public static function productPhotoKey(int $i): string
+    {
+        [$base, $unit] = self::PRODUCTS[$i];
+
+        return Str::slug(count(array_filter(self::PRODUCTS, fn ($p) => $p[0] === $base)) > 1 ? "$base $unit" : $base);
+    }
+
+    /** @return array<string, string> category name => key */
+    public static function categoryKeys(): array
+    {
+        return array_combine(array_column(self::CATEGORIES, 0), array_keys(self::CATEGORIES));
+    }
+
+    /** Stores a photo through ImageStore (the owner-upload path) under a fixed name, so re-running overwrites. */
+    public static function storePhoto(Store $store, string $kind, string $key): ?array
+    {
+        $path = self::photoPath($kind, $key);
+
+        return $path ? app(ImageStore::class)->storeProductImage(new UploadedFile($path, "$key.webp", 'image/webp', null, true), $store, "template/$kind", "photo-$key") : null;
     }
 
     public function run(): void
@@ -156,6 +190,7 @@ class TemplateStoreSeeder extends Seeder
             $ids[$key] = Category::create([
                 'name' => $name, 'parent_id' => $parent ? $ids[$parent] : null, 'sort' => count($ids),
                 'description' => $name.' (sample category)',
+                'image_path' => $this->photos ? self::storePhoto($store, 'categories', $key)['lg'] ?? null : null,
             ])->id;
         }
 
@@ -191,7 +226,8 @@ class TemplateStoreSeeder extends Seeder
                 ]);
             }
 
-            $paths = $images->storeProductImage($this->placeholder($name, $i), $store, 'template/products');
+            $paths = ($this->photos ? self::storePhoto($store, 'products', self::productPhotoKey($i)) : null)
+                ?? $images->storeProductImage($this->placeholder($name, $i), $store, 'template/products');
             ProductImage::create([
                 'product_id' => $p->id, 'path_sm' => $paths['sm'], 'path_md' => $paths['md'], 'path_lg' => $paths['lg'],
                 'alt' => $name, 'is_primary' => true,

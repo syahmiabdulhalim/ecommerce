@@ -1,6 +1,8 @@
 <script setup>
+import Icon from '../Icon.vue';
 import { ref, reactive, computed, onMounted, watch } from 'vue';
 import { cart, fetchQuote, setSeenPrice, setZone } from './cart.js';
+import { online } from '../online.js';
 
 const props = defineProps({ zones: Array, methods: Array, placeUrl: String, i18n: Object, cartUrl: String, homeUrl: String });
 const t = (k) => props.i18n[k] ?? k;
@@ -39,7 +41,10 @@ const zone = computed(() => props.zones.find((z) => z.id === cart.zone));
 const isDelivery = computed(() => zone.value?.type !== 'pickup');
 const method = computed(() => props.methods.find((m) => m.key === f.payment_method_key));
 const err = (k) => errors.value[k]?.[0];
-const blocked = computed(() => !quote.value || !quote.value.can_checkout);
+const blocked = computed(() => !quote.value || !quote.value.can_checkout || !online.value);
+const errorList = computed(() => [...new Set(Object.values(errors.value).map((m) => m?.[0]).filter(Boolean))]);
+// the summary's links move focus to the field whose error says the same thing
+const focusError = (msg) => [...document.querySelectorAll('.error')].find((e) => e.textContent.trim() === msg)?.closest('label')?.querySelector('input, select, textarea')?.focus();
 
 function body() {
     return {
@@ -108,13 +113,18 @@ const cls = (k) => `${input} ${err(k) ? 'is-invalid' : ''}`;
             <div v-if="err('lines') || quote.has_price_changes" class="notice" role="alert">
                 <p>{{ quote.has_price_changes ? t('price_changed_notice') : (quote.can_checkout ? err('lines') : t('unavailable_notice')) }}</p>
                 <button v-if="quote.has_price_changes" type="button" class="btn mt-3" @click="acceptPrices">{{ t('accept_changes') }}</button>
-                <a v-else :href="cartUrl" class="link mt-2">{{ t('back_to_cart') }}</a>
+                <a v-else :href="cartUrl" class="link mt-2"><Icon name="chevron-left" />{{ t('back_to_cart') }}</a>
             </div>
             <div v-else-if="!quote.can_checkout" class="notice" role="alert">
                 <p>{{ t('unavailable_notice') }}</p>
-                <a :href="cartUrl" class="link mt-2">{{ t('back_to_cart') }}</a>
+                <a :href="cartUrl" class="link mt-2"><Icon name="chevron-left" />{{ t('back_to_cart') }}</a>
             </div>
 
+            <p v-if="!online" class="notice" role="status">{{ t('offline') }}</p>
+            <div v-if="errorList.length" class="err-summary" role="alert">
+                <p class="err-summary__title"><Icon name="alert" />{{ t('errors_title') }}</p>
+                <ul><li v-for="m in errorList" :key="m"><a href="#" class="link" @click.prevent="focusError(m)">{{ m }}</a></li></ul>
+            </div>
             <form v-show="step === 'form'" class="grid gap-12" novalidate @submit.prevent="review">
                 <fieldset class="grid gap-5">
                     <legend class="text-2xl font-display font-bold mb-2">{{ t('your_details') }}</legend>
@@ -184,11 +194,11 @@ const cls = (k) => `${input} ${err(k) ? 'is-invalid' : ''}`;
                     <div class="sum__total"><dt>{{ t('confirm_total') }}</dt><dd>{{ quote.total_text }}</dd></div>
                 </dl>
                 <div v-if="networkError" class="notice notice-error" role="alert"><p>{{ t('network_error') }}</p></div>
-                <button type="button" :disabled="busy" class="btn btn-wide" :aria-busy="busy" @click="submit">
+                <button type="button" :disabled="busy || !online" class="btn btn-wide" :aria-busy="busy" @click="submit">
                     <span v-if="busy" class="spinner keep-motion" aria-hidden="true"></span>
                     {{ busy ? t('placing') : (networkError ? t('retry') : t('place_order')) }}
                 </button>
-                <button type="button" :disabled="busy" class="link justify-self-start" @click="step = 'form'">{{ t('back') }}</button>
+                <button type="button" :disabled="busy" class="link justify-self-start" @click="step = 'form'"><Icon name="chevron-left" />{{ t('back') }}</button>
             </section>
         </div>
 

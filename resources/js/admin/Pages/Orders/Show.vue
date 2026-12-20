@@ -1,8 +1,12 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { computed, ref } from 'vue';
 import Dialog from '../../Components/Dialog.vue';
 import { ask } from '../../confirm';
+import SubmitButton from '../../Components/SubmitButton.vue';
+import ErrorSummary from '../../Components/ErrorSummary.vue';
+import EmptyState from '../../Components/EmptyState.vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ order: Object, history: Array, whatsappUrl: String, canConfirm: Boolean, canCancel: Boolean, nextStatuses: Object, isCancelled: Boolean, urls: Object });
@@ -26,9 +30,9 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
 </script>
 
 <template>
-    <Link :href="urls.index" class="link text-sm">{{ t('orders.back') }}</Link>
-    <h1 class="mt-2 mb-2">{{ t('orders.order', { number: o.number }) }}</h1>
-    <p class="mb-8 text-muted"><span class="font-medium text-ink">{{ o.status_label }}</span> · <span class="tabular-nums">{{ o.created_at }}</span></p>
+    <Link :href="urls.index" class="adm-back"><Icon name="chevron-left" />{{ t('orders.back') }}</Link>
+    <h1 class="mb-2">{{ t('orders.order', { number: o.number }) }}</h1>
+    <p class="mb-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted"><span class="adm-pill" :class="'is-' + o.status">{{ o.status_label }}</span><span class="tabular-nums">{{ o.created_at }}</span></p>
 
     <p v-if="errors.order" class="notice notice-error mb-6" role="alert">{{ errors.order }}</p>
 
@@ -71,8 +75,11 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
                 <h2 class="mb-1">{{ t('orders.payment') }}</h2>
                 <p>{{ o.payment_method }} · <span class="tabular-nums">{{ o.total }}</span></p>
                 <p v-if="o.payment">{{ t('orders.reference') }}: <span class="tabular-nums">{{ o.payment.reference }}</span> · <span :class="{ 'font-medium': o.payment.status !== 'received' }">{{ t('orders.payment_' + o.payment.status) }}</span></p>
-                <h2 class="mt-5 mb-1">{{ t('orders.tracking') }}</h2>
-                <p v-if="o.tracking_number">{{ o.tracking_company }} · {{ o.tracking_number }}</p>
+                <template v-if="o.tracking_number || (canManage && !isCancelled)">
+                    <h2 class="mt-5 mb-1">{{ t('orders.tracking') }}</h2>
+                    <p v-if="o.tracking_number">{{ o.tracking_company }} · {{ o.tracking_number }}</p>
+                    <p v-if="canManage && !isCancelled"><button type="button" class="link" @click="tracking.clearErrors(); trackingOpen = true">{{ order.tracking_number ? t('orders.edit_tracking') : t('orders.add_tracking') }}</button></p>
+                </template>
             </section>
         </div>
 
@@ -80,7 +87,7 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
             <h2>{{ t('orders.actions') }}</h2>
             <div class="adm-actions">
                 <button v-if="canConfirm" class="btn" @click="post(urls.confirm)">{{ t('orders.confirm') }}</button>
-                <button v-if="!isCancelled && o.payment && o.payment.status !== 'received'" class="link" @click="post(urls.payment)">{{ t('orders.mark_paid') }}</button>
+                <button v-if="!isCancelled && o.payment && o.payment.status !== 'received'" class="btn btn-2" @click="post(urls.payment)">{{ t('orders.mark_paid') }}</button>
                 <a :href="whatsappUrl" target="_blank" rel="noopener" class="link">{{ t('orders.whatsapp') }}</a>
                 <button v-if="canCancel" class="link text-error" @click="cancel">{{ t('orders.cancel_order') }}</button>
             </div>
@@ -92,13 +99,13 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
                         <option v-for="(l, k) in nextStatuses" :key="k" :value="k">{{ l }}</option>
                     </select>
                 </label>
-                <button class="btn btn-2" :disabled="status.processing">{{ t('orders.update_status') }}</button>
+                <SubmitButton :busy="status.processing" :label="t('orders.update_status')" :unchanged="!status.status" kind="btn btn-2" />
                 <span v-if="status.errors.status || errors.status" class="error w-full">{{ status.errors.status || errors.status }}</span>
             </form>
 
-            <div v-if="!isCancelled"><button type="button" class="btn btn-2" @click="tracking.clearErrors(); trackingOpen = true">{{ order.tracking_number ? t('orders.edit_tracking') : t('orders.add_tracking') }}</button></div>
             <Dialog :open="trackingOpen" :title="t('orders.tracking')" @close="trackingOpen = false">
             <form class="grid gap-5" @submit.prevent="saveTracking">
+        <ErrorSummary :errors="tracking.errors" />
                 <label class="adm-field">{{ t('orders.tracking_company') }}
                     <input v-model="tracking.tracking_company" maxlength="60" class="input" />
                     <span v-if="tracking.errors.tracking_company" class="error">{{ tracking.errors.tracking_company }}</span>
@@ -108,7 +115,7 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
                     <span v-if="tracking.errors.tracking_number" class="error">{{ tracking.errors.tracking_number }}</span>
                 </label>
                 <div class="adm-actions">
-                    <button class="btn" :disabled="tracking.processing">{{ tracking.processing ? t('common.saving') : t('orders.save_tracking') }}</button>
+                    <SubmitButton :busy="tracking.processing" icon="check" :label="t('orders.save_tracking')" :unchanged="!tracking.isDirty" />
                     <button type="button" class="link" @click="trackingOpen = false">{{ t('common.cancel') }}</button>
                 </div>
             </form>
@@ -120,14 +127,14 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
                     <textarea v-model="note.internal_notes" rows="3" maxlength="2000" class="input" />
                     <span v-if="note.errors.internal_notes" class="error">{{ note.errors.internal_notes }}</span>
                 </label>
-                <button class="link justify-self-start" :disabled="note.processing">{{ t('orders.save_note') }}</button>
+                <SubmitButton :busy="note.processing" :label="t('orders.save_note')" :unchanged="!note.isDirty" kind="link justify-self-start" />
             </form>
         </section>
         <p v-else><a :href="whatsappUrl" target="_blank" rel="noopener" class="link">{{ t('orders.whatsapp') }}</a></p>
 
         <section class="border-t border-rule pt-8">
             <h2 class="mb-2">{{ t('orders.history') }}</h2>
-            <p v-if="!history.length" class="meta">{{ t('orders.history_empty') }}</p>
+            <EmptyState v-if="!history.length" compact icon="receipt" :title="t('orders.history_empty')" />
             <ul v-else class="rows text-sm">
                 <li v-for="h in history" :key="h.id">
                     {{ h.label }}

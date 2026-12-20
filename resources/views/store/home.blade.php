@@ -32,9 +32,11 @@
             </div>
             <div class="hero__text">
                 @if ($settings->tagline)<p class="lead hero__lead">{{ $settings->tagline }}</p>@endif
+                <p class="mt-6"><a href="#categories" class="btn btn-2">{{ __('store.hero_browse') }}</a></p>
             </div>
             @if ($lead && $leadVariant)
                 <a href="{{ route('store.product', $lead->slug) }}" class="hero__field field bg-brand text-on-brand">
+                    @if ($leadImg = $lead->images->first())<img src="{{ $leadImg->url('md') }}" srcset="{{ $leadImg->url('sm') }} 320w, {{ $leadImg->url('md') }} 640w" sizes="(min-width: 60rem) 30vw, 90vw" alt="" width="640" height="640" class="hero__photo" fetchpriority="high" decoding="async">@endif
                     <span class="hero__field-name">{{ $lead->name }}</span>
                     <span class="price">{{ Money::format(Pricing::unitPrice($leadVariant), $settings) }}</span>
                 </a>
@@ -44,13 +46,14 @@
         </div>
     </section>
 
-    <section class="sect">
+    <section class="sect" id="categories">
         <div class="wrap">
             <h2 class="sect-head">{{ __('store.categories') }}</h2>
             <ul class="cat-index">
                 @foreach ($categories as $c)
                     <li>
                         <a href="{{ route('store.category', $c->slug) }}">
+                            @if ($c->image_path)<img src="{{ $c->imageUrl('sm') }}" alt="" width="320" height="320" class="cat-index__img" loading="lazy" decoding="async">@endif
                             <span class="cat-index__name">{{ $c->name }}</span>
                             <span class="meta">{{ $c->products_count > 0 ? trans_choice('store.category_products_count', $c->products_count, ['count' => $c->products_count]) : __('store.category_empty_ask_whatsapp') }}</span>
                         </a>
@@ -62,13 +65,11 @@
 
     <section class="sect">
         <div class="wrap">
-            <h2 class="sect-head">{{ __('store.featured') }}</h2>
             @if ($featured->isEmpty())
-                @include('store.partials.empty-state', ['title' => __('store.featured_empty'), 'hint' => __('store.no_results_suggestion'), 'action_url' => route('store.search'), 'action_label' => __('store.search')])
+                <h2 class="sect-head">{{ __('store.featured') }}</h2>
+                @include('store.partials.empty-state', ['icon' => 'package', 'title' => __('store.featured_empty'), 'hint' => __('store.no_results_suggestion'), 'action_url' => route('store.search'), 'action_label' => __('store.search')])
             @else
-                <div class="shelf" style="--n: {{ min(4, $featured->count()) }}" tabindex="0" aria-label="{{ __('store.featured') }}">
-                    @foreach ($featured as $product)@include('store.partials.product-card')@endforeach
-                </div>
+                @include('store.partials.rail', ['title' => __('store.featured'), 'products' => $featured, 'autoplay' => true])
             @endif
         </div>
     </section>

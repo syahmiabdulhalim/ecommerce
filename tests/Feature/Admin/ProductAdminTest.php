@@ -362,4 +362,29 @@ class ProductAdminTest extends AdminTestCase
             ->where('products.data.1.sku', 'ZR-1')->where('products.data.1.categories', ['A', 'B', 'C'])
             ->where('products.data.1.sold', 7)->where('products.data.1.variants.0.out', true));
     }
+
+    public function test_view_renders_the_edit_form_read_only_for_every_role(): void
+    {
+        $this->scope();
+        $p = Product::factory()->create();
+        $owner = $this->userWithRole('owner');
+        $edit = $this->actingAs($owner)->get($this->url("/products/{$p->id}/edit"))->viewData('page')['props'];
+        $show = $this->actingAs($owner)->get($this->url("/products/{$p->id}"))->assertInertia(fn (Assert $a) => $a->component('Products/Edit')->where('readonly', true))->viewData('page')['props'];
+        foreach (['product', 'categories', 'urls'] as $k) {
+            $this->assertSame($edit[$k], $show[$k], $k);
+        }
+        $this->assertArrayNotHasKey('readonly', $edit);
+
+        $viewer = $this->userWithRole('viewer');
+        $this->actingAs($viewer)->get($this->url("/products/{$p->id}"))->assertOk();
+        $this->actingAs($viewer)->get($this->url("/products/{$p->id}/edit"))->assertForbidden();
+        $this->actingAs($viewer)->put($this->url("/products/{$p->id}"), $this->payload())->assertForbidden();
+        $this->actingAs($viewer)->delete($this->url("/products/{$p->id}"))->assertForbidden();
+        $this->actingAs($viewer)->get($this->url('/products?q='.urlencode($p->name)))->assertInertia(fn (Assert $a) => $a->where('products.data.0.viewUrl', route('admin.products.show', $p->id)));
+
+        $this->actingAs($owner)->get($this->url('/products/999999'))->assertNotFound();
+        app(CurrentStore::class)->set(Store::factory()->create());
+        $foreign = Product::factory()->create();
+        $this->actingAs($owner)->get($this->url("/products/{$foreign->id}"))->assertNotFound();
+    }
 }

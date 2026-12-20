@@ -32,7 +32,7 @@ class ProductController extends Controller
             'payments' => collect($settings->payment_methods ?? [])->where('enabled', true),
             'returnsText' => $returns ? Str::limit(trim(str_replace(['*', '#'], '', strip_tags($returns->body))), 160) : null,
             'related' => Product::active()->inStock()->forCards()->where('id', '!=', $product->id)
-                ->whereHas('categories', fn ($c) => $c->whereIn('categories.id', $product->categories->pluck('id')))->limit(4)->get(),
+                ->whereHas('categories', fn ($c) => $c->whereIn('categories.id', $product->categories->pluck('id')))->limit(8)->get(),
         ]);
     }
 }

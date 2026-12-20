@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', DemoLandingController::class)->name('demo.landing');
 Route::post('/demo/start', DemoStartController::class)->name('demo.start');
+Route::post('/demo/preview', [DemoLandingController::class, 'preview'])->middleware('throttle:60,1')->name('demo.preview');
 
 // Agency owner's private page; guests go to the platform login, not the store login.
 Route::prefix('platform')->group(function () {

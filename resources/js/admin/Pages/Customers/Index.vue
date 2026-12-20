@@ -1,8 +1,10 @@
 <script setup>
+import Icon from '../../../Icon.vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import { reactive } from 'vue';
 import RowActions from '../../Components/RowActions.vue';
 import Pager from '../../Components/Pager.vue';
+import EmptyState from '../../Components/EmptyState.vue';
 import { t } from '../../i18n';
 
 const props = defineProps({ customers: Object, filters: Object, urls: Object });
@@ -14,13 +16,14 @@ const apply = () => router.get(props.urls.index, { q: filter.q || undefined }, {
 <template>
     <div class="adm-head">
         <h1>{{ t('customers.title') }}</h1>
-        <a v-if="page.props.can.export" :href="urls.export" class="link">{{ t('customers.export') }}</a>
+        <a v-if="page.props.can.export" :href="urls.export" class="link"><Icon name="download" />{{ t('customers.export') }}</a>
     </div>
     <form class="adm-filters" @submit.prevent="apply">
         <input v-model="filter.q" type="search" :placeholder="t('customers.search_placeholder')" :aria-label="t('common.search')" class="input" />
-        <button class="btn btn-2">{{ t('common.search') }}</button>
+        <button class="btn btn-2 icon-btn" :aria-label="t('common.search')" :title="t('common.search')"><Icon name="search" /></button>
     </form>
-    <p v-if="!customers.data.length" class="meta">{{ filters.q ? t('customers.empty_filtered') : t('customers.empty') }}</p>
+    <EmptyState v-if="!customers.data.length && filters.q" icon="search" :title="t('customers.empty_filtered')" :hint="t('common.filtered_hint')" :label="t('common.clear_filters')" @action="filter.q = ''; apply()" />
+    <EmptyState v-else-if="!customers.data.length" icon="users" :title="t('customers.empty')" :hint="t('customers.empty_hint')" />
     <table v-else class="adm-table">
         <thead><tr><th>{{ t('common.name') }}</th><th>{{ t('customers.phone') }}</th><th class="num">{{ t('customers.orders') }}</th><th class="num">{{ t('customers.total') }}</th><th class="num">{{ t('common.actions') }}</th></tr></thead>
         <tbody>

@@ -14,6 +14,18 @@ What media the demo uses, where each piece goes, and the prompts that generate i
   - true colour, no props apart from what the product needs (a bowl for loose grains).
 - Upload product photos in admin → Products → Edit → Images. The app converts them to WebP in three sizes.
 
+## Sample photos in the template (Wikimedia Commons)
+
+The template shop ships with one photo per product (36) and per category (10), plus one market photo on the demo landing. They are free-licensed photos from Wikimedia Commons (public domain, CC0, CC BY or CC BY-SA only), cropped square, WebP, 1200px, 200KB at most:
+
+- files: `database/seeders/images/products/<slug>.webp`, `database/seeders/images/categories/<key>.webp`, `public/images/demo/market.webp`;
+- credits: `database/seeders/images/CREDITS.json` (file, subject, title, author, licence, licence URL, Commons page). CC BY and CC BY-SA need the credit shown, so every demo shop has a **Photo credits** page (`/credits`, linked in the footer) and the landing photo carries a one-line credit;
+- the seeder stores them through `ImageStore`, the same path as an owner's upload; a missing file falls back to the grey name placeholder;
+- `php artisan demo:refresh-template-images` puts them on the existing template without reseeding. Shops cloned before that keep their old placeholders;
+- they are stand-ins: an owner's own photos replace them, and the AI prompts below remain the way to get one matching set.
+
+When swapping one: keep to the rules above (no brands, labels, faces or watermarks), update `CREDITS.json`, and run the command.
+
 ## Where media goes
 
 | # | Slot | Count | Size | How to make it |
@@ -24,7 +36,7 @@ What media the demo uses, where each piece goes, and the prompts that generate i
 | 4 | Sample store logo (optional; the owner uploads in Settings → General) | 1 | square SVG/PNG | a plain wordmark; don't imitate a real shop |
 | 5 | Marketing videos (WhatsApp Status, TikTok, Facebook) | 3 | 9:16, 1080×1920 | screen recording + AI b-roll, prompts below |
 
-The app has no video slot, so videos are for promoting the demo outside the app. The home page hero is text plus a featured price, so it needs no image.
+The app has no video slot, so videos are for promoting the demo outside the app. The home page hero shows the first featured product's own photo beside its price, so it needs no separate banner.
 
 ## 1. Product photos
 
@@ -73,7 +85,7 @@ The app has no video slot, so videos are for promoting the demo outside the app.
 | Biscuits | a stack of plain round biscuits, a few loose in front, no packaging |
 | Groundnuts | roasted groundnuts (peanuts) in a small woven bowl, some in their shells beside it |
 
-**Category images** (only if a category image slot is added later; there isn't one now): use the same prefix with "a small arrangement of …", e.g. `a small arrangement of a rice sack, a bowl of millet and a bundle of spaghetti`.
+**Category images** (categories now have an optional picture, shown beside the category on the shop's front page; upload in admin → Categories → Edit): use the same prefix with "a small arrangement of …", e.g. `a small arrangement of a rice sack, a bowl of millet and a bundle of spaghetti`.
 
 ## 2. Link preview image (`public/og-demo.png`, 1200×630)
 
