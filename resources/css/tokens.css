@@ -10,7 +10,7 @@
   --color-mark: var(--accent, oklch(57% 0.215 29)); --color-mark-ink: var(--on-brand, oklch(97.5% 0.005 90));
   --color-focus: oklch(19% 0.022 266);
   --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
-  --font-display: "Radio Canada Big", ui-sans-serif, system-ui, sans-serif; --font-body: "Radio Canada", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Radio Canada Big", ui-sans-serif, system-ui, sans-serif; --font-body: "Radio Canada", ui-sans-serif, system-ui, "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
   --font-outlier: var(--font-display);
   --color-line: color-mix(in oklab, var(--color-ink) 22%, transparent); --color-line-strong: color-mix(in oklab, var(--color-ink) 45%, transparent);
   --radius-control: 10px; --radius-card: 14px; --radius-pill: 999px; --radius-check: 6px;

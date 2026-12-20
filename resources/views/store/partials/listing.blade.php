@@ -19,7 +19,7 @@
         <a href="{{ $action }}" class="link">{{ __('store.clear_filters') }}</a>
     </div>
 </form>
-<p class="label mb-4">{{ trans_choice('store.results_count', $products->total(), ['count' => $products->total()]) }}</p>
+@unless ($count_shown ?? false)<p class="label mb-4">{{ trans_choice('store.results_count', $products->total(), ['count' => $products->total()]) }}</p>@endunless
 @if ($products->isEmpty())
     @include('store.partials.empty-state', ['title' => __('store.no_results'), 'hint' => __('store.no_results_suggestion'), 'action_url' => $action, 'action_label' => __('store.clear_filters')])
 @else

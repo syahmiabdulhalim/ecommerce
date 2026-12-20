@@ -88,13 +88,15 @@ const freeTotal = computed(() => quote.value && quote.value.free_delivery_remain
 
         <aside class="grid gap-6 cart-sum" :class="{ 'is-updating': updating }">
         <p v-if="!online" class="notice text-sm" role="status">{{ t('offline') }}</p>
-        <div v-if="quote.min_order_remaining_minor > 0" id="cart-min" class="well text-sm">
-            <p>{{ t('min_order_remaining', { amount: quote.min_order_remaining_text }) }}</p>
-            <div class="meter"><div :style="{ width: progress(quote.min_order_remaining_minor, minTotal) + '%' }"></div></div>
-        </div>
-        <div v-if="quote.free_delivery_remaining_minor !== null" class="well text-sm">
-            <p>{{ quote.free_delivery_remaining_minor > 0 ? t('free_delivery_remaining', { amount: quote.free_delivery_remaining_text }) : t('free_delivery_reached') }}</p>
-            <div class="meter"><div :style="{ width: progress(quote.free_delivery_remaining_minor, freeTotal) + '%' }"></div></div>
+        <div v-if="quote.min_order_remaining_minor > 0 || quote.free_delivery_remaining_minor !== null" class="well grid gap-3 text-sm">
+            <div v-if="quote.min_order_remaining_minor > 0" id="cart-min">
+                <p>{{ t('min_order_remaining', { amount: quote.min_order_remaining_text }) }}</p>
+                <div class="meter"><div :style="{ width: progress(quote.min_order_remaining_minor, minTotal) + '%' }"></div></div>
+            </div>
+            <div v-if="quote.free_delivery_remaining_minor !== null">
+                <p>{{ quote.free_delivery_remaining_minor > 0 ? t('free_delivery_remaining', { amount: quote.free_delivery_remaining_text }) : t('free_delivery_reached') }}</p>
+                <div class="meter"><div :style="{ width: progress(quote.free_delivery_remaining_minor, freeTotal) + '%' }"></div></div>
+            </div>
         </div>
 
         <label v-if="zones.length" class="block">

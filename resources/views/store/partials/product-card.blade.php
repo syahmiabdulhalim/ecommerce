@@ -6,7 +6,7 @@
     $available = $v?->isAvailable() ?? false;
     $onSale = $v && Pricing::isOnSale($v);
     $multi = $product->variants->count() > 1;
-    $compact ??= false; // related products: a small card, an icon add button, no WhatsApp link
+    $compact ??= false; // rails (Popular, related): the same card without the WhatsApp link
 @endphp
 <article @class(['card', 'card--compact' => $compact])>
     <a href="{{ route('store.product', $product->slug) }}" class="card__media" tabindex="-1" aria-hidden="true">
@@ -22,27 +22,19 @@
             {{ Money::format(Pricing::unitPrice($v), $settings) }}
             @if ($onSale)<s>{{ Money::format(Pricing::regularPrice($v), $settings) }}</s>@endif
         </p>
-        @if (! $compact && ($t = Pricing::unitPriceText($v, $settings)))<p class="meta">{{ $t }}</p>@endif
+        @if ($t = Pricing::unitPriceText($v, $settings))<p class="meta">{{ $t }}</p>@endif
     @endif
-    @if ($compact)
-        <div class="card__actions">
-            @if ($multi)
-                <a href="{{ route('store.product', $product->slug) }}" class="btn btn-2 icon-btn" aria-label="{{ __('store.choose_options') }}: {{ $product->name }}" title="{{ __('store.choose_options') }}"><x-icon name="chevron-right" /></a>
-            @elseif ($v)
-                <button type="button" data-variant-id="{{ $v->id }}" data-price-minor="{{ Pricing::unitPrice($v) }}" @disabled(! $available) class="btn icon-btn" aria-label="{{ __('store.quick_add') }}: {{ $product->name }}" title="{{ $available ? __('store.quick_add') : __('store.out_of_stock') }}"><x-icon name="cart-plus" /></button>
-            @endif
-        </div>
-    @else
     <div class="card__actions">
         @if ($multi)
             <a href="{{ route('store.product', $product->slug) }}" class="btn">{{ __('store.choose_options') }}</a>
         @elseif ($v)
             <button type="button" data-variant-id="{{ $v->id }}" data-price-minor="{{ Pricing::unitPrice($v) }}" @disabled(! $available) class="btn"><x-icon name="cart-plus" />{{ __('store.quick_add') }}</button>
         @endif
-        @include('store.partials.whatsapp-button', [
-            'text' => $v ? __('store.ask_text_plain', ['name' => $product->name, 'price' => Money::format(Pricing::unitPrice($v), $settings), 'url' => route('store.product', $product->slug)]) : $product->name,
-            'label' => __('store.ask_whatsapp'),
-        ])
+        @unless ($compact)
+            @include('store.partials.whatsapp-button', [
+                'text' => $v ? __('store.ask_text_plain', ['name' => $product->name, 'price' => Money::format(Pricing::unitPrice($v), $settings), 'url' => route('store.product', $product->slug)]) : $product->name,
+                'label' => __('store.ask_whatsapp'),
+            ])
+        @endunless
     </div>
-    @endif
 </article>

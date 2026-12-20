@@ -63,7 +63,7 @@ return [
     'demo_whatsapp_prompt' => 'Enter your WhatsApp number to receive this order like a shop owner',
     'demo_whatsapp_number' => 'Your WhatsApp number',
     'demo_whatsapp_submit' => 'Send',
-    'track_order' => 'Track Order',
+    'track_order' => 'Track order',
     'items' => 'Items',
     'qty_price' => ':qty x :price',
 

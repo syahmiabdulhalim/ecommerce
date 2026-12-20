@@ -3,7 +3,7 @@
 @section('content')
     <div class="wrap page">
     <div class="product">
-    <div class="product__media">
+    <div class="track__intro">
     <h1>{{ __('orders.track_title') }}</h1>
     <p class="lead text-muted mt-6">{{ __('orders.track_intro') }}</p>
     </div>

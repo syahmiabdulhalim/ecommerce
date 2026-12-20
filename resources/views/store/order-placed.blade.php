@@ -54,17 +54,14 @@
     </div>
     <section class="well grid gap-3" aria-labelledby="pay-h">
         <h2 id="pay-h" class="text-2xl">{{ __('checkout.pay_title') }}</h2>
-        <dl class="grid gap-1">
-            <div><dt class="inline label">{{ __('checkout.pay_method') }}:</dt> <dd class="inline">{{ $method['label'] ?? $order->payment_method_key }}</dd></div>
-            @if (filled($order->payment?->holder_name))<div><dt class="inline label">{{ __('checkout.pay_holder') }}:</dt> <dd class="inline font-medium">{{ $order->payment->holder_name }}</dd></div>@endif
-            @if (filled($order->payment?->account_number))<div><dt class="inline label">{{ __('checkout.pay_number') }}:</dt> <dd class="inline font-medium">{{ $order->payment->account_number }}</dd></div>@endif
-            <div><dt class="inline label">{{ __('checkout.pay_amount') }}:</dt> <dd class="inline font-bold">{{ $m($order->total_minor) }}</dd></div>
-            <div><dt class="inline label">{{ __('checkout.pay_reference') }}:</dt> <dd class="inline font-bold">{{ $order->payment?->reference }}</dd></div>
+        <dl class="pay-list">
+            <div><dt class="label">{{ __('checkout.pay_method') }}</dt><dd>{{ $method['label'] ?? $order->payment_method_key }}</dd></div>
+            @if (filled($order->payment?->holder_name))<div><dt class="label">{{ __('checkout.pay_holder') }}</dt><dd>{{ $order->payment->holder_name }}</dd></div>@endif
+            @if (filled($order->payment?->account_number))<div><dt class="label">{{ __('checkout.pay_number') }}</dt><dd>{{ $order->payment->account_number }}</dd></div>@endif
+            <div><dt class="label">{{ __('checkout.pay_amount') }}</dt><dd class="font-bold">{{ $m($order->total_minor) }}</dd></div>
+            <div><dt class="label">{{ __('checkout.pay_reference') }}</dt><dd>{{ $order->payment?->reference }}</dd></div>
         </dl>
-        @if (filled($method['instructions'] ?? null))<p class="meta">{{ $method['instructions'] }}</p>@endif
-        <p class="meta">{{ __('checkout.pay_reference_hint') }}</p>
-        <p class="font-medium">{{ __('checkout.pay_check_holder') }}</p>
-        <p class="meta">{{ __('checkout.pay_never') }}</p>
+        <p class="meta">@if (filled($method['instructions'] ?? null)){{ $method['instructions'] }} @endif{{ __('checkout.pay_reference_hint') }} {{ __('checkout.pay_check_holder') }}. {{ __('checkout.pay_never') }}.</p>
     </section>
     </div>
 

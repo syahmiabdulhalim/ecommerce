@@ -2,7 +2,7 @@
 
 return [
     'footer_title' => 'Information',
-    'track_link' => 'Track Order',
+    'track_link' => 'Track order',
     'contact_title' => 'Contact us',
     'address' => 'Address',
     'plus_code' => 'Plus Code',

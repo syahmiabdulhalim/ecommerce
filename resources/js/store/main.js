@@ -2,7 +2,7 @@ import '../../css/app.css';
 import { createApp, watch } from 'vue';
 import { online } from '../online.js';
 import { t } from './cart.js';
-import icons from '../icons.json';
+import icons from '../../icons.json';
 import CartBadge from './CartBadge.vue';
 import Checkout from './Checkout.vue';
 import CartPage from './CartPage.vue';
