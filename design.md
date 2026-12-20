@@ -19,7 +19,7 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
   --color-paper: oklch(97.5% 0.005 90);  --color-paper-2: oklch(94.2% 0.006 90);  --color-paper-3: oklch(90.5% 0.008 90);
   --color-ink: oklch(19% 0.022 266);  --color-ink-2: oklch(31% 0.02 266);  --color-muted: oklch(47% 0.016 266);  --color-rule: oklch(87.5% 0.008 90);
   --color-field: var(--brand, oklch(44% 0.2 266));  --color-field-ink: var(--on-brand, oklch(97.5% 0.005 90));
-  --color-mark: var(--accent, oklch(57% 0.215 29));  --color-mark-ink: var(--on-brand, oklch(97.5% 0.005 90));
+  --color-mark: var(--accent, oklch(57% 0.215 29));  --color-mark-ink: var(--on-accent, oklch(97.5% 0.005 90));
   --color-focus: oklch(19% 0.022 266);
   --font-display: "Radio Canada Big", ui-sans-serif, system-ui, sans-serif;  --font-body: "Radio Canada", ui-sans-serif, system-ui, sans-serif;
   --color-line: color-mix(in oklab, var(--color-ink) 22%, transparent);  --color-line-strong: color-mix(in oklab, var(--color-ink) 45%, transparent);
@@ -27,6 +27,7 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 }
 ```
 - **Field** is the shop owner's brand colour (`--brand`, set per shop in `store/layouts/app.blade.php`), **mark** the owner's accent. Off a shop (demo landing, platform) they fall back to Grid's ultramarine and red. Never a literal colour past the token block.
+- Each carries its own text colour, white or black, picked automatically (`App\Support\Theme`; the owner can override it): `--on-brand` (field-ink) must reach 4.5:1, `--on-accent` (mark-ink) 3:1, so the accent carries only large bold text (the 20px sale tag); smaller text on a brand surface uses field or ink (the compact card's sale tag is ink, `::selection` is field). The background must keep ink at 4.5:1. Settings › Theme checks all three live (`resources/js/admin/contrast.js`, same formula) and the server re-checks on save.
 - The page paper follows the owner's background setting only when it differs from the default white.
 - Mark carries text only at 20px bold or larger (the sale tag): the owner's accent is only guaranteed 3:1 against its ink.
 - The spacing scale, type scale (`--text-price` for GMD prices), easings and durations live in `tokens.css`.

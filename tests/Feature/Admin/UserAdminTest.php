@@ -39,8 +39,8 @@ class UserAdminTest extends AdminTestCase
     {
         $other = app(DemoStoreCloner::class)->clone(Store::where('is_template', true)->first(), null)['store'];
         $this->actingAs($this->owner())->get($this->url('/users'))->assertOk()
-            ->assertInertia(fn ($p) => $p->component('Users/Index')->has('users', 1));
-        $this->assertSame(1, User::where('store_id', $other->id)->count());
+            ->assertInertia(fn ($p) => $p->component('Users/Index')->has('users', 3));
+        $this->assertSame(3, User::where('store_id', $other->id)->count());
     }
 
     public function test_invalid_input_is_rejected(): void

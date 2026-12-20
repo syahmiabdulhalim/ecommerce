@@ -1,8 +1,8 @@
 @php
-    $hex = fn ($k, $d) => preg_match('/^#[0-9a-f]{3,8}$/i', (string) ($settings->theme[$k] ?? '')) ? $settings->theme[$k] : $d;
+    $theme = \App\Support\Theme::resolve($settings->theme);
     $pageTitle = trim($__env->yieldContent('title')) ?: $store->name;
     $pageDesc = trim($__env->yieldContent('description')) ?: $settings->tagline;
-    $bg = $hex('background', '#FFFFFF');
+    $bg = $theme['background'];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}">
@@ -16,7 +16,7 @@
     <link rel="canonical" href="{{ url()->current() }}">
     @stack('head')
     {{-- The owner's colours. The page paper follows the owner's background only when they changed it from the default white. --}}
-    <style>:root{--brand:{{ $hex('primary', '#2E7D32') }};--accent:{{ $hex('accent', '#C66B1B') }};--bg:{{ $bg }};--on-brand:{{ ($settings->theme['button_text'] ?? 'white') === 'black' ? '#000000' : '#FFFFFF' }}@if (strcasecmp($bg, '#FFFFFF') !== 0 && strcasecmp($bg, '#FFF') !== 0);--color-paper:var(--bg)@endif}</style>
+    <style>:root{--brand:{{ $theme['primary'] }};--accent:{{ $theme['accent'] }};--bg:{{ $bg }};--on-brand:{{ \App\Support\Theme::textHex($theme['primary_text']) }};--on-accent:{{ \App\Support\Theme::textHex($theme['accent_text']) }}@if ($bg !== '#FFFFFF');--color-paper:var(--bg)@endif}</style>
     @include('store.partials.fonts')
     @vite(['resources/js/store/main.js'])
 </head>

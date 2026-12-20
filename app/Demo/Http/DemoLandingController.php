@@ -21,19 +21,41 @@ class DemoLandingController
 {
     private const SAMPLES = 4;
 
+    public const COOKIE = 'demo_store';
+
     // Read-only on purpose: WhatsApp link-preview bots GET this URL and must not create stores.
     public function __invoke(Request $request)
     {
-        return view('demo.landing', $this->viewData(($p = $request->query('p')) && is_string($p) ? mb_substr($p, 0, 64) : null));
+        $data = $this->viewData(($p = $request->query('p')) && is_string($p) ? mb_substr($p, 0, 64) : null, $own = self::ownStore($request));
+        $response = response()->view('demo.landing', $data);
+
+        // A pruned, expired or invalid store: forget it so the plain Start demo clones again.
+        return ! $own && $request->cookies->has(self::COOKIE) ? $response->withoutCookie(self::COOKIE) : $response;
+    }
+
+    /**
+     * The visitor's own live demo store from the demo_store cookie, or null.
+     * It only chooses where to send the visitor; it never logs anyone in.
+     */
+    public static function ownStore(Request $request): ?Store
+    {
+        $ref = $request->cookie(self::COOKIE);
+        if (! is_string($ref) || ! preg_match('/^[A-HJ-NP-Z2-9]{8}$/', $ref)) {
+            return null;
+        }
+        $store = Store::where('ref_code', $ref)->where('is_demo', true)->where('is_template', false)->first();
+
+        return $store && ! $store->isExpired() ? $store : null;
     }
 
     /** Also used by DemoStartController to show the landing again with the rate-limit reason. */
-    public function viewData(?string $prospect): array
+    public function viewData(?string $prospect, ?Store $own = null): array
     {
         $samples = $this->samples();
 
         return [
             'prospect' => $prospect,
+            'ownUrl' => $own ? route('admin.home', ['ref' => $own->ref_code]) : null,
             'samples' => $samples,
             // the no-JS example: one of each sample, the same text the live preview builds
             'example' => $samples->isEmpty() ? null : $this->message($samples->map(fn ($s) => ['id' => $s['id'], 'qty' => 1])->values()->all()),
