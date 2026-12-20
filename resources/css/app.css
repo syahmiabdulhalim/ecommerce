@@ -734,4 +734,19 @@
     .plat-brand:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 4px; }
     .demo-banner__by { margin-left: var(--space-xs); color: inherit; text-decoration: underline var(--rule-hair); text-underline-offset: 0.2em; opacity: 0.85; }
     .demo-banner__by:hover { opacity: 1; }
+
+    /* Landing hero, owner fix: text and the shop screenshot as one balanced split, no dead band. */
+    @media (min-width: 60rem) {
+        .hero--land { padding-block: var(--space-2xl); }
+        .hero--land .hero__grid { grid-template-rows: 1fr auto auto 1fr; row-gap: var(--space-lg); }
+        .hero--land .hero__headbox { grid-column: 1 / span 6; grid-row: 2; }
+        .hero--land .hero__head { font-size: clamp(2.75rem, 5.5vw, 5.5rem); }
+        .hero--land .hero__over { display: none; }
+        .hero--land .hero__text { grid-column: 1 / span 6; grid-row: 3; align-self: start; }
+        .hero--land .hero__field { grid-column: 8 / -1; grid-row: 1 / -1; align-self: center; padding: var(--space-xl); background: var(--color-field); }
+        .hero--land .shot-crop { aspect-ratio: 4 / 5; max-width: 24rem; margin-inline: auto; }
+        /* Tour: screenshot and its caption sit together on the left, not split across the page. */
+        .is-tabbed .tour__panel { grid-template-columns: minmax(0, 24rem) minmax(0, 32rem); justify-content: start; column-gap: var(--space-2xl); }
+        .is-tabbed .shot-crop { justify-self: start; }
+    }
 }
