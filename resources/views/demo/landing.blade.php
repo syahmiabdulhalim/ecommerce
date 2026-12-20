@@ -29,11 +29,26 @@
                 <div class="hero__text grid gap-6 justify-items-start">
                     <p class="lead hero__lead">{{ __('store.demo_landing_description') }}</p>
                     @isset($limitMinutes)<p role="alert" class="lead">{{ __('store.demo_limit_reached', ['minutes' => $limitMinutes]) }}</p>@endisset
-                    <form method="POST" action="{{ route('demo.start') }}">
-                        @csrf
-                        @if ($prospect)<input type="hidden" name="p" value="{{ $prospect }}">@endif
-                        <button type="submit" class="btn btn-ink">{{ __('store.demo_start') }}</button>
-                    </form>
+                    @if ($ownUrl ?? null)
+                        <div class="grid gap-3 justify-items-start">
+                            <div class="flex flex-wrap gap-3">
+                                <a href="{{ $ownUrl }}" class="btn btn-ink">{{ __('store.demo_continue') }}</a>
+                                <form method="POST" action="{{ route('demo.start') }}">
+                                    @csrf
+                                    <input type="hidden" name="fresh" value="1">
+                                    @if ($prospect)<input type="hidden" name="p" value="{{ $prospect }}">@endif
+                                    <button type="submit" class="btn btn-2">{{ __('store.demo_start_fresh') }}</button>
+                                </form>
+                            </div>
+                            <p class="meta">{{ __('store.demo_stays', ['hours' => config('store.demo.ttl_hours')]) }}</p>
+                        </div>
+                    @else
+                        <form method="POST" action="{{ route('demo.start') }}">
+                            @csrf
+                            @if ($prospect)<input type="hidden" name="p" value="{{ $prospect }}">@endif
+                            <button type="submit" class="btn btn-ink">{{ __('store.demo_start') }}</button>
+                        </form>
+                    @endif
                 </div>
                 <figure class="hero__field field" data-slot="hero" data-kind="product" data-alt="The demo shop's front page on a phone">
                     <img src="{{ asset('images/demo/shop-home.webp') }}" width="780" height="1688" alt="A demo shop's front page on a phone: the shop name, search, a headline and a price" class="shot-crop" fetchpriority="high">
