@@ -22,6 +22,8 @@ return [
     ],
     'login_failed' => 'The email or password is incorrect.',
     'toggle_menu' => 'Menu',
+    'view_shop' => 'View shop',
+    'view_shop_label' => 'View shop (opens in a new tab)',
     'nav' => [
         'dashboard' => 'Dashboard',
         'products' => 'Products',

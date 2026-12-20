@@ -29,6 +29,7 @@ class HandleInertiaRequests extends Middleware
             'nav' => collect(self::NAV)->filter(fn ($k) => Route::has("admin.$k.index"))
                 ->map(fn ($k) => ['key' => $k, 'url' => route("admin.$k.index")])->values()->all(),
             'homeUrl' => route('admin.home'),
+            'shopUrl' => route('store.home'),
             'logoutUrl' => route('store.logout'),
             't' => __('admin'),
             'flash' => ['success' => $request->session()->get('success'), 'error' => $request->session()->get('error')],

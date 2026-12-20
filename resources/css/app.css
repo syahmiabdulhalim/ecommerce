@@ -343,6 +343,8 @@
     .adm-nav { display: grid; gap: var(--space-3xs); padding: 0 var(--space-xs) var(--space-md); }
     .adm-nav a { display: flex; align-items: center; min-height: 44px; padding: 0 var(--space-sm); border-radius: var(--radius-control); color: var(--color-ink-2); font-size: var(--text-sm); text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out); }
     .adm-nav a:hover { background: var(--color-paper-2); }
+    .adm-nav a.adm-nav__shop { gap: var(--space-xs); margin-bottom: var(--space-xs); color: var(--color-muted); }
+    .adm-nav a.adm-nav__shop .icon { width: 16px; height: 16px; }
     .adm-nav a[aria-current="page"] { background: var(--color-ink); color: var(--color-paper); font-weight: 500; }
     .adm-user { display: grid; gap: var(--space-3xs); margin-top: var(--space-md); padding: var(--space-md) var(--space-sm) 0; border-top: 1px solid var(--color-rule); font-size: var(--text-sm); color: var(--color-muted); }
     .adm-main { min-width: 0; padding: var(--space-lg) var(--space-md) var(--space-2xl); }
