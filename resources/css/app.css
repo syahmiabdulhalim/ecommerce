@@ -495,7 +495,8 @@
         .hero:not(.hero--land) .hero__photo { max-width: none; border-radius: var(--radius-control); }
         .hero:not(.hero--land) .hero__field .price { font-size: clamp(2.75rem, 4.5vw, 4.5rem); }
         .hero--land { padding-block: var(--space-xl); }
-        .hero--land .hero__text { align-self: start; }
+        .hero--land .hero__text { align-self: center; }
+        .hero--land .hero__head { max-width: 11ch; }
         .hero--land .hero__field { justify-items: stretch; align-self: start; }
         .hero--land .shot-crop { max-width: none; aspect-ratio: 1; }
     }
@@ -637,6 +638,7 @@
     .try__item.is-off .try__img { opacity: 0.45; }
     .try__img { width: 64px; height: 64px; object-fit: cover; border-radius: var(--radius-control); background: var(--color-paper-2); }
     .try__name { font-weight: 500; min-width: 0; }
+    @media (max-width: 40rem) { .try__item { grid-template-columns: 64px minmax(0, 1fr); row-gap: var(--space-xs); } .try__item .stepper { grid-column: 2; justify-self: start; } }
     .try__chat { display: grid; gap: var(--space-md); align-content: start; padding: var(--space-lg); border-radius: var(--radius-card); background: var(--color-paper-2); }
     .bubble { position: relative; justify-self: start; max-width: 32rem; padding: var(--space-md) var(--space-lg); border-radius: var(--radius-card) var(--radius-card) var(--radius-card) 4px; background: color-mix(in oklab, var(--color-field) 10%, var(--color-surface)); box-shadow: var(--shadow-surface); }
     .bubble[aria-busy="true"] .bubble__text { opacity: 0.6; }
@@ -661,7 +663,8 @@
 
     .land-end { display: grid; gap: var(--space-lg); justify-items: start; align-items: center; }
     .land-end .sendorder { max-width: 20rem; }
-    @media (min-width: 60rem) { .land-end { grid-template-columns: 20rem auto; column-gap: var(--space-2xl); } }
+    .land-end__copy .sect-head { max-width: 18ch; margin-bottom: var(--space-lg); }
+    @media (min-width: 60rem) { .land-end { grid-template-columns: 20rem minmax(0, 1fr); column-gap: var(--space-2xl); } }
     .faq__list { display: grid; max-width: 48rem; border-top: 1px solid var(--color-rule); }
     .faq__item { border-bottom: 1px solid var(--color-rule); }
     .faq__item summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 56px; padding-block: var(--space-sm); font: 700 var(--text-lg)/1.25 var(--font-display); letter-spacing: -0.015em; cursor: pointer; list-style: none; }
@@ -675,7 +678,11 @@
         .try { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
         .try__chat { position: sticky; top: var(--space-lg); padding: var(--space-xl); }
         .tour__panels:not(.is-tabbed *) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        .is-tabbed .tour__panel { grid-template-columns: 22rem minmax(0, 1fr); align-items: center; column-gap: var(--space-2xl); }
+        .is-tabbed .tour__panel { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; column-gap: var(--space-2xl); }
+        .is-tabbed .shot-crop { max-width: 26rem; justify-self: center; }
+        .faq { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: var(--gap-columns); align-items: start; }
+        .faq .sect-head { margin-bottom: 0; }
+        .faq__list { max-width: none; }
         .is-tabbed .tour__panel figcaption { font-size: var(--text-title); }
     }
     @media (prefers-reduced-motion: reduce) { .faq__item summary::after { transition: none; } }
@@ -686,6 +693,8 @@
     .plat-head { display: flex; align-items: center; min-height: 72px; }
     .plat-brand { display: inline-flex; align-items: center; gap: var(--space-xs); color: var(--color-ink); font: 700 var(--text-lg)/1 var(--font-display); letter-spacing: -0.02em; text-decoration: none; }
     .plat-brand img { width: 40px; height: 40px; }
+    .plat-login { display: grid; gap: var(--space-lg); max-width: 24rem; margin: var(--space-xl) auto 0; padding: var(--space-lg); }
+    .plat-login h1 { font-size: var(--text-2xl); }
     .plat-brand:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 4px; border-radius: 4px; }
     .demo-banner__by { margin-left: var(--space-xs); color: inherit; text-decoration: underline var(--rule-hair); text-underline-offset: 0.2em; opacity: 0.85; }
     .demo-banner__by:hover { opacity: 1; }

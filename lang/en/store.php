@@ -3,7 +3,8 @@
 return [
     'demo_by' => 'Demo by GaMaWorks',
     'demo_banner' => 'DEMO: sample shop. Nothing here is real and no orders are fulfilled.',
-    'demo_landing_title' => 'Try your own online shop in 30 seconds',
+    'demo_landing_title' => 'Try your own online shop',
+    'demo_end_title' => 'Your shop sends every order to your WhatsApp',
     'demo_landing_description' => 'A private demo shop with sample products, checkout and an admin panel. Free to try, no sign-up.',
     'demo_start' => 'Start demo',
     'demo_try_title' => 'Try an order',
