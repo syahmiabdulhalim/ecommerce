@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 
 #[UseFactory(StoreFactory::class)]
 #[Hidden(['demo_password'])]
@@ -24,6 +25,7 @@ class Store extends Model
             'is_template' => 'boolean',
             'is_demo' => 'boolean',
             'last_activity_at' => 'datetime',
+            'keep_until' => 'datetime',
             'demo_password' => 'encrypted',
         ];
     }
@@ -43,10 +45,19 @@ class Store extends Model
         return $this->hasMany(Order::class);
     }
 
+    /** When a demo store goes: after the idle TTL, or at keep_until if that is later. */
+    public function expiresAt(): ?Carbon
+    {
+        if (! $this->is_demo || $this->last_activity_at === null) {
+            return null;
+        }
+        $idle = $this->last_activity_at->copy()->addHours(config('store.demo.ttl_hours'));
+
+        return $this->keep_until?->gt($idle) ? $this->keep_until : $idle;
+    }
+
     public function isExpired(): bool
     {
-        return $this->is_demo
-            && $this->last_activity_at !== null
-            && $this->last_activity_at->lt(now()->subHours(config('store.demo.ttl_hours')));
+        return $this->expiresAt()?->isPast() ?? false;
     }
 }

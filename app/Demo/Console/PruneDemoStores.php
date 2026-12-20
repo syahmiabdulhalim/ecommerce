@@ -3,7 +3,7 @@
 namespace App\Demo\Console;
 
 use App\Models\Store;
-use App\Services\ImageStore;
+use App\Demo\DemoStoreCloner;
 use Illuminate\Console\Command;
 
 class PruneDemoStores extends Command
@@ -12,14 +12,14 @@ class PruneDemoStores extends Command
 
     protected $description = 'Delete demo stores idle longer than the demo TTL';
 
-    public function handle(ImageStore $images): int
+    public function handle(DemoStoreCloner $demo): int
     {
         $stores = Store::where('is_demo', true)->where('is_template', false)
-            ->where('last_activity_at', '<', now()->subHours(config('store.demo.ttl_hours')))->get();
+            ->where('last_activity_at', '<', now()->subHours(config('store.demo.ttl_hours')))
+            ->where(fn ($q) => $q->whereNull('keep_until')->orWhere('keep_until', '<', now()))->get();
 
         foreach ($stores as $store) {
-            $images->deleteStoreFiles($store);
-            $store->delete(); // every store-owned table (incl. users) cascades on store_id
+            $demo->delete($store);
         }
         $this->info("Pruned {$stores->count()} demo store(s).");
 

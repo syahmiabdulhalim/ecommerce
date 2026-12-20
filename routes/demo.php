@@ -17,5 +17,13 @@ Route::prefix('platform')->group(function () {
     Route::middleware(EnsurePlatformUser::class)->group(function () {
         Route::get('/', [PlatformController::class, 'index'])->name('platform.index');
         Route::post('logout', [PlatformController::class, 'logout'])->name('platform.logout');
+        Route::get('stores/create', [PlatformController::class, 'create'])->name('platform.stores.create');
+        Route::post('stores', [PlatformController::class, 'store'])->name('platform.stores.store');
+        Route::get('stores/{ref}/edit', [PlatformController::class, 'edit'])->name('platform.stores.edit');
+        Route::put('stores/{ref}', [PlatformController::class, 'update'])->name('platform.stores.update');
+        Route::delete('stores/{ref}', [PlatformController::class, 'destroy'])->name('platform.stores.destroy');
+        Route::post('stores/{ref}/manage', [PlatformController::class, 'manage'])->name('platform.stores.manage');
     });
+    // Outside the platform guard: at this point the browser is signed in as the store's owner.
+    Route::post('return', [PlatformController::class, 'return'])->name('platform.return');
 });

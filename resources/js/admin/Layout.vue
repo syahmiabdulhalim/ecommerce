@@ -82,6 +82,10 @@ const current = (url, exact = false) => (exact ? here.value === path(url) : here
             </div>
         </aside>
         <main ref="main" class="adm-main" :class="{ 'is-busy': busy }" :aria-busy="busy || undefined">
+            <p v-if="page.props.platformReturnUrl" class="notice adm-note mb-6">
+                {{ t('platform_bar') }}
+                <button type="button" class="link" @click="router.post(page.props.platformReturnUrl)">{{ t('platform_return') }}</button>
+            </p>
             <p v-if="!online" class="offline-bar" role="status"><Icon name="wifi-off" />{{ t('common.offline') }}</p>
             <p v-if="page.props.auth.user.role === 'viewer'" class="notice adm-note mb-6"><Icon name="lock" />{{ t('common.viewer_note') }}</p>
             <slot />
