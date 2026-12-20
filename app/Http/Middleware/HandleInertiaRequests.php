@@ -13,7 +13,7 @@ class HandleInertiaRequests extends Middleware
     public const GATES = ['view-admin', 'manage-catalog', 'manage-orders', 'manage-settings', 'export', 'view-finance'];
 
     // Sidebar entries whose route `admin.<key>.index` exists; later tasks only need to register the route.
-    public const NAV = ['products', 'categories', 'orders', 'customers', 'settings', 'shipping', 'pages', 'checklist', 'users'];
+    public const NAV = ['preview', 'products', 'categories', 'orders', 'customers', 'settings', 'shipping', 'pages', 'checklist', 'users'];
 
     protected $rootView = 'admin.app';
 

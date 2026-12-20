@@ -26,6 +26,7 @@ return [
     'view_shop_label' => 'View shop (opens in a new tab)',
     'nav' => [
         'dashboard' => 'Dashboard',
+        'preview' => 'Preview',
         'products' => 'Products',
         'categories' => 'Categories',
         'orders' => 'Orders',
@@ -359,6 +360,18 @@ return [
         'free_delivery_threshold' => 'Free delivery from (optional)',
         'tax_rate' => 'Tax rate (%)',
         'prices_include_tax' => 'Prices already include tax',
+    ],
+    'preview' => [
+        'title' => 'Preview your shop',
+        'intro' => 'Your shop as buyers see it, at the size of their screen.',
+        'device' => 'Screen size',
+        'devices' => ['phone' => 'Phone', 'tablet' => 'Tablet', 'desktop' => 'Desktop'],
+        'page' => 'Page',
+        'pages' => ['home' => 'Home', 'category' => 'Category: :name', 'product' => 'Product: :name', 'cart' => 'Cart'],
+        'open' => 'Open in new tab',
+        'open_label' => 'Open this page in a new tab',
+        'frame' => 'Your shop: :page, at :width pixels wide',
+        'loading' => 'Loading your shop',
     ],
     'shipping' => [
         'title' => 'Shipping zones',
