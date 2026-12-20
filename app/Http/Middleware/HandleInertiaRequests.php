@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Demo\Http\PlatformController;
 use App\Support\CurrentStore;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -31,6 +32,8 @@ class HandleInertiaRequests extends Middleware
             'homeUrl' => route('admin.home'),
             'shopUrl' => route('store.home'),
             'logoutUrl' => route('store.logout'),
+            // Set only when the platform user opened this store with Manage.
+            'platformReturnUrl' => $request->session()->has(PlatformController::MANAGING) && Route::has('platform.return') ? route('platform.return') : null,
             't' => __('admin'),
             'flash' => ['success' => $request->session()->get('success'), 'error' => $request->session()->get('error')],
         ]);

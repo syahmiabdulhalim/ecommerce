@@ -23,6 +23,8 @@ return [
     'login_failed' => 'The email or password is incorrect.',
     'toggle_menu' => 'Menu',
     'view_shop' => 'View shop',
+    'platform_bar' => 'You are managing this store from the platform.',
+    'platform_return' => 'Back to platform',
     'view_shop_label' => 'View shop (opens in a new tab)',
     'nav' => [
         'dashboard' => 'Dashboard',

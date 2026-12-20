@@ -10,6 +10,7 @@ use App\Models\ProductVariant;
 use App\Models\ShippingZone;
 use App\Models\Store;
 use App\Models\User;
+use App\Services\ImageStore;
 use App\Support\CurrentStore;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -18,33 +19,45 @@ class DemoStoreCloner
 {
     private const REF_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-    /** @return array{store: Store, owner: User, password: string} */
-    public function clone(Store $template, ?string $prospectTag): array
+    /**
+     * Options, for a store prepared for one client on /platform: name (business name),
+     * keep_until (kept past the idle TTL), empty (no sample catalog).
+     *
+     * @param  array{name?: string, keep_until?: ?\DateTimeInterface, empty?: bool}  $options
+     * @return array{store: Store, owner: User, password: string}
+     */
+    public function clone(Store $template, ?string $prospectTag, array $options = []): array
     {
         $current = app(CurrentStore::class);
         $previous = $current->has() ? $current->get() : null;
 
         try {
-            return DB::transaction(function () use ($template, $prospectTag, $current) {
+            return DB::transaction(function () use ($template, $prospectTag, $options, $current) {
                 // One shared password for the store's three sample accounts, shown on its login page.
                 $password = Str::random(12);
                 $store = Store::create([
-                    'name' => $template->name,
+                    'name' => $options['name'] ?? $template->name,
                     'ref_code' => $this->refCode(),
                     'is_demo' => true,
                     'is_template' => false,
                     'prospect_tag' => $prospectTag,
                     'last_activity_at' => now(),
                     'demo_password' => $password,
+                    'keep_until' => $options['keep_until'] ?? null,
                 ]);
                 // While set, BelongsToStore forces store_id on every inserted row to the new store.
                 $current->set($store);
 
                 $settings = $template->settings->replicate();
                 $settings->store_id = $store->id;
+                if (isset($options['name'])) {
+                    $settings->business_name = $options['name'];
+                }
                 $settings->save();
 
-                $this->copyCatalog($template, $store);
+                if (empty($options['empty'])) {
+                    $this->copyCatalog($template, $store);
+                }
 
                 foreach ([ShippingZone::class, Page::class] as $model) {
                     $model::withoutGlobalScopes()->where('store_id', $template->id)->orderBy('id')->get()
@@ -68,6 +81,13 @@ class DemoStoreCloner
         } finally {
             $previous ? $current->set($previous) : $current->clear();
         }
+    }
+
+    /** Removes a demo store, its uploaded files and every row it owns. */
+    public function delete(Store $store): void
+    {
+        app(ImageStore::class)->deleteStoreFiles($store);
+        $store->delete(); // every store-owned table (incl. users) cascades on store_id
     }
 
     private function copyCatalog(Store $template, Store $store): void

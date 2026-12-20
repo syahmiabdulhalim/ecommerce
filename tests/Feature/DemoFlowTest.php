@@ -114,6 +114,21 @@ class DemoFlowTest extends TestCase
         $this->assertNotNull(Store::where('is_template', true)->first());
     }
 
+    public function test_kept_store_survives_prune_and_stays_open_until_keep_until(): void
+    {
+        $kept = $this->inDemoStore();
+        $kept->update(['last_activity_at' => now()->subDays(3), 'keep_until' => now()->addDay()]);
+
+        Artisan::call('demo:prune');
+        $this->assertNotNull(Store::find($kept->id));
+        $this->get("/s/{$kept->ref_code}")->assertOk();
+
+        $this->travel(2)->days();
+        $this->get("/s/{$kept->ref_code}")->assertStatus(410);
+        Artisan::call('demo:prune');
+        $this->assertNull(Store::find($kept->id));
+    }
+
     public function test_demo_pages_have_banner_and_noindex(): void
     {
         $s = $this->inDemoStore();
