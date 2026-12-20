@@ -20,9 +20,9 @@ npm ci --silent
 npm run build
 composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist --no-progress
 
-# --no-group: files take www-data from the setgid releases folder, so Nginx can read public/.
+# o+rX lets Nginx read public/; /var/www/ecommerce (2750) still keeps other users out.
 RELEASE="$(date -u +%Y%m%d%H%M%S)-$(git rev-parse --short=7 HEAD)"
-rsync -az --no-group --chmod=Dg+s,ug+rwX,o-rwx -e "$SSH" \
+rsync -az --chmod=Dg+s,ug+rwX,o+rX -e "$SSH" \
     --exclude=/.git --exclude=/node_modules --exclude=/tests --exclude=/storage \
     --exclude=/.env --exclude=/public/hot --exclude=/public/storage \
     ./ "$HOST:/var/www/ecommerce/releases/$RELEASE/"
