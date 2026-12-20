@@ -1,7 +1,7 @@
 <script setup>
 import Icon from '../Icon.vue';
 import { ref, reactive, computed, onMounted, watch } from 'vue';
-import { cart, fetchQuote, setSeenPrice, setZone } from './cart.js';
+import { cart, fetchQuote, setSeenPrice, setZone, t as cartT } from './cart.js';
 import { online } from '../online.js';
 
 const props = defineProps({ zones: Array, methods: Array, placeUrl: String, i18n: Object, cartUrl: String, homeUrl: String });
@@ -41,6 +41,10 @@ const zone = computed(() => props.zones.find((z) => z.id === cart.zone));
 const isDelivery = computed(() => zone.value?.type !== 'pickup');
 const method = computed(() => props.methods.find((m) => m.key === f.payment_method_key));
 const err = (k) => errors.value[k]?.[0];
+// Why checkout is blocked: a missing item, or the cart is still under the shop's minimum order.
+const blockedNotice = computed(() => quote.value && !quote.value.lines.some(l => !l.available) && quote.value.min_order_remaining_minor > 0
+    ? cartT('min_order_remaining', { amount: quote.value.min_order_remaining_text })
+    : t('unavailable_notice'));
 const blocked = computed(() => !quote.value || !quote.value.can_checkout || !online.value);
 const errorList = computed(() => [...new Set(Object.values(errors.value).map((m) => m?.[0]).filter(Boolean))]);
 // the summary's links move focus to the field whose error says the same thing
@@ -111,12 +115,12 @@ const cls = (k) => `${input} ${err(k) ? 'is-invalid' : ''}`;
     <div v-else class="two-col">
         <div class="grid gap-10">
             <div v-if="err('lines') || quote.has_price_changes" class="notice" role="alert">
-                <p>{{ quote.has_price_changes ? t('price_changed_notice') : (quote.can_checkout ? err('lines') : t('unavailable_notice')) }}</p>
+                <p>{{ quote.has_price_changes ? t('price_changed_notice') : (quote.can_checkout ? err('lines') : blockedNotice) }}</p>
                 <button v-if="quote.has_price_changes" type="button" class="btn mt-3" @click="acceptPrices">{{ t('accept_changes') }}</button>
                 <a v-else :href="cartUrl" class="link mt-2"><Icon name="chevron-left" />{{ t('back_to_cart') }}</a>
             </div>
             <div v-else-if="!quote.can_checkout" class="notice" role="alert">
-                <p>{{ t('unavailable_notice') }}</p>
+                <p>{{ blockedNotice }}</p>
                 <a :href="cartUrl" class="link mt-2"><Icon name="chevron-left" />{{ t('back_to_cart') }}</a>
             </div>
 
