@@ -29,5 +29,5 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
 </script>
 
 <template>
-    <span class="visually-hidden">{{ value }}</span><span aria-hidden="true" class="tabular-nums">{{ shown }}</span>
+    <span class="visually-hidden">{{ value }}</span><span aria-hidden="true">{{ shown }}</span>
 </template>

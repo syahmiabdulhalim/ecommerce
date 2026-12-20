@@ -73,8 +73,8 @@ const showLabel = (i) => tick(i) || (props.period === 'day' ? i % 3 === 0 : prop
             </table>
         </section>
 
-        <section class="lg:col-span-4">
-            <h2 class="mb-2">{{ t('dashboard.best_sellers') }}</h2>
+        <section class="adm-panel lg:col-span-4">
+            <h2>{{ t('dashboard.best_sellers') }}</h2>
             <EmptyState v-if="!bestSellers.length" compact icon="chart" :title="t('dashboard.best_sellers_empty')" />
             <ol v-else class="rows text-sm">
                 <li v-for="b in bestSellers" :key="b.name" class="flex justify-between gap-4">
@@ -84,8 +84,8 @@ const showLabel = (i) => tick(i) || (props.period === 'day' ? i % 3 === 0 : prop
             </ol>
         </section>
 
-        <section class="lg:col-span-4">
-            <h2 class="mb-2">{{ t('dashboard.stock_movement') }}</h2>
+        <section class="adm-panel lg:col-span-4">
+            <h2>{{ t('dashboard.stock_movement') }}</h2>
             <div class="rows text-sm">
                 <p class="flex justify-between gap-4"><span>{{ t('dashboard.stock_in') }}</span><span class="font-medium tabular-nums">{{ stock.in }}</span></p>
                 <p class="flex justify-between gap-4"><span>{{ t('dashboard.stock_out') }}</span><span class="font-medium tabular-nums">{{ stock.out }}</span></p>
@@ -99,24 +99,24 @@ const showLabel = (i) => tick(i) || (props.period === 'day' ? i % 3 === 0 : prop
             </div>
         </section>
 
-        <section class="lg:col-span-4">
-            <h2 class="mb-2">{{ t('dashboard.by_status') }}</h2>
+        <section class="adm-panel lg:col-span-4">
+            <h2>{{ t('dashboard.by_status') }}</h2>
             <EmptyState v-if="!statuses.length" compact icon="receipt" :title="t('dashboard.by_status_empty')" />
             <ul v-else class="rows text-sm">
                 <li v-for="s in statuses" :key="s.status"><Link :href="s.url" class="flex justify-between gap-4 underline-offset-4 hover:underline"><span>{{ s.label }}</span><span class="tabular-nums">{{ s.count }}</span></Link></li>
             </ul>
         </section>
 
-        <section class="lg:col-span-6">
-            <h2 class="mb-2">{{ t('dashboard.pending') }} <span class="tabular-nums">({{ pending.count }})</span></h2>
+        <section class="adm-panel lg:col-span-6">
+            <h2>{{ t('dashboard.pending') }} <span class="tabular-nums">({{ pending.count }})</span></h2>
             <EmptyState v-if="!pending.count" compact icon="check" :title="t('dashboard.pending_empty')" />
             <ul v-else class="rows text-sm">
                 <li v-for="o in pending.orders" :key="o.number" class="flex justify-between gap-4"><span><span class="font-medium tabular-nums">{{ o.number }}</span> · {{ o.buyer }}</span><span class="tabular-nums">{{ o.total }}</span></li>
             </ul>
         </section>
 
-        <section class="lg:col-span-6">
-            <h2 class="mb-2">{{ t('dashboard.low_stock') }}</h2>
+        <section class="adm-panel lg:col-span-6">
+            <h2>{{ t('dashboard.low_stock') }}</h2>
             <EmptyState v-if="!lowStock.length" compact icon="package" :title="t('dashboard.low_stock_empty')" />
             <ul v-else class="rows text-sm">
                 <li v-for="v in lowStock" :key="v.id" class="flex justify-between gap-4"><span>{{ v.product }} <span class="text-muted">· {{ v.variant }}</span></span><span class="tabular-nums" :class="{ 'font-medium': !v.stock }">{{ t('dashboard.left', { count: v.stock }) }}</span></li>

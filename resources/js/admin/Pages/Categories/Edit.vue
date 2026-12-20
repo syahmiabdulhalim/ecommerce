@@ -15,12 +15,12 @@ const destroy = () => askDelete(() => router.delete(props.urls.destroy));
 </script>
 
 <template>
+    <Link :href="urls.index" class="adm-back"><Icon name="chevron-left" />{{ t('common.back') }}</Link>
     <div class="adm-head max-w-xl">
         <h1>{{ readonly ? t('categories.view') : c ? t('categories.edit') : t('categories.new') }}</h1>
         <div class="adm-actions">
             <a v-if="urls.shop" :href="urls.shop" target="_blank" rel="noopener" class="link"><Icon name="external" />{{ t('common.view_store') }}</a>
             <template v-if="readonly">
-                <Link :href="urls.index" class="link icon-btn" :title="t('common.back')"><Icon name="chevron-left" /><span class="max-md:sr-only">{{ t('common.back') }}</span></Link>
                 <Link v-if="canEdit" :href="urls.edit" class="btn">{{ t('common.edit') }}</Link>
             </template>
         </div>

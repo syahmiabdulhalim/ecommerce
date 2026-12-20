@@ -12,12 +12,12 @@ const submit = () => form.put(props.saveUrl, { preserveScroll: true });
 </script>
 
 <template>
+    <Link :href="indexUrl" class="adm-back"><Icon name="chevron-left" />{{ t('common.back') }}</Link>
     <div class="adm-head max-w-2xl">
         <h1>{{ readonly ? t('pages.view', { name: t('pages.names.' + pageKey) }) : t('pages.names.' + pageKey) }}</h1>
         <div class="adm-actions">
             <a :href="shopUrl" target="_blank" rel="noopener" class="link"><Icon name="external" />{{ t('common.view_store') }}</a>
             <template v-if="readonly">
-                <Link :href="indexUrl" class="link icon-btn" :title="t('common.back')"><Icon name="chevron-left" /><span class="max-md:sr-only">{{ t('common.back') }}</span></Link>
                 <Link :href="editUrl" class="btn">{{ t('common.edit') }}</Link>
             </template>
         </div>

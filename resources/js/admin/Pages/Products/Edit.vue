@@ -1,6 +1,7 @@
 <script setup>
 import Icon from '../../../Icon.vue';
 import { Link, router, useForm, usePage } from '@inertiajs/vue3';
+import FilePick from '../../Components/FilePick.vue';
 import SubmitButton from '../../Components/SubmitButton.vue';
 import ErrorSummary from '../../Components/ErrorSummary.vue';
 import { t } from '../../i18n';
@@ -24,17 +25,19 @@ const submit = () => (p ? form.put(props.urls.save, { forceFormData: true, prese
 const destroy = () => askDelete(() => router.delete(props.urls.destroy));
 const removeImage = (i) => askDelete(() => router.delete(i.deleteUrl, { preserveScroll: true }));
 const err = (k) => form.errors[k];
+// The picker follows the browser's locale; this line says the date the Gambian way (day month year, 24-hour)
+const shownDate = (v) => { const d = new Date(v); return isNaN(d) ? v : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
 const saleError = () => form.errors.sale_price || form.errors.sale_price_minor;
 const canEdit = page.props.can['manage-catalog'];
 </script>
 
 <template>
+    <Link :href="urls.index" class="adm-back"><Icon name="chevron-left" />{{ t('common.back') }}</Link>
     <div class="adm-head">
         <h1>{{ readonly ? t('products.view') : p ? t('products.edit') : t('products.new') }}</h1>
         <div class="adm-actions">
             <a v-if="urls.shop" :href="urls.shop" target="_blank" rel="noopener" class="link"><Icon name="external" />{{ t('common.view_store') }}</a>
             <template v-if="readonly">
-                <Link :href="urls.index" class="link icon-btn" :title="t('common.back')"><Icon name="chevron-left" /><span class="max-md:sr-only">{{ t('common.back') }}</span></Link>
                 <Link v-if="canEdit" :href="urls.edit" class="btn">{{ t('common.edit') }}</Link>
             </template>
         </div>
@@ -70,11 +73,13 @@ const canEdit = page.props.can['manage-catalog'];
                     <span v-if="saleError()" class="error">{{ saleError() }}</span>
                 </label>
                 <label class="adm-field">{{ t('products.sale_starts_at') }}
-                    <input v-model="form.sale_starts_at" type="datetime-local" class="input" />
+                    <input v-model="form.sale_starts_at" type="datetime-local" lang="en-GB" class="input" :aria-invalid="!!err('sale_starts_at') || undefined" />
+                    <span v-if="!readonly" class="hint mt-0 font-normal">{{ form.sale_starts_at ? t('products.date_shows_as', { date: shownDate(form.sale_starts_at) }) : t('products.date_hint') }}</span>
                     <span v-if="err('sale_starts_at')" class="error">{{ err('sale_starts_at') }}</span>
                 </label>
                 <label class="adm-field">{{ t('products.sale_ends_at') }}
-                    <input v-model="form.sale_ends_at" type="datetime-local" class="input" />
+                    <input v-model="form.sale_ends_at" type="datetime-local" lang="en-GB" class="input" :aria-invalid="!!err('sale_ends_at') || undefined" />
+                    <span v-if="!readonly" class="hint mt-0 font-normal">{{ form.sale_ends_at ? t('products.date_shows_as', { date: shownDate(form.sale_ends_at) }) : t('products.date_hint') }}</span>
                     <span v-if="err('sale_ends_at')" class="error">{{ err('sale_ends_at') }}</span>
                 </label>
             </div>
@@ -115,7 +120,7 @@ const canEdit = page.props.can['manage-catalog'];
 
             <fieldset v-if="categories.length" class="adm-panel">
                 <legend class="adm-panel__legend">{{ t('products.categories') }}</legend>
-                <div class="flex flex-wrap gap-x-6">
+                <div class="adm-cats">
                     <label v-for="c in categories" :key="c.id" class="adm-check"><input v-model="form.categories" type="checkbox" class="check" :value="c.id" /> {{ c.name }}</label>
                 </div>
                 <span v-if="err('categories.0')" class="error">{{ err('categories.0') }}</span>
@@ -131,7 +136,7 @@ const canEdit = page.props.can['manage-catalog'];
                     </figure>
                 </div>
                 <p v-else-if="readonly" class="meta">—</p>
-                <input v-if="!readonly" type="file" class="max-w-full text-sm" multiple accept="image/jpeg,image/png,image/webp" :aria-label="t('products.add_images')" @change="form.images = [...$event.target.files]" />
+                <FilePick v-if="!readonly" :label="t('products.add_images')" multiple accept="image/jpeg,image/png,image/webp" @pick="form.images = $event" />
                 <span v-if="err('images.0') || err('image')" class="error">{{ err('images.0') || err('image') }}</span>
             </fieldset>
         </div>

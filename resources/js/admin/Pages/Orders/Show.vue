@@ -30,9 +30,9 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
 </script>
 
 <template>
-    <Link :href="urls.index" class="link text-sm">{{ t('orders.back') }}</Link>
-    <h1 class="mt-2 mb-2">{{ t('orders.order', { number: o.number }) }}</h1>
-    <p class="mb-8 text-muted"><span class="font-medium text-ink">{{ o.status_label }}</span> · <span class="tabular-nums">{{ o.created_at }}</span></p>
+    <Link :href="urls.index" class="adm-back"><Icon name="chevron-left" />{{ t('orders.back') }}</Link>
+    <h1 class="mb-2">{{ t('orders.order', { number: o.number }) }}</h1>
+    <p class="mb-8 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted"><span class="adm-pill" :class="'is-' + o.status">{{ o.status_label }}</span><span class="tabular-nums">{{ o.created_at }}</span></p>
 
     <p v-if="errors.order" class="notice notice-error mb-6" role="alert">{{ errors.order }}</p>
 
@@ -75,8 +75,11 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
                 <h2 class="mb-1">{{ t('orders.payment') }}</h2>
                 <p>{{ o.payment_method }} · <span class="tabular-nums">{{ o.total }}</span></p>
                 <p v-if="o.payment">{{ t('orders.reference') }}: <span class="tabular-nums">{{ o.payment.reference }}</span> · <span :class="{ 'font-medium': o.payment.status !== 'received' }">{{ t('orders.payment_' + o.payment.status) }}</span></p>
-                <h2 class="mt-5 mb-1">{{ t('orders.tracking') }}</h2>
-                <p v-if="o.tracking_number">{{ o.tracking_company }} · {{ o.tracking_number }}</p>
+                <template v-if="o.tracking_number || (canManage && !isCancelled)">
+                    <h2 class="mt-5 mb-1">{{ t('orders.tracking') }}</h2>
+                    <p v-if="o.tracking_number">{{ o.tracking_company }} · {{ o.tracking_number }}</p>
+                    <p v-if="canManage && !isCancelled"><button type="button" class="link" @click="tracking.clearErrors(); trackingOpen = true">{{ order.tracking_number ? t('orders.edit_tracking') : t('orders.add_tracking') }}</button></p>
+                </template>
             </section>
         </div>
 
@@ -84,7 +87,7 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
             <h2>{{ t('orders.actions') }}</h2>
             <div class="adm-actions">
                 <button v-if="canConfirm" class="btn" @click="post(urls.confirm)">{{ t('orders.confirm') }}</button>
-                <button v-if="!isCancelled && o.payment && o.payment.status !== 'received'" class="link" @click="post(urls.payment)">{{ t('orders.mark_paid') }}</button>
+                <button v-if="!isCancelled && o.payment && o.payment.status !== 'received'" class="btn btn-2" @click="post(urls.payment)">{{ t('orders.mark_paid') }}</button>
                 <a :href="whatsappUrl" target="_blank" rel="noopener" class="link">{{ t('orders.whatsapp') }}</a>
                 <button v-if="canCancel" class="link text-error" @click="cancel">{{ t('orders.cancel_order') }}</button>
             </div>
@@ -100,7 +103,6 @@ const note = useForm({ internal_notes: o.internal_notes ?? '' });
                 <span v-if="status.errors.status || errors.status" class="error w-full">{{ status.errors.status || errors.status }}</span>
             </form>
 
-            <div v-if="!isCancelled"><button type="button" class="btn btn-2" @click="tracking.clearErrors(); trackingOpen = true">{{ order.tracking_number ? t('orders.edit_tracking') : t('orders.add_tracking') }}</button></div>
             <Dialog :open="trackingOpen" :title="t('orders.tracking')" @close="trackingOpen = false">
             <form class="grid gap-5" @submit.prevent="saveTracking">
         <ErrorSummary :errors="tracking.errors" />

@@ -31,7 +31,7 @@ const apply = () => router.get(props.urls.index, { q: filter.q || undefined, sta
             <tr v-for="o in orders.data" :key="o.id">
                 <td><Link :href="o.url" class="font-medium underline underline-offset-4">{{ o.number }}</Link></td>
                 <td :data-label="t('orders.buyer')"><span>{{ o.buyer_name }}<br /><span class="text-muted">{{ o.buyer_phone }}</span></span></td>
-                <td :data-label="t('common.status')" :class="{ 'font-medium': o.status === 'pending_payment' }">{{ statuses[o.status] }}</td>
+                <td :data-label="t('common.status')"><span class="adm-pill" :class="'is-' + o.status">{{ statuses[o.status] }}</span></td>
                 <td :data-label="t('orders.total')" class="num">{{ o.total }}</td>
                 <td :data-label="t('orders.placed')" class="whitespace-nowrap text-muted">{{ o.created_at }}</td>
                 <td class="adm-actions-cell"><RowActions :name="o.number" :view="o.url" /></td>

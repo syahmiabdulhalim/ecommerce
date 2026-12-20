@@ -76,7 +76,7 @@ const saveStock = () => {
                         </span>
                     </span>
                 </td>
-                <td :data-label="t('common.status')"><span class="adm-pill" :class="'is-' + p.status">{{ t('products.status_' + p.status) }}</span></td>
+                <td :data-label="t('common.status')"><span v-if="p.status === 'active'" class="text-sm text-ink-2">{{ t('products.status_active') }}</span><span v-else class="adm-pill" :class="'is-' + p.status">{{ t('products.status_' + p.status) }}</span></td>
                 <td :data-label="t('common.price')" class="num">
                     <span class="grid justify-items-end">
                         <span :class="{ 'font-medium': p.regularPrice }">{{ p.price }}</span>
