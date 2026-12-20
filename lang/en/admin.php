@@ -9,6 +9,17 @@ return [
     'logout' => 'Log out',
     'demo_login_hint' => 'Demo store: log in as :email with the password shown when you started.',
     'demo_start_new' => 'Start a new demo',
+    'demo_accounts' => [
+        'title' => 'Demo accounts',
+        'note' => 'Sample accounts for this demo only.',
+        'use' => 'Use this account',
+        'owner' => 'Owner',
+        'owner_can' => 'Everything, including settings and the team.',
+        'staff' => 'Staff',
+        'staff_can' => 'Manages products, categories and orders.',
+        'viewer' => 'Viewer',
+        'viewer_can' => 'Can look at everything but change nothing.',
+    ],
     'login_failed' => 'The email or password is incorrect.',
     'toggle_menu' => 'Menu',
     'nav' => [

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\StoreFactory;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[UseFactory(StoreFactory::class)]
+#[Hidden(['demo_password'])]
 class Store extends Model
 {
     use HasFactory;
@@ -22,6 +24,7 @@ class Store extends Model
             'is_template' => 'boolean',
             'is_demo' => 'boolean',
             'last_activity_at' => 'datetime',
+            'demo_password' => 'encrypted',
         ];
     }
 

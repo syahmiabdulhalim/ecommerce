@@ -26,6 +26,8 @@ class DemoStoreCloner
 
         try {
             return DB::transaction(function () use ($template, $prospectTag, $current) {
+                // One shared password for the store's three sample accounts, shown on its login page.
+                $password = Str::random(12);
                 $store = Store::create([
                     'name' => $template->name,
                     'ref_code' => $this->refCode(),
@@ -33,6 +35,7 @@ class DemoStoreCloner
                     'is_template' => false,
                     'prospect_tag' => $prospectTag,
                     'last_activity_at' => now(),
+                    'demo_password' => $password,
                 ]);
                 // While set, BelongsToStore forces store_id on every inserted row to the new store.
                 $current->set($store);
@@ -48,14 +51,17 @@ class DemoStoreCloner
                         ->each(fn ($row) => $row->replicate()->save());
                 }
 
-                $password = Str::random(12);
-                $owner = User::create([
-                    'name' => 'Demo Owner',
-                    'email' => 'owner@'.strtolower($store->ref_code).'.demo',
-                    'password' => $password,
-                    'store_id' => $store->id,
-                    'role' => 'owner',
-                ]);
+                $domain = '@'.strtolower($store->ref_code).'.demo';
+                foreach (['owner' => 'Demo Owner', 'staff' => 'Demo Staff', 'viewer' => 'Demo Viewer'] as $role => $name) {
+                    $users[$role] = User::create([
+                        'name' => $name,
+                        'email' => $role.$domain,
+                        'password' => $password,
+                        'store_id' => $store->id,
+                        'role' => $role,
+                    ]);
+                }
+                $owner = $users['owner'];
 
                 return compact('store', 'owner', 'password');
             });
