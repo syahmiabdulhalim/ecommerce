@@ -70,6 +70,7 @@ const current = (url, exact = false) => (exact ? here.value === path(url) : here
                 </div>
                 <nav :class="[open ? 'block' : 'hidden', 'md:block']">
                     <div class="adm-nav">
+                        <a :href="page.props.shopUrl" target="_blank" rel="noopener" class="adm-nav__shop" :aria-label="t('view_shop_label')"><Icon name="external" />{{ t('view_shop') }}</a>
                         <Link :href="page.props.homeUrl" :aria-current="current(page.props.homeUrl, true)">{{ t('nav.dashboard') }}</Link>
                         <Link v-for="n in page.props.nav" :key="n.key" :href="n.url" :aria-current="current(n.url)">{{ t('nav.' + n.key) }}</Link>
                         <div class="adm-user">

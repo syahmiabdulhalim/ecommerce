@@ -13,7 +13,7 @@ class HandleInertiaRequests extends Middleware
     public const GATES = ['view-admin', 'manage-catalog', 'manage-orders', 'manage-settings', 'export', 'view-finance'];
 
     // Sidebar entries whose route `admin.<key>.index` exists; later tasks only need to register the route.
-    public const NAV = ['products', 'categories', 'orders', 'customers', 'settings', 'shipping', 'pages', 'checklist', 'users'];
+    public const NAV = ['preview', 'products', 'categories', 'orders', 'customers', 'settings', 'shipping', 'pages', 'checklist', 'users'];
 
     protected $rootView = 'admin.app';
 
@@ -29,6 +29,7 @@ class HandleInertiaRequests extends Middleware
             'nav' => collect(self::NAV)->filter(fn ($k) => Route::has("admin.$k.index"))
                 ->map(fn ($k) => ['key' => $k, 'url' => route("admin.$k.index")])->values()->all(),
             'homeUrl' => route('admin.home'),
+            'shopUrl' => route('store.home'),
             'logoutUrl' => route('store.logout'),
             't' => __('admin'),
             'flash' => ['success' => $request->session()->get('success'), 'error' => $request->session()->get('error')],

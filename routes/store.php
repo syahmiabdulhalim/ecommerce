@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\CustomerController as AdminCustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\PageAdminController;
+use App\Http\Controllers\Admin\PreviewController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\ShippingZoneController;
@@ -54,6 +55,7 @@ Route::post('admin/logout', [AuthController::class, 'logout'])->name('store.logo
 // Every admin route goes inside this group: it enforces login, store membership and viewer read-only.
 Route::middleware(['auth', 'store.member', 'admin.readonly', HandleInertiaRequests::class])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', DashboardController::class)->name('home');
+    Route::get('preview', PreviewController::class)->name('preview.index');
 
     Route::get('products', [AdminProductController::class, 'index'])->name('products.index');
     Route::get('products/{id}', [AdminProductController::class, 'show'])->whereNumber('id')->name('products.show');
